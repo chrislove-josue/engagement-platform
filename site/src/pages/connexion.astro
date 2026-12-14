@@ -1,0 +1,434 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { ACTIVITIES } from '../data/activities';
+import { isFirebaseConfigured } from '../lib/firebase';
+
+const configured = isFirebaseConfigured();
+---
+
+<BaseLayout
+  title="Connexion"
+  description="Connectez-vous à votre espace membre pour suivre vos points, vos déclarations et les rendez-vous de votre groupe."
+  noindex
+>
+  <PageHero
+    eyebrow="Espace membre"
+    title="Connectez-vous"
+    text="Retrouvez votre progression, vos déclarations et les prochains rendez-vous directement depuis le site, sans ouvrir l'application."
+  />
+
+  <section class="container-page py-16">
+    <div class="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
+      <div class="card p-6 sm:p-8">
+        <div class="flex items-center gap-3">
+          <span class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/5 text-primary">
+            <Icon name="lock" size={18} />
+          </span>
+          <div>
+            <h2 class="font-display text-lg font-semibold">Vos identifiants</h2>
+            <p class="mt-1 text-xs text-muted">Les mêmes que dans l'application.</p>
+          </div>
+        </div>
+
+        <form class="mt-7 grid gap-5" data-login-form novalidate>
+          <div>
+            <label for="connexion-email" class="mb-2 block text-sm font-medium text-ink">
+              Adresse e-mail
+            </label>
+            <input
+              id="connexion-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              inputmode="email"
+              required
+              maxlength="120"
+              placeholder="vous@exemple.com"
+              class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-primary-light focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="connexion-password" class="mb-2 block text-sm font-medium text-ink">
+              Mot de passe
+            </label>
+            <input
+              id="connexion-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              maxlength="200"
+              placeholder="Votre mot de passe"
+              class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-primary-light focus:outline-none"
+            />
+          </div>
+
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <button type="button" class="text-xs font-semibold text-primary-light transition hover:text-primary" data-forgot-password>
+              Mot de passe oublié ?
+            </button>
+            <button type="submit" class="btn-primary shrink-0" data-submit>
+              <span data-submit-label>Se connecter</span>
+              <Icon name="arrow-right" size={16} />
+            </button>
+          </div>
+
+          <p class="hidden rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" data-login-error role="alert"></p>
+          <p class="hidden rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success" data-login-info role="status"></p>
+        </form>
+
+        {!configured && (
+          <p class="mt-6 rounded-xl border border-pending/30 bg-pending/10 px-4 py-3 text-sm text-pending">
+            La connexion n'est pas configurée sur cet environnement.
+          </p>
+        )}
+
+        <p class="mt-6 text-xs leading-relaxed text-muted">
+          Vous n'avez pas encore de compte ? Un administrateur peut le créer pour vous.
+        </p>
+
+        <noscript>
+          <p class="mt-4 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted">
+            L'activation de JavaScript est nécessaire pour vous connecter depuis le site.
+          </p>
+        </noscript>
+      </div>
+
+      <div class="card p-6 sm:p-8" data-account-panel hidden>
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-accent/20 font-display text-sm font-semibold text-primary" data-account-initiales>
+              —
+            </span>
+            <div>
+              <p class="eyebrow">Connecté</p>
+              <h2 class="mt-1 font-display text-xl font-semibold" data-account-nom>Membre</h2>
+              <p class="mt-1 text-xs text-muted" data-account-email></p>
+            </div>
+          </div>
+          <button type="button" class="btn-outline px-4 py-2 text-xs" data-signout>
+            Se déconnecter
+          </button>
+        </div>
+
+        <div class="mt-7 grid gap-4 sm:grid-cols-3">
+          <div class="rounded-xl bg-background p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Points</p>
+            <p class="mt-2 font-display text-2xl font-semibold text-primary" data-account-points>0</p>
+          </div>
+          <div class="rounded-xl bg-background p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Niveau</p>
+            <p class="mt-2 font-display text-lg font-semibold text-primary" data-account-niveau>Semeur</p>
+          </div>
+          <div class="rounded-xl bg-background p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Rôle</p>
+            <p class="mt-2 text-sm font-semibold text-ink" data-account-role>Membre</p>
+          </div>
+        </div>
+
+        <div class="mt-5 rounded-xl border border-line bg-background p-4">
+          <div class="flex items-center justify-between gap-4 text-xs text-muted">
+            <span data-account-groupe>Groupe non renseigné</span>
+            <span data-account-suite></span>
+          </div>
+          <progress class="mt-3 h-2 w-full accent-primary" max="100" value="0" data-account-progress></progress>
+        </div>
+
+        <div class="mt-7">
+          <h3 class="font-display text-base font-semibold">Dernières déclarations</h3>
+          <ul class="mt-4 space-y-3" data-submissions-list></ul>
+          <p class="mt-4 text-sm text-muted" data-submissions-empty hidden>
+            Aucune déclaration pour le moment.
+          </p>
+        </div>
+
+        <div class="mt-7 flex flex-wrap gap-3 border-t border-line pt-6">
+          <a href="/telecharger" class="btn-primary px-5 py-2.5 text-xs">
+            <Icon name="download" size={14} />
+            Ouvrir dans l'application
+          </a>
+          <a href="/contact" class="btn-outline px-5 py-2.5 text-xs">
+            Besoin d'aide
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import {
+    onAuthStateChanged,
+    sendPasswordResetEmail,
+    signInWithEmailAndPassword,
+    signOut,
+    type User,
+  } from 'firebase/auth';
+  import {
+    Timestamp,
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    limit,
+    orderBy,
+    query,
+    where,
+  } from 'firebase/firestore';
+  import { levelForPoints, levelProgress, nextLevel, pointsToNextLevel } from '@engagement/shared';
+
+  import { ACTIVITIES } from '../data/activities';
+  import { getDb, getFirebaseAuth, isFirebaseConfigured } from '../lib/firebase';
+
+  const form = document.querySelector<HTMLFormElement>('[data-login-form]');
+  const submitButton = form?.querySelector<HTMLButtonElement>('[data-submit]');
+  const submitLabel = form?.querySelector<HTMLElement>('[data-submit-label]');
+  const forgotButton = form?.querySelector<HTMLButtonElement>('[data-forgot-password]');
+  const loginError = document.querySelector<HTMLElement>('[data-login-error]');
+  const loginInfo = document.querySelector<HTMLElement>('[data-login-info]');
+  const accountPanel = document.querySelector<HTMLElement>('[data-account-panel]');
+  const signoutButton = document.querySelector<HTMLButtonElement>('[data-signout]');
+
+  const configured = isFirebaseConfigured();
+  const auth = configured ? getFirebaseAuth() : null;
+  const db = configured ? getDb() : null;
+
+  const roleLabels: Record<string, string> = {
+    admin: 'Administrateur',
+    validateur: 'Validateur',
+    membre: 'Membre',
+  };
+  const statusLabels: Record<string, string> = {
+    en_attente: 'En attente',
+    valide: 'Validée',
+    rejete: 'Rejetée',
+  };
+  const activityLabels = new Map(ACTIVITIES.map((item) => [item.typeId, item.libelle]));
+  const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+
+  function setMessage(type: 'error' | 'info', message: string) {
+    loginError?.classList.toggle('hidden', type !== 'error');
+    loginInfo?.classList.toggle('hidden', type !== 'info');
+    const target = type === 'error' ? loginError : loginInfo;
+    if (target) target.textContent = message;
+  }
+
+  function clearMessage() {
+    loginError?.classList.add('hidden');
+    loginInfo?.classList.add('hidden');
+  }
+
+  function setLoading(loading: boolean) {
+    if (!submitButton || !submitLabel) return;
+    submitButton.disabled = loading;
+    submitButton.classList.toggle('opacity-70', loading);
+    submitLabel.textContent = loading ? 'Connexion…' : 'Se connecter';
+  }
+
+  function errorMessage(error: unknown): string {
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? String((error as { code: unknown }).code)
+        : '';
+    switch (code) {
+      case 'auth/invalid-email':
+        return 'Cette adresse e-mail n’est pas valide.';
+      case 'auth/user-disabled':
+        return 'Ce compte a été désactivé. Contactez un administrateur.';
+      case 'auth/user-not-found':
+      case 'auth/wrong-password':
+      case 'auth/invalid-credential':
+        return 'E-mail ou mot de passe incorrect.';
+      case 'auth/too-many-requests':
+        return 'Trop de tentatives. Réessayez dans quelques minutes.';
+      case 'auth/network-request-failed':
+        return 'Connexion impossible. Vérifiez votre accès à Internet.';
+      case 'auth/unauthorized-domain':
+        return 'Ce domaine n’est pas autorisé. Contactez un administrateur.';
+      case 'permission-denied':
+        return 'Votre profil n’est pas accessible. Contactez un administrateur.';
+      default:
+        return 'Une erreur est survenue. Réessayez dans un instant.';
+    }
+  }
+
+  function asDate(value: unknown): Date | null {
+    if (value instanceof Timestamp) return value.toDate();
+    if (value && typeof value === 'object' && 'toDate' in value) {
+      const fn = (value as { toDate?: unknown }).toDate;
+      if (typeof fn === 'function') return (fn as () => Date).call(value);
+    }
+    if (value && typeof value === 'object' && 'seconds' in value) {
+      const seconds = Number((value as { seconds: unknown }).seconds);
+      return Number.isFinite(seconds) ? new Date(seconds * 1000) : null;
+    }
+    return value instanceof Date ? value : null;
+  }
+
+  function setText(selector: string, value: string) {
+    const node = document.querySelector<HTMLElement>(selector);
+    if (node) node.textContent = value;
+  }
+
+  async function loadAccount(user: User) {
+    if (!db) return;
+
+    setText('[data-account-nom]', user.displayName || user.email || 'Membre');
+    setText('[data-account-email]', user.email ?? '');
+    const name = (user.displayName || user.email || 'M').trim();
+    setText(
+      '[data-account-initiales]',
+      name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join(''),
+    );
+
+    try {
+      const profileSnap = await getDoc(doc(db, 'users', user.uid));
+      if (auth?.currentUser?.uid !== user.uid) return;
+
+      if (!profileSnap.exists()) {
+        setMessage('error', 'Votre profil est introuvable. Contactez un administrateur.');
+        return;
+      }
+
+      const profile = profileSnap.data();
+      const nom = typeof profile.nom === 'string' && profile.nom.trim() ? profile.nom : name;
+      const totalPoints = Number(profile.totalPoints) || 0;
+      const role = typeof profile.role === 'string' ? profile.role : 'membre';
+      const groupId = typeof profile.groupId === 'string' ? profile.groupId : null;
+
+      setText('[data-account-nom]', nom);
+      setText(
+        '[data-account-initiales]',
+        nom
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((part) => part.charAt(0).toUpperCase())
+          .join(''),
+      );
+      setText('[data-account-points]', new Intl.NumberFormat('fr-FR').format(totalPoints));
+      setText('[data-account-niveau]', levelForPoints(totalPoints).label);
+      setText('[data-account-role]', roleLabels[role] ?? 'Membre');
+
+      const next = nextLevel(totalPoints);
+      const remaining = pointsToNextLevel(totalPoints);
+      setText('[data-account-suite]', next ? `${remaining} pts avant ${next.label}` : 'Niveau maximal');
+      const progress = document.querySelector<HTMLProgressElement>('[data-account-progress]');
+      if (progress) progress.value = Math.round(levelProgress(totalPoints) * 100);
+
+      if (groupId) {
+        const groupSnap = await getDoc(doc(db, 'groups', groupId));
+        setText('[data-account-groupe]', groupSnap.exists() ? String(groupSnap.data().nom ?? groupId) : groupId);
+      } else {
+        setText('[data-account-groupe]', 'Groupe non renseigné');
+      }
+
+      const submissions = await getDocs(
+        query(
+          collection(db, 'submissions'),
+          where('uid', '==', user.uid),
+          orderBy('createdAt', 'desc'),
+          limit(5),
+        ),
+      );
+      if (auth?.currentUser?.uid !== user.uid) return;
+
+      const list = document.querySelector<HTMLElement>('[data-submissions-list]');
+      const empty = document.querySelector<HTMLElement>('[data-submissions-empty]');
+      if (list) list.innerHTML = '';
+      if (empty) empty.hidden = submissions.docs.length > 0;
+
+      submissions.docs.forEach((item) => {
+        const data = item.data();
+        const row = document.createElement('li');
+        row.className = 'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-background px-4 py-3';
+
+        const title = document.createElement('span');
+        title.className = 'text-sm font-medium text-ink';
+        const typeId = typeof data.typeId === 'string' ? data.typeId : '';
+        title.textContent = activityLabels.get(typeId) ?? typeId ?? 'Activité';
+
+        const meta = document.createElement('span');
+        meta.className = 'text-xs text-muted';
+        const date = asDate(data.createdAt);
+        const statut = typeof data.statut === 'string' ? data.statut : '';
+        const points = Number(data.pointsAttribues) || 0;
+        meta.textContent = `${date ? dateFormatter.format(date) : 'Date inconnue'} · ${statusLabels[statut] ?? statut}${statut === 'valide' && points > 0 ? ` · +${points} pts` : ''}`;
+
+        row.append(title, meta);
+        list?.append(row);
+      });
+    } catch (error) {
+      console.error('[connexion]', error);
+      setMessage('error', errorMessage(error));
+    }
+  }
+
+  if (form && auth) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearMessage();
+
+      const data = new FormData(form);
+      const email = String(data.get('email') ?? '').trim();
+      const password = String(data.get('password') ?? '');
+
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !password) {
+        setMessage('error', 'Renseignez une adresse e-mail valide et votre mot de passe.');
+        return;
+      }
+
+      setLoading(true);
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (error) {
+        setMessage('error', errorMessage(error));
+        setLoading(false);
+      }
+    });
+
+    forgotButton?.addEventListener('click', async () => {
+      clearMessage();
+      const email = form.querySelector<HTMLInputElement>('[name="email"]')?.value.trim() ?? '';
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        setMessage('error', 'Saisissez votre adresse e-mail avant de demander une réinitialisation.');
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        setMessage('info', 'Un lien de réinitialisation a été envoyé à cette adresse.');
+      } catch (error) {
+        setMessage('error', errorMessage(error));
+      }
+    });
+
+    signoutButton?.addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+        setMessage('info', 'Vous êtes déconnecté.');
+      } catch (error) {
+        setMessage('error', errorMessage(error));
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      setLoading(false);
+      if (!accountPanel) return;
+      accountPanel.hidden = !user;
+      if (!user) return;
+      clearMessage();
+      void loadAccount(user);
+    });
+  }
+</script>
