@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, formatPoints, type Role } from '@engagement/shared';
 
 import { firebaseErrorMessage, useAuth } from '../src/auth-context';
+import { createMemberAccount } from '../src/admin-accounts';
 import {
   createGroup,
   fetchGroups,
@@ -34,6 +35,7 @@ import {
 } from '../src/ui';
 
 const ROLES: Role[] = ['membre', 'validateur', 'admin'];
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export default function AdminScreen() {
   const { profile } = useAuth();
@@ -48,6 +50,10 @@ export default function AdminScreen() {
   const [newTypeName, setNewTypeName] = useState('');
   const [newTypePoints, setNewTypePoints] = useState('1');
   const [newGroupName, setNewGroupName] = useState('');
+  const [newMemberName, setNewMemberName] = useState('');
+  const [newMemberEmail, setNewMemberEmail] = useState('');
+  const [newMemberPassword, setNewMemberPassword] = useState('');
+  const [newMemberGroupId, setNewMemberGroupId] = useState<string | null>(null);
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
 
   const refreshGroups = useCallback(async () => {
@@ -157,6 +163,38 @@ export default function AdminScreen() {
         await refreshGroups();
       },
       'Groupe créé.',
+    );
+  };
+
+  const addMember = () => {
+    if (newMemberName.trim().length < 2) {
+      setError('Indiquez le nom complet du membre (2 caractères minimum).');
+      return;
+    }
+    if (!EMAIL_RE.test(newMemberEmail.trim())) {
+      setError('L’adresse e-mail du membre n’est pas valide.');
+      return;
+    }
+    if (newMemberPassword.length < 6) {
+      setError('Le mot de passe provisoire doit contenir au moins 6 caractères.');
+      return;
+    }
+
+    const name = newMemberName.trim();
+    const email = newMemberEmail.trim();
+    const password = newMemberPassword;
+    const groupId = newMemberGroupId;
+
+    void run(
+      'new-member',
+      async () => {
+        await createMemberAccount({ nom: name, email, password, groupId });
+        setNewMemberName('');
+        setNewMemberEmail('');
+        setNewMemberPassword('');
+        setNewMemberGroupId(null);
+      },
+      `Compte créé pour ${email}. Transmettez-lui son mot de passe provisoire.`,
     );
   };
 
@@ -340,6 +378,84 @@ export default function AdminScreen() {
             variant="outline"
           />
         </View>
+      </Card>
+
+      <Card style={{ gap: 14 }}>
+        <SectionHeader
+          title="Créer un compte membre"
+          subtitle="Le membre se connectera avec ces identifiants"
+        />
+        <Field
+          autoComplete="off"
+          label="Nom complet"
+          maxLength={80}
+          onChangeText={setNewMemberName}
+          placeholder="Grâce MABIALA"
+          value={newMemberName}
+        />
+        <Field
+          autoCapitalize="none"
+          autoComplete="off"
+          keyboardType="email-address"
+          label="Adresse e-mail"
+          onChangeText={setNewMemberEmail}
+          placeholder="membre@exemple.com"
+          value={newMemberEmail}
+        />
+        <Field
+          autoCapitalize="none"
+          autoComplete="new-password"
+          label="Mot de passe provisoire"
+          onChangeText={setNewMemberPassword}
+          placeholder="••••••••"
+          secureTextEntry
+          hint="6 caractères minimum. Communiquez-le au membre ; il pourra le réinitialiser ensuite."
+          value={newMemberPassword}
+        />
+
+        <View style={{ gap: 8 }}>
+          <AppText variant="label">Groupe (optionnel)</AppText>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {([{ id: null as string | null, nom: 'Aucun groupe' }, ...groups]).map((group) => {
+              const active = newMemberGroupId === group.id;
+              return (
+                <Pressable
+                  key={group.id ?? 'none'}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => setNewMemberGroupId(group.id)}
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 7,
+                    borderRadius: 999,
+                    borderWidth: 1,
+                    borderColor: active ? colors.primary : colors.border,
+                    backgroundColor: active ? colors.primary : colors.surface,
+                  }}
+                >
+                  <AppText
+                    variant="caption"
+                    style={{
+                      color: active ? '#FFFFFF' : colors.text,
+                      fontFamily: typefaces.medium,
+                    }}
+                  >
+                    {group.nom}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        <Button
+          icon="person-add-outline"
+          loading={busyKey === 'new-member'}
+          onPress={addMember}
+          size="sm"
+          title="Créer le compte"
+          variant="outline"
+        />
       </Card>
 
       <Card style={{ gap: 12 }}>
