@@ -1,0 +1,1 @@
+npx.cmd expo start --web --port 8081 2>&1
