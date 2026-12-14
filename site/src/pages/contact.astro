@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../lib/site';
+
+const reasons = [
+  {
+    icon: 'user' as const,
+    title: 'Rejoindre la plateforme',
+    text: 'Recevez les informations d’inscription et le code de votre groupe.',
+  },
+  {
+    icon: 'smartphone' as const,
+    title: 'Installer l’application',
+    text: 'Décrivez votre téléphone ou le message affiché : nous vous guidons.',
+  },
+  {
+    icon: 'sparkles' as const,
+    title: 'Proposer une activité',
+    text: 'Suggérez un nouveau type d’activité ou un ajustement du barème.',
+  },
+];
+---
+
+<BaseLayout
+  title="Contact"
+  description="Une question sur la plateforme, l'installation de l'application ou les points ? Écrivez-nous."
+>
+  <PageHero
+    eyebrow="Contact"
+    title="Parlons de votre engagement"
+    text="Une question sur votre inscription, l'installation de l'application ou le fonctionnement des points ? Écrivez-nous, nous vous répondrons personnellement."
+  />
+
+  <section class="container-page py-16">
+    <div class="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
+      <div>
+        <ContactForm email={site.contactEmail} />
+      </div>
+
+      <aside class="space-y-5">
+        <div class="card p-7">
+          <h2 class="font-display text-lg font-semibold">Comment nous pouvons aider</h2>
+          <ul class="mt-5 space-y-5">
+            {reasons.map((reason) => (
+              <li class="flex gap-3.5">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/5 text-primary">
+                  <Icon name={reason.icon} size={16} />
+                </span>
+                <div>
+                  <h3 class="text-sm font-semibold text-ink">{reason.title}</h3>
+                  <p class="mt-1 text-xs leading-relaxed text-muted">{reason.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="card p-7">
+          <h2 class="flex items-center gap-2 font-display text-base font-semibold">
+            <Icon name="clock" size={18} class="text-primary-light" />
+            Délai de réponse
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-muted">
+            Nous répondons généralement sous 48 heures, hors week-end et jours fériés.
+          </p>
+
+          {site.contactEmail && (
+            <a
+              href={`mailto:${site.contactEmail}`}
+              class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-light hover:text-primary"
+            >
+              <Icon name="mail" size={16} />
+              {site.contactEmail}
+            </a>
+          )}
+        </div>
+
+        <div class="rounded-card border border-primary/15 bg-primary/5 p-6">
+          <p class="flex items-start gap-3 text-xs leading-relaxed text-muted">
+            <Icon name="lock" size={16} class="mt-0.5 shrink-0 text-primary-light" />
+            Les messages sont enregistrés de façon sécurisée et lus uniquement par les
+            administrateurs. Ils ne sont jamais publiés ni partagés.
+          </p>
+        </div>
+
+        <div class="card flex items-center justify-between gap-4 bg-primary p-6 text-white">
+          <div>
+            <p class="font-display text-base font-semibold text-white">Déjà membre ?</p>
+            <p class="mt-1 text-xs text-white/60">Retrouvez les annonces dans l'application.</p>
+          </div>
+          <a href="/telecharger" class="btn-gold shrink-0 px-4 py-2.5">
+            <Icon name="download" size={16} />
+            APK
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

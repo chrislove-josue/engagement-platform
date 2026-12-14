@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
+---
+
+<BaseLayout title="Page introuvable" description="Cette page n'existe pas ou a été déplacée." noindex>
+  <section class="container-page flex flex-col items-center py-24 text-center">
+    <Logo size={56} />
+    <p class="mt-8 font-display text-6xl font-semibold text-primary/15">404</p>
+    <h1 class="mt-2 text-3xl sm:text-4xl">Cette page introuvable</h1>
+    <p class="mt-4 max-w-md text-sm leading-relaxed text-muted">
+      Le lien que vous avez suivi n'existe pas ou a été déplacé. Revenez à l'accueil ou installez
+      directement l'application.
+    </p>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <a href="/" class="btn-primary">
+        <Icon name="arrow-right" size={16} class="rotate-180" />
+        Retour à l'accueil
+      </a>
+      <a href="/telecharger" class="btn-gold">
+        <Icon name="download" size={16} />
+        Télécharger l'application
+      </a>
+    </div>
+  </section>
+</BaseLayout>
