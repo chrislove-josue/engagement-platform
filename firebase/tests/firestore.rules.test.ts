@@ -32,6 +32,8 @@ import {
 const EMAILS: Record<string, string> = {
   [UIDS.admin]: 'admin@test.dev',
   [UIDS.validateur]: 'validateur@test.dev',
+  [UIDS.leader]: 'leader@test.dev',
+  [UIDS.leaderNouveau]: 'leader-nouveau@test.dev',
   [UIDS.membre]: 'membre@test.dev',
   [UIDS.membre2]: 'membre2@test.dev',
   [UIDS.etranger]: 'etranger@test.dev',
@@ -49,6 +51,14 @@ function asAdmin() {
 
 function asValidator() {
   return as(UIDS.validateur).firestore();
+}
+
+function asLeader() {
+  return as(UIDS.leader).firestore();
+}
+
+function asNewLeader() {
+  return as(UIDS.leaderNouveau).firestore();
 }
 
 function asMember() {
@@ -123,6 +133,23 @@ describe('users', () => {
       setDoc(doc(db, 'users', 'nouveau00000000000000000001'), {
         nom: 'Nouveau Membre',
         email: 'nouveau@test.dev',
+        groupId: null,
+        role: 'membre',
+        totalPoints: 0,
+        createdAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  it('refuse une auto-affectation à un groupe à la création', async () => {
+    const db = env
+      .authenticatedContext('nouveau-groupe0000000000000000001', { email: 'groupe@test.dev' })
+      .firestore();
+
+    await assertFails(
+      setDoc(doc(db, 'users', 'nouveau-groupe0000000000000000001'), {
+        nom: 'Nouveau Groupe',
+        email: 'groupe@test.dev',
         groupId: GROUPS.pilote,
         role: 'membre',
         totalPoints: 0,
@@ -157,7 +184,7 @@ describe('users', () => {
       setDoc(doc(db, 'users', 'fraude00000000000000000002'), {
         nom: 'Faux Points',
         email: 'fraude2@test.dev',
-        groupId: GROUPS.pilote,
+        groupId: null,
         role: 'membre',
         totalPoints: 100,
         createdAt: serverTimestamp(),
@@ -213,9 +240,111 @@ describe('users', () => {
     );
   });
 
+  it('autorise l’administrateur à promouvoir un leader', async () => {
+    await assertSucceeds(
+      updateDoc(doc(asAdmin(), 'users', UIDS.membre), { role: 'leader' }),
+    );
+  });
+
+  it('interdit au membre de se promouvoir leader', async () => {
+    await assertFails(updateDoc(doc(asMember(), 'users', UIDS.membre), { role: 'leader' }));
+  });
+
+  it('interdit au membre de changer son propre groupe', async () => {
+    await assertFails(
+      updateDoc(doc(asMember(), 'users', UIDS.membre), { groupId: GROUPS.autre }),
+    );
+  });
+
+  it('interdit à un validateur d’incrémenter ses propres points', async () => {
+    await assertFails(
+      updateDoc(doc(asValidator(), 'users', UIDS.validateur), { totalPoints: 50 }),
+    );
+  });
+
   it('interdit la lecture des profils sans authentification', async () => {
     const db = env.unauthenticatedContext().firestore();
     await assertFails(getDoc(doc(db, 'users', UIDS.membre)));
+  });
+});
+
+describe('leader et gestion d’équipe', () => {
+  const ownGroupDoc = (responsableUid: string, nom = 'Équipe du leader') => ({
+    nom,
+    responsableUid,
+    parentGroupId: null,
+    createdAt: serverTimestamp(),
+  });
+
+  it('autorise un leader sans groupe à créer son équipe et à la rejoindre', async () => {
+    const db = asNewLeader();
+    await assertSucceeds(
+      setDoc(doc(db, 'groups', UIDS.leaderNouveau), ownGroupDoc(UIDS.leaderNouveau)),
+    );
+    await assertSucceeds(
+      updateDoc(doc(db, 'users', UIDS.leaderNouveau), { groupId: UIDS.leaderNouveau }),
+    );
+  });
+
+  it('interdit au leader sans groupe de créer une équipe sous un autre identifiant', async () => {
+    await assertFails(
+      setDoc(doc(asNewLeader(), 'groups', 'equipe_arbitraire'), ownGroupDoc(UIDS.leaderNouveau)),
+    );
+  });
+
+  it('interdit au membre de créer un groupe', async () => {
+    await assertFails(
+      setDoc(doc(asMember(), 'groups', 'groupe_pirate'), ownGroupDoc(UIDS.membre)),
+    );
+  });
+
+  it('autorise le leader à ajouter un membre non affecté à son groupe', async () => {
+    await assertSucceeds(
+      updateDoc(doc(asAdmin(), 'users', UIDS.membre), { groupId: null }),
+    );
+    await assertSucceeds(
+      updateDoc(doc(asLeader(), 'users', UIDS.membre), { groupId: GROUPS.pilote }),
+    );
+    const member = await getDoc(doc(asAdmin(), 'users', UIDS.membre));
+    expect(member.data()?.groupId).toBe(GROUPS.pilote);
+  });
+
+  it('interdit au leader d’ajouter un membre d’un autre groupe', async () => {
+    await assertFails(
+      updateDoc(doc(asLeader(), 'users', UIDS.etranger), { groupId: GROUPS.pilote }),
+    );
+  });
+
+  it('interdit au leader de modifier le rôle d’un membre', async () => {
+    await assertFails(
+      updateDoc(doc(asLeader(), 'users', UIDS.membre), { role: 'leader' }),
+    );
+  });
+
+  it('interdit au leader de retirer un membre d’un autre groupe', async () => {
+    await assertFails(
+      updateDoc(doc(asLeader(), 'users', UIDS.etranger), { groupId: null }),
+    );
+  });
+
+  it('autorise le leader à renommer son équipe mais pas une autre', async () => {
+    await assertSucceeds(
+      updateDoc(doc(asLeader(), 'groups', GROUPS.pilote), { nom: 'Équipe pilote renommée' }),
+    );
+    await assertFails(
+      updateDoc(doc(asLeader(), 'groups', GROUPS.autre), { nom: 'Pirate' }),
+    );
+  });
+
+  it('interdit au leader de modifier un barème', async () => {
+    await assertFails(
+      setDoc(doc(asLeader(), 'activityTypes', 'pirate'), {
+        libelle: 'Pirate',
+        points: 1000,
+        validationRequise: true,
+        actif: true,
+      }),
+    );
   });
 });
 

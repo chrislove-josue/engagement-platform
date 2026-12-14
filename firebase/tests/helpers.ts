@@ -13,6 +13,8 @@ export const RULES = readFileSync(join(here, '..', 'firestore.rules'), 'utf8');
 export const UIDS = {
   admin: 'admin000000000000000000000001',
   validateur: 'valid00000000000000000000001',
+  leader: 'leader0000000000000000000001',
+  leaderNouveau: 'leader0000000000000000000002',
   membre: 'membre000000000000000000001',
   membre2: 'membre000000000000000000002',
   etranger: 'etrang000000000000000000001',
@@ -63,7 +65,7 @@ export async function seed(env: RulesTestEnvironment): Promise<void> {
     for (const [id, group] of Object.entries(GROUPS)) {
       await setDoc(doc(db, 'groups', group), {
         nom: id === 'pilote' ? 'Groupe pilote' : 'Groupe autre',
-        responsableUid: id === 'pilote' ? UIDS.validateur : null,
+        responsableUid: id === 'pilote' ? UIDS.leader : null,
         parentGroupId: null,
         createdAt,
       });
@@ -82,6 +84,22 @@ export async function seed(env: RulesTestEnvironment): Promise<void> {
       email: 'validateur@test.dev',
       groupId: GROUPS.pilote,
       role: 'validateur',
+      totalPoints: 0,
+      createdAt,
+    });
+    await setDoc(doc(db, 'users', UIDS.leader), {
+      nom: 'Léa Leader',
+      email: 'leader@test.dev',
+      groupId: GROUPS.pilote,
+      role: 'leader',
+      totalPoints: 0,
+      createdAt,
+    });
+    await setDoc(doc(db, 'users', UIDS.leaderNouveau), {
+      nom: 'Nouveau Leader',
+      email: 'leader-nouveau@test.dev',
+      groupId: null,
+      role: 'leader',
       totalPoints: 0,
       createdAt,
     });

@@ -1,4 +1,4 @@
-export type Role = 'membre' | 'validateur' | 'admin';
+export type Role = 'membre' | 'validateur' | 'leader' | 'admin';
 
 export type SubmissionStatus = 'en_attente' | 'valide' | 'rejete';
 

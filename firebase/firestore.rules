@@ -4,13 +4,15 @@ rules_version = '2';
 //
 // Principes :
 // 1. Un membre crée ses soumissions en "en_attente" avec 0 point.
-// 2. Un validateur (ou admin) effectue UN SEUL batch atomique :
+// 2. Un validateur, un leader ou un admin effectue UN SEUL batch atomique :
 //      - submissions/{id} : statut = "valide", pointsAttribues = barème
 //      - pointsLedger/{id} : entrée immuable (source de vérité des points)
 //      - users/{uid} : totalPoints += points
 //    Les règles vérifient les trois écritures ensemble avec getAfter().
-// 3. Un membre ne peut jamais modifier son rôle ni son totalPoints.
-// 4. Le journal pointsLedger n'est jamais modifiable ni supprimable.
+// 3. Un membre ne peut jamais modifier son rôle, son groupe ni ses points.
+// 4. Le leader gère son groupe : il crée son équipe, y ajoute des membres et
+//    valide les déclarations de ce groupe. L'admin seul peut créer un leader.
+// 5. Le journal pointsLedger n'est jamais modifiable ni supprimable.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -49,8 +51,13 @@ service cloud.firestore {
       return signedIn() && myRole() == 'admin';
     }
 
+    function isLeader() {
+      return signedIn() && myRole() == 'leader';
+    }
+
+    // Validateurs et leaders valident dans leur groupe ; l'admin partout.
     function isValidator() {
-      return signedIn() && (myRole() == 'validateur' || myRole() == 'admin');
+      return signedIn() && (myRole() in ['validateur', 'leader', 'admin']);
     }
 
     function myGroupId() {
@@ -84,7 +91,8 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if signedIn();
 
-      // Inscription : rôle forcé à "membre", 0 point.
+      // Inscription : rôle forcé à "membre", 0 point et aucun groupe.
+      // L'affectation à un groupe se fait ensuite par un admin ou un leader.
       allow create: if signedIn()
         && userId == authUid()
         && exactKeys(['nom', 'email', 'groupId', 'role', 'totalPoints', 'createdAt'])
@@ -92,21 +100,36 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.role == 'membre'
         && request.resource.data.totalPoints == 0
-        && (request.resource.data.groupId == null
-          || (request.resource.data.groupId is string
-            && exists(groupPath(request.resource.data.groupId))))
+        && request.resource.data.groupId == null
         && request.resource.data.createdAt == request.time;
 
       allow update: if isAdmin()
+        // Le membre ne peut modifier que son nom : jamais son groupe, rôle ou points.
         || (userId == authUid()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom', 'groupId'])
-          && textBetween(request.resource.data.nom, 2, 80)
-          && (request.resource.data.groupId == null
-            || (request.resource.data.groupId is string
-              && exists(groupPath(request.resource.data.groupId)))))
-        // Le validateur ne peut qu'incrémenter le cumul ; l'égalité avec le
-        // journal est contrôlée dans la règle de pointsLedger (même batch).
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom'])
+          && textBetween(request.resource.data.nom, 2, 80))
+        // Un leader sans groupe peut rejoindre l'équipe qu'il vient de créer.
+        || (isLeader()
+          && userId == authUid()
+          && myGroupId() == null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['groupId'])
+          && request.resource.data.groupId == userId
+          && exists(groupPath(userId))
+          && get(groupPath(userId)).data.responsableUid == authUid())
+        // Un leader ajoute/retire uniquement des membres de SON groupe.
+        || (isLeader()
+          && userId != authUid()
+          && myGroupId() != null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['groupId'])
+          && resource.data.role == 'membre'
+          && (
+            (resource.data.groupId == null && request.resource.data.groupId == myGroupId())
+            || (resource.data.groupId == myGroupId() && request.resource.data.groupId == null)
+          ))
+        // Le validateur/leader ne peut qu'incrémenter le cumul d'un AUTRE membre ;
+        // l'égalité avec le journal est contrôlée dans la règle pointsLedger.
         || (isValidator()
+          && userId != authUid()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalPoints'])
           && request.resource.data.totalPoints > resource.data.totalPoints);
 
@@ -114,11 +137,37 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------
-    // groups/{groupId} — configuration par l'administrateur
+    // groups/{groupId} — admin partout, leader sur sa propre équipe
     // ------------------------------------------------------------------
     match /groups/{groupId} {
       allow read: if signedIn();
-      allow write: if isAdmin();
+
+      allow create: if signedIn()
+        && exactKeys(['nom', 'responsableUid', 'parentGroupId', 'createdAt'])
+        && textBetween(request.resource.data.nom, 2, 80)
+        && (
+          request.resource.data.responsableUid == null
+          || request.resource.data.responsableUid is string
+        )
+        && request.resource.data.parentGroupId == null
+        && request.resource.data.createdAt == request.time
+        && (
+          isAdmin()
+          // Le leader crée une seule équipe : l'identifiant est son UID.
+          || (isLeader()
+            && myGroupId() == null
+            && groupId == authUid()
+            && request.resource.data.responsableUid == authUid())
+        );
+
+      allow update: if isAdmin()
+        || (isLeader()
+          && groupId == myGroupId()
+          && resource.data.responsableUid == authUid()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom'])
+          && textBetween(request.resource.data.nom, 2, 80));
+
+      allow delete: if isAdmin();
     }
 
     // ------------------------------------------------------------------
