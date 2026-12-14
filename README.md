@@ -161,9 +161,9 @@ partielle, un montant falsifié ou une double validation sont refusés.
 | Niveau | Seuil |
 | --- | ---: |
 | Semeur | 0 |
-| Serviteur | 20 |
-| Ouvrier | 50 |
-| Ambassadeur | 100 |
+| Serviteur | 50 |
+| Ouvrier | 150 |
+| Ambassadeur | 350 |
 
 Le barème réel est stocké dans `activityTypes` : un administrateur peut le modifier
 sans redéployer l’application (les points déjà attribués restent inchangés).
