@@ -47,7 +47,8 @@ et avant chaque build du site.
 
 ## Démarrage rapide
 
-Prérequis : **Node.js 22+**, npm 10+, et un projet Firebase (plan Spark).
+Prérequis : **Node.js 22+**, **Java 21+** (émulateur Firestore), npm 10+, et un projet
+Firebase (plan Spark).
 
 ```powershell
 npm install

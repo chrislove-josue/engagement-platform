@@ -7,6 +7,7 @@ déployées, site en ligne et APK publié sur GitHub Releases. Tout reste sur le
 ## 1. Prérequis
 
 - Node.js **22+** et npm.
+- Java **21+** pour l’émulateur Firestore (tests des règles).
 - Un compte Google et un projet Firebase.
 - Git et un dépôt GitHub (pour les workflows et l’APK).
 - Facultatif : Android Studio / SDK Android pour compiler localement.
@@ -83,7 +84,7 @@ formulaire désactivé proprement.
 ## 5. Déployer les règles et les index
 
 ```powershell
-npm run test:rules     # émulateur local (Java 17 requis)
+npm run test:rules     # émulateur local (Java 21+ requis)
 npm run deploy:rules   # firestore:rules + firestore:indexes
 ```
 
