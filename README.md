@@ -83,8 +83,9 @@ La procédure complète est décrite dans [docs/mise-en-place.md](docs/mise-en-p
 | `npm run deploy:rules` | Déploiement des règles et index Firestore |
 | `npm run deploy:site` | Build + déploiement Firebase Hosting |
 
-Sous PowerShell, utilisez `npm.cmd` si `npm.ps1` est bloqué par la politique
-d’exécution. La CLI Firebase est installée localement : `npx firebase-tools …`.
+Toutes les commandes s’exécutent depuis la **racine** du dépôt. Sous PowerShell,
+utilisez `npm.cmd` si `npm.ps1` est bloqué par la politique d’exécution. La CLI
+Firebase est installée localement : `npx firebase-tools …`.
 
 ## Configuration
 

@@ -83,6 +83,9 @@ formulaire désactivé proprement.
 
 ## 5. Déployer les règles et les index
 
+Toutes ces commandes se lancent depuis la **racine** du dépôt (pas depuis `site/`
+ni `app/`), après `npx firebase-tools login` et `npx firebase-tools use VOTRE_PROJET`.
+
 ```powershell
 npm run test:rules     # émulateur local (Java 21+ requis)
 npm run deploy:rules   # firestore:rules + firestore:indexes

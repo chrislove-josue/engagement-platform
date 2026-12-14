@@ -199,7 +199,10 @@ async function main() {
   if (options.admins.length > 0) {
     console.log('\nAdministrateurs :');
     for (const email of options.admins) {
-      await ensureUserProfile(db, auth, email.trim(), { role: 'admin' });
+      await ensureUserProfile(db, auth, email.trim(), {
+        role: 'admin',
+        groupId: groupIds[0] ?? null,
+      });
     }
   }
 
