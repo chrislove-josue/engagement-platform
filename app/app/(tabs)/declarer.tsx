@@ -18,9 +18,7 @@ import {
   EmptyState,
   Field,
   LoadingScreen,
-  ProgressBar,
   Screen,
-  typefaces,
 } from '../../src/ui';
 
 export default function DeclarerScreen() {
@@ -317,7 +315,6 @@ export default function DeclarerScreen() {
         <AppText variant="caption" tone="muted">
           Rappel
         </AppText>
-        <ProgressBar value={Math.min(1, length / 180)} color={colors.primaryLight} background="rgba(27,42,92,0.08)" />
         <AppText variant="caption" tone="muted">
           Un rapport clair facilite la validation : contexte, lieu, personnes concernées et
           résultat.

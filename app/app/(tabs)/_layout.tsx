@@ -62,9 +62,8 @@ export default function TabsLayout() {
     return <PreparingProfile error={profileError} onSignOut={() => void signOutUser()} />;
   }
 
-  const canValidate = profile.role === 'validateur' || profile.role === 'admin';
-
-  return (    <Tabs
+  return (
+    <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
