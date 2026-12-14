@@ -142,11 +142,14 @@ export function Screen({
   children,
   safeTop = true,
   padded = true,
+  maxWidth = 760,
   refreshControl,
 }: {
   children: ReactNode;
   safeTop?: boolean;
   padded?: boolean;
+  /** Largeur maximale du contenu, centré sur les écrans larges (tablette, web). */
+  maxWidth?: number;
   refreshControl?: React.ReactElement;
 }) {
   const insets = useSafeAreaInsets();
@@ -158,12 +161,20 @@ export function Screen({
         contentContainerStyle={{
           paddingTop: (safeTop ? insets.top : 0) + 8,
           paddingBottom: 40,
-          paddingHorizontal: padded ? 20 : 0,
-          gap: 16,
         }}
         keyboardShouldPersistTaps="handled"
       >
-        {children}
+        <View
+          style={{
+            width: '100%',
+            maxWidth,
+            alignSelf: 'center',
+            paddingHorizontal: padded ? 20 : 0,
+            gap: 16,
+          }}
+        >
+          {children}
+        </View>
       </ScrollView>
     </View>
   );

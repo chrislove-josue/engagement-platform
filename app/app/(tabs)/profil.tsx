@@ -97,15 +97,14 @@ export default function ProfilScreen() {
     }
   };
 
-  const confirmSignOut = () => {
-    Alert.alert('Se déconnecter ?', 'Vous devrez saisir à nouveau vos identifiants.', [
-      { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Se déconnecter',
-        style: 'destructive',
-        onPress: () => void signOutUser(),
-      },
-    ]);
+  const confirmSignOut = async () => {
+    const confirmed = await confirmAction({
+      title: 'Se déconnecter ?',
+      message: 'Vous devrez saisir à nouveau vos identifiants.',
+      confirmLabel: 'Se déconnecter',
+      destructive: true,
+    });
+    if (confirmed) await signOutUser();
   };
 
   return (
