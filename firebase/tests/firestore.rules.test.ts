@@ -333,11 +333,23 @@ describe('submissions — dépôt', () => {
 });
 
 describe('submissions — validation', () => {
+  const PROFILES: Record<string, { nom: string; groupId: string }> = {
+    [UIDS.membre]: { nom: 'Membre Un', groupId: GROUPS.pilote },
+    [UIDS.membre2]: { nom: 'Membre Deux', groupId: GROUPS.pilote },
+    [UIDS.etranger]: { nom: 'Membre Étranger', groupId: GROUPS.autre },
+  };
+
   async function createPending(uid = UIDS.membre, typeId = TYPES.rapport) {
+    const profile = PROFILES[uid] ?? { nom: 'Membre Un', groupId: GROUPS.pilote };
     await assertSucceeds(
       setDoc(
         doc(as(uid).firestore(), 'submissions', submissionId(uid, typeId)),
-        pendingSubmission({ uid, typeId }),
+        pendingSubmission({
+          uid,
+          typeId,
+          auteurNom: profile.nom,
+          groupId: profile.groupId,
+        }),
       ),
     );
     return submissionId(uid, typeId);
