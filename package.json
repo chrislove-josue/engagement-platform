@@ -20,6 +20,7 @@
     "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes",
     "deploy:site": "npm run build:site && firebase deploy --only hosting",
     "seed": "node scripts/seed.mjs",
+    "audit:points": "node scripts/audit-points.mjs",
     "prepare": "npm run theme:sync"
   },
   "engines": {

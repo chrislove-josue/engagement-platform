@@ -1,0 +1,118 @@
+name: Build APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version (sans le préfixe v)'
+        required: true
+        default: '1.0.0'
+      tag:
+        description: 'Tag de release (optionnel, par défaut v<version>)'
+        required: false
+        default: ''
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Compiler et publier l'APK
+    runs-on: ubuntu-latest
+    env:
+      ENGAGEMENT_KEYSTORE_PATH: release.keystore
+      ENGAGEMENT_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ENGAGEMENT_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ENGAGEMENT_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Déterminer la version
+        id: version
+        shell: bash
+        run: |
+          TAG="${{ github.event.inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            if [ "${{ github.ref_type }}" = "tag" ]; then
+              TAG="${GITHUB_REF_NAME}"
+            else
+              TAG="v${{ github.event.inputs.version }}"
+            fi
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Mettre à jour la version de l'application
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const path = 'app/app.json';
+            const config = JSON.parse(fs.readFileSync(path, 'utf8'));
+            config.expo.version = process.env.APP_VERSION;
+            config.expo.android = { ...config.expo.android, versionCode: Number(process.env.GITHUB_RUN_NUMBER) || 1 };
+            fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\n');
+          "
+
+      - name: Générer le projet Android
+        working-directory: app
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: Installer le keystore de signature
+        shell: bash
+        run: |
+          if [ -z "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "Le secret ANDROID_KEYSTORE_BASE64 est manquant." >&2
+            exit 1
+          fi
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > app/android/app/release.keystore
+
+      - name: Configurer la signature release
+        run: node scripts/configure-android-signing.mjs
+
+      - name: Compiler l'APK release
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Préparer l'asset de release
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          cp app/android/app/build/outputs/apk/release/app-release.apk artifacts/app.apk
+          ls -lh artifacts/app.apk
+
+      - name: Publier la release GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Engagement ${{ steps.version.outputs.version }}
+          files: artifacts/app.apk
+          make_latest: true
+          generate_release_notes: true
