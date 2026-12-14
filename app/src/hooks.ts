@@ -101,6 +101,7 @@ export function useValidationQueue(profile: UserProfile | null) {
   return useSubscribed<Submission>(
     (onChange, onError) => {
       if (!profile) return () => undefined;
+      if (profile.role === 'validateur' && !profile.groupId) return () => undefined;
       return subscribeValidationQueue(profile, onChange, onError);
     },
     [profile?.id, profile?.role, profile?.groupId],
