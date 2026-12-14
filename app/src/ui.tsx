@@ -282,7 +282,7 @@ export function Button({
 /* Badges, avatars, progression                                                */
 /* -------------------------------------------------------------------------- */
 
-type BadgeTone = 'neutral' | 'success' | 'pending' | 'danger' | 'gold' | 'primary';
+export type BadgeTone = 'neutral' | 'success' | 'pending' | 'danger' | 'gold' | 'primary';
 
 const badgePalette: Record<BadgeTone, { bg: string; fg: string }> = {
   neutral: { bg: 'rgba(91,98,117,0.10)', fg: colors.textMuted },
