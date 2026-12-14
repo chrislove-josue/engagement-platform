@@ -606,7 +606,7 @@ export default function AdminScreen() {
 
       <Banner
         icon="information-circle-outline"
-        text="Un membre ne peut jamais modifier son rôle ni ses points : seules les règles Firestore et un administrateur peuvent le faire."
+        text="Un membre ne peut jamais modifier son rôle ni ses points : seul l'administrateur peut le faire."
         tone="info"
       />
     </Screen>
