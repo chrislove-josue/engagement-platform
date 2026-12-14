@@ -139,3 +139,7 @@ site/
 
 Le thème (`theme.generated.css`) est généré par `scripts/sync-theme.mjs` à partir de
 `shared/src/theme.ts`. Ne pas l'éditer à la main : lancer `npm run theme:sync`.
+
+
+
+npm.cmd -w @engagement/site run preview -- --port 4321 --host 127.0.0.1
