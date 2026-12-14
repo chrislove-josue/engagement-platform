@@ -115,20 +115,6 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="validation"
-        options={{
-          title: 'Valider',
-          href: canValidate ? undefined : null,
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? 'shield-checkmark' : 'shield-checkmark-outline'}
-              size={22}
-              color={color}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="profil"
         options={{
           title: 'Profil',
