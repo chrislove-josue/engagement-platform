@@ -1,0 +1,347 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { ACTIVITIES } from '../data/activities';
+import { LEVELS } from '@engagement/shared';
+
+const actors = [
+  {
+    title: 'Membre',
+    icon: 'user' as const,
+    text: "Soumet ses rapports, participe aux activités et cumule des points. Il peut suivre son historique et son niveau à tout moment.",
+    points: ['Déclare une activité', 'Consulte ses points', 'Progresse de niveau'],
+  },
+  {
+    title: 'Validateur / responsable',
+    icon: 'shield' as const,
+    text: "Vérifie les déclarations de son groupe. Il valide ou rejette chaque rapport, ce qui déclenche l'attribution des points.",
+    points: ['Voit son groupe uniquement', 'Valide ou rejette', 'Peut créer des événements'],
+  },
+  {
+    title: 'Administrateur',
+    icon: 'lock' as const,
+    text: "Configure les types d'activité, les barèmes, les groupes et les rôles. Il garde une vue d'ensemble de la plateforme.",
+    points: ['Gère les barèmes', 'Attribue les rôles', 'Supervise les groupes'],
+  },
+];
+
+const flow = [
+  {
+    title: 'Je déclare',
+    text: "Je choisis le type d'activité et je rédige un rapport clair. La déclaration part en attente, avec 0 point.",
+  },
+  {
+    title: 'Mon responsable vérifie',
+    text: "Le validateur de mon groupe consulte la déclaration et vérifie sa cohérence avec le terrain.",
+  },
+  {
+    title: 'Les points sont attribués',
+    text: "La validation crée une ligne dans le journal des points et met à jour mon cumul, dans une seule opération atomique.",
+  },
+  {
+    title: 'Je progresse',
+    text: "Mon niveau évolue automatiquement. Je peux consulter mon historique et le classement de la communauté.",
+  },
+];
+
+const guarantees = [
+  {
+    title: 'Validation humaine obligatoire',
+    text: "Aucun point n'est attribué automatiquement. Un responsable valide chaque déclaration, ce qui limite les erreurs et les abus.",
+    icon: 'shield' as const,
+  },
+  {
+    title: 'Journal immuable',
+    text: "Chaque point est inscrit dans un journal qui ne peut être ni modifié ni supprimé. Le cumul n'est qu'un reflet de ce journal.",
+    icon: 'lock' as const,
+  },
+  {
+    title: 'Un dépôt par jour et par type',
+    text: "L'identifiant de chaque déclaration est unique : impossible de soumettre deux fois la même activité le même jour.",
+    icon: 'calendar' as const,
+  },
+  {
+    title: 'Rôles verrouillés',
+    text: "Un membre ne peut ni modifier son rôle ni son total de points. Les règles de sécurité serveur contrôlent chaque écriture.",
+    icon: 'lock' as const,
+  },
+];
+
+const faq = [
+  {
+    question: 'Comment mes points sont-ils attribués ?',
+    answer:
+      "Vous déclarez une activité depuis l'application. Un validateur de votre groupe vérifie la déclaration. Une fois validée, les points prévus par le barème sont ajoutés à votre cumul et inscrits dans votre historique.",
+  },
+  {
+    question: 'Puis-je déclarer plusieurs fois la même activité le même jour ?',
+    answer:
+      "Non. Une seule déclaration est possible par type d'activité et par jour. Cette règle garantit l'équité entre les membres et évite les doublons. Vous pouvez en revanche déclarer plusieurs types différents dans la même journée.",
+  },
+  {
+    question: 'Que se passe-t-il si mon rapport est rejeté ?',
+    answer:
+      "Aucun point n'est attribué. Le rejet est visible dans votre historique. Si le rapport était incomplet, vous pourrez le corriger et le soumettre à nouveau le jour suivant, ou contacter votre responsable.",
+  },
+  {
+    question: 'Mes points peuvent-ils être perdus ?',
+    answer:
+      "Chaque point est enregistré dans un journal permanent et auditable. Le total affiché est recalculé à partir de ce journal, ce qui permet de vérifier et de corriger un écart si nécessaire.",
+  },
+  {
+    question: "L'application fonctionne-t-elle sans connexion ?",
+    answer:
+      "L'application garde en mémoire les données déjà consultées pendant la session. Une connexion est nécessaire pour envoyer une déclaration ou consulter les dernières actualités. Un mode hors ligne plus complet pourra être ajouté plus tard.",
+  },
+  {
+    question: 'Et sur iPhone ?',
+    answer:
+      "L'application est distribuée au format APK, réservé à Android. Les membres sur iPhone peuvent utiliser la version web de consultation et nous contacter pour être accompagnés. Une application iOS demanderait un compte développeur payant.",
+  },
+];
+---
+
+<BaseLayout
+  title="Fonctionnement"
+  description="Comprendre le système de points de la plateforme : acteurs, parcours d'une déclaration, barème, niveaux de reconnaissance et garanties anti-fraude."
+>
+  <PageHero
+    eyebrow="Le système"
+    title="Des points qui valorisent l'implication"
+    text="Un rapport déclaré, une validation humaine, des points inscrits dans un journal durable. Voici comment fonctionne la plateforme, de la première déclaration au niveau d'ambassadeur."
+  />
+
+  <!-- ACTEURS -->
+  <section class="container-page py-16">
+    <div class="max-w-2xl">
+      <p class="eyebrow">Les acteurs</p>
+      <h2 class="mt-3 text-3xl sm:text-4xl">Chacun a un rôle clair</h2>
+      <p class="mt-4 text-base leading-relaxed text-muted">
+        La plateforme sépare les responsabilités pour garantir la confiance : le membre déclare,
+        le responsable valide, l'administrateur organise.
+      </p>
+    </div>
+
+    <div class="mt-10 grid gap-5 md:grid-cols-3">
+      {actors.map((actor) => (
+        <article class="card flex flex-col p-7">
+          <span class="flex h-11 w-11 items-center justify-center rounded-full bg-primary/5 text-primary">
+            <Icon name={actor.icon} size={20} />
+          </span>
+          <h3 class="mt-5 font-display text-lg font-semibold">{actor.title}</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{actor.text}</p>
+          <ul class="mt-5 space-y-2 border-t border-line pt-4">
+            {actor.points.map((point) => (
+              <li class="flex items-start gap-2 text-xs text-muted">
+                <Icon name="check" size={14} class="mt-0.5 shrink-0 text-success" />
+                {point}
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- PARCOURS -->
+  <section class="border-y border-line/70 bg-surface/60 py-16">
+    <div class="container-page">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Le parcours d'une déclaration</p>
+        <h2 class="mt-3 text-3xl sm:text-4xl">Du terrain aux points, en quatre temps</h2>
+      </div>
+
+      <ol class="mt-10 grid gap-5 lg:grid-cols-4">
+        {flow.map((step, index) => (
+          <li class="card relative flex flex-col p-6">
+            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-display text-sm font-semibold text-white">
+              {index + 1}
+            </span>
+            <h3 class="mt-4 font-display text-base font-semibold">{step.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{step.text}</p>
+            {index < flow.length - 1 && (
+              <span class="absolute -right-3 top-11 hidden text-line lg:block" aria-hidden="true">
+                <Icon name="arrow-right" size={18} />
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- BARÈME -->
+  <section class="container-page py-16">
+    <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+      <div>
+        <p class="eyebrow">Le barème</p>
+        <h2 class="mt-3 text-3xl sm:text-4xl">Des valeurs simples et lisibles</h2>
+        <p class="mt-4 text-base leading-relaxed text-muted">
+          Le barème de départ privilégie la régularité et l'effort de terrain. L'administration peut
+          l'ajuster à tout moment ; les points déjà attribués restent inchangés.
+        </p>
+        <div class="mt-6 rounded-xl border border-line bg-surface p-5">
+          <p class="flex items-start gap-3 text-sm leading-relaxed text-muted">
+            <Icon name="info" size={18} class="mt-0.5 shrink-0 text-primary-light" />
+            Un rapport d'activité validé vaut 1 point minimum. Les sorties d'évangélisation, plus
+            engageantes, sont les plus valorisées.
+          </p>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-line bg-background/70 text-[11px] uppercase tracking-[0.14em] text-muted">
+            <tr>
+              <th scope="col" class="px-5 py-4 font-semibold">Activité</th>
+              <th scope="col" class="px-5 py-4 text-right font-semibold">Points</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {ACTIVITIES.map((activity) => (
+              <tr>
+                <td class="px-5 py-4">
+                  <span class="flex items-center gap-3 font-medium text-ink">
+                    <Icon name={activity.icon} size={17} class="text-primary-light" />
+                    {activity.libelle}
+                  </span>
+                </td>
+                <td class="px-5 py-4 text-right">
+                  <span class="badge bg-accent/15 text-primary">+{activity.points}</span>
+                </td>
+              </tr>
+            ))}
+            <tr>
+              <td class="px-5 py-4">
+                <span class="flex items-center gap-3 font-medium text-ink">
+                  <Icon name="sparkles" size={17} class="text-primary-light" />
+                  Autres activités configurables
+                </span>
+              </td>
+              <td class="px-5 py-4 text-right text-xs text-muted">selon barème</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- GARANTIES -->
+  <section class="border-y border-line/70 bg-surface/60 py-16">
+    <div class="container-page">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Confiance et équité</p>
+        <h2 class="mt-3 text-3xl sm:text-4xl">Ce que le système garantit</h2>
+        <p class="mt-4 text-base leading-relaxed text-muted">
+          Les points ne sont pas une décoration : ils reposent sur des règles techniques strictes,
+          appliquées côté serveur.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-5 sm:grid-cols-2">
+        {guarantees.map((item) => (
+          <article class="card flex gap-4 p-6">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success/10 text-success">
+              <Icon name={item.icon} size={18} />
+            </span>
+            <div>
+              <h3 class="font-display text-base font-semibold">{item.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{item.text}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- NIVEAUX -->
+  <section class="container-page py-16">
+    <div class="max-w-2xl">
+      <p class="eyebrow">Les niveaux</p>
+      <h2 class="mt-3 text-3xl sm:text-4xl">Une progression reconnaissable</h2>
+      <p class="mt-4 text-base leading-relaxed text-muted">
+        Le niveau se calcule à partir du cumul de points. Les noms et les seuils peuvent être adaptés
+        au vocabulaire de votre communauté.
+      </p>
+    </div>
+
+    <div class="mt-10 overflow-hidden rounded-card border border-line">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-line bg-surface text-[11px] uppercase tracking-[0.14em] text-muted">
+          <tr>
+            <th scope="col" class="px-5 py-4 font-semibold">Niveau</th>
+            <th scope="col" class="px-5 py-4 font-semibold">Seuil</th>
+            <th scope="col" class="px-5 py-4 font-semibold">Couleur</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line bg-surface">
+          {LEVELS.map((level) => (
+            <tr>
+              <td class="px-5 py-4">
+                <span class="flex items-center gap-3 font-display font-semibold text-primary">
+                  <span class="h-2.5 w-2.5 rounded-full" style={`background-color: ${level.color}`}></span>
+                  {level.label}
+                </span>
+              </td>
+              <td class="px-5 py-4 text-muted">
+                {level.max === null ? `${level.min} points et plus` : `${level.min} à ${level.max} points`}
+              </td>
+              <td class="px-5 py-4">
+                <code class="rounded bg-background px-2 py-1 text-xs text-muted">{level.color}</code>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="container-page pb-16">
+    <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+      <div>
+        <p class="eyebrow">Questions fréquentes</p>
+        <h2 class="mt-3 text-3xl sm:text-4xl">Vous vous demandez…</h2>
+        <p class="mt-4 text-base leading-relaxed text-muted">
+          Une autre question ? Le formulaire de contact est là pour ça.
+        </p>
+        <a href="/contact" class="btn-outline mt-6">
+          Nous écrire
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+
+      <div class="space-y-3">
+        {faq.map((item) => (
+          <details class="group card px-6 py-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-base font-semibold text-primary">
+              {item.question}
+              <Icon
+                name="chevron-down"
+                size={18}
+                class="shrink-0 text-muted transition-transform duration-200 group-open:rotate-180"
+              />
+            </summary>
+            <p class="mt-4 text-sm leading-relaxed text-muted">{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page pb-8">
+    <div class="card flex flex-col items-start justify-between gap-5 bg-primary p-8 text-white sm:flex-row sm:items-center">
+      <div>
+        <h2 class="font-display text-xl text-white">Prêt à commencer ?</h2>
+        <p class="mt-2 text-sm text-white/60">
+          Installez l'application et déclarez votre première activité.
+        </p>
+      </div>
+      <a href="/telecharger" class="btn-gold shrink-0">
+        <Icon name="download" size={18} />
+        Télécharger l'application
+      </a>
+    </div>
+  </section>
+</BaseLayout>
