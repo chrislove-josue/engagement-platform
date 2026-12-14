@@ -1,0 +1,153 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  email?: string;
+}
+
+const { email } = Astro.props;
+---
+
+<form class="card p-6 sm:p-8" data-contact-form novalidate>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div class="sm:col-span-1">
+      <label for="nom" class="mb-2 block text-sm font-medium text-ink">Nom complet</label>
+      <input
+        id="nom"
+        name="nom"
+        type="text"
+        autocomplete="name"
+        required
+        minlength="2"
+        maxlength="80"
+        placeholder="Votre nom"
+        class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-primary-light focus:outline-none"
+      />
+    </div>
+
+    <div class="sm:col-span-1">
+      <label for="email" class="mb-2 block text-sm font-medium text-ink">Adresse e-mail</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        maxlength="120"
+        placeholder="vous@exemple.com"
+        class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-primary-light focus:outline-none"
+      />
+    </div>
+
+    <div class="sm:col-span-2">
+      <label for="texte" class="mb-2 block text-sm font-medium text-ink">Votre message</label>
+      <textarea
+        id="texte"
+        name="texte"
+        required
+        minlength="5"
+        maxlength="2000"
+        rows="5"
+        placeholder="Dites-nous en quelques mots comment nous pouvons vous aider…"
+        class="w-full resize-y rounded-xl border border-line bg-background px-4 py-3 text-sm leading-relaxed text-ink placeholder:text-muted/60 focus:border-primary-light focus:outline-none"
+      ></textarea>
+      <p class="mt-2 text-xs text-muted">2 000 caractères maximum.</p>
+    </div>
+  </div>
+
+  <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <p class="flex items-start gap-2 text-xs leading-relaxed text-muted">
+      <Icon name="lock" size={14} class="mt-0.5 shrink-0 text-primary-light" />
+      Vos informations servent uniquement à vous répondre. Aucun démarchage.
+    </p>
+
+    <button type="submit" class="btn-primary shrink-0" data-submit>
+      <span data-submit-label>Envoyer le message</span>
+      <Icon name="arrow-right" size={16} />
+    </button>
+  </div>
+
+  <p class="mt-4 hidden rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success" data-status-success role="status">
+    Message envoyé. Merci ! Nous revenons vers vous dès que possible.
+  </p>
+
+  <p class="mt-4 hidden rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" data-status-error role="alert">
+    L'envoi a échoué. Vérifiez vos informations et réessayez.
+  </p>
+
+  <noscript>
+    <p class="mt-4 rounded-xl border border-pending/30 bg-pending/10 px-4 py-3 text-sm text-pending">
+      L'activation de JavaScript est nécessaire pour envoyer ce formulaire.
+    </p>
+  </noscript>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+
+  if (form) {
+    const submitButton = form.querySelector<HTMLButtonElement>('[data-submit]');
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]');
+    const success = form.querySelector<HTMLElement>('[data-status-success]');
+    const error = form.querySelector<HTMLElement>('[data-status-error]');
+
+    const setMessage = (type: 'success' | 'error', message?: string) => {
+      success?.classList.toggle('hidden', type !== 'success');
+      error?.classList.toggle('hidden', type !== 'error');
+      if (type === 'error' && message && error) error.textContent = message;
+    };
+
+    const setLoading = (loading: boolean) => {
+      if (!submitButton || !submitLabel) return;
+      submitButton.disabled = loading;
+      submitButton.classList.toggle('opacity-70', loading);
+      submitLabel.textContent = loading ? 'Envoi en cours…' : 'Envoyer le message';
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      setMessage('success');
+      success?.classList.add('hidden');
+      error?.classList.add('hidden');
+
+      const data = new FormData(form);
+      const nom = String(data.get('nom') ?? '').trim();
+      const email = String(data.get('email') ?? '').trim();
+      const texte = String(data.get('texte') ?? '').trim();
+
+      if (nom.length < 2 || texte.length < 5 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        setMessage(
+          'error',
+          'Merci de renseigner un nom, une adresse e-mail valide et un message d’au moins 5 caractères.',
+        );
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const { sendContactMessage, CONTACT_NOT_CONFIGURED } = await import('../lib/contact');
+        try {
+          await sendContactMessage({ nom, email, texte });
+        } catch (err) {
+          if (err instanceof Error && err.message === CONTACT_NOT_CONFIGURED) {
+            setMessage(
+              'error',
+              'Le formulaire n’est pas encore activé sur cet environnement. Contactez-nous directement par e-mail.',
+            );
+            return;
+          }
+          throw err;
+        }
+
+        form.reset();
+        setMessage('success');
+      } catch (err) {
+        console.error('[contact]', err);
+        setMessage('error', 'L’envoi a échoué. Vérifiez votre connexion et réessayez.');
+      } finally {
+        setLoading(false);
+      }
+    });
+  }
+</script>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# Le site vitrine est entièrement statique et public.

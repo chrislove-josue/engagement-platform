@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#1B2A5C" />
+  <circle cx="1060" cy="100" r="300" fill="#2F4BA2" opacity="0.35" />
+  <circle cx="120" cy="600" r="260" fill="#E0A526" opacity="0.12" />
+  <g transform="translate(100 190)">
+    <circle cx="64" cy="64" r="63" fill="#FAF8F3" />
+    <path d="M64 26c11 14.6 19 25.6 19 38.6a19 19 0 0 1-38 0C45 51.6 53 40.6 64 26z" fill="#1B2A5C" />
+    <circle cx="88" cy="88" r="10" fill="#E0A526" />
+  </g>
+  <text x="300" y="300" fill="#FFFFFF" font-family="Poppins, Arial, sans-serif" font-size="74" font-weight="600">Chaque engagement</text>
+  <text x="300" y="386" fill="#E0A526" font-family="Poppins, Arial, sans-serif" font-size="74" font-weight="600">compte.</text>
+  <text x="302" y="452" fill="#FAF8F3" opacity="0.7" font-family="Inter, Arial, sans-serif" font-size="26">Plateforme d'engagement et de suivi d'activités</text>
+</svg>
