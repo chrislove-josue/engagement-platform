@@ -1,0 +1,42 @@
+---
+interface Props {
+  size?: number;
+  withWordmark?: boolean;
+  light?: boolean;
+  class?: string;
+}
+
+const { size = 40, withWordmark = false, light = false, class: className = '' } = Astro.props;
+---
+
+<span class:list={['inline-flex items-center gap-3', className]}>
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 64 64"
+    role="img"
+    aria-label="Logo Engagement"
+  >
+    <circle cx="32" cy="32" r="31" fill={light ? '#FAF8F3' : '#1B2A5C'} />
+    <path
+      d="M32 13c5.2 7 9 12.2 9 18.4a9 9 0 0 1-18 0C23 25.2 26.8 20 32 13z"
+      fill={light ? '#1B2A5C' : '#FAF8F3'}
+    />
+    <path
+      d="M32 27.5c2 2.6 3.3 4.5 3.3 6.4a3.3 3.3 0 0 1-6.6 0c0-1.9 1.3-3.8 3.3-6.4z"
+      fill={light ? '#FAF8F3' : '#1B2A5C'}
+      opacity="0.25"
+    />
+    <circle cx="44" cy="44" r="5" fill="#E0A526" />
+  </svg>
+  {withWordmark && (
+    <span
+      class:list={[
+        'font-display text-xl font-semibold tracking-tight',
+        light ? 'text-white' : 'text-primary',
+      ]}
+    >
+      Engagement
+    </span>
+  )}
+</span>

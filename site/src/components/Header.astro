@@ -1,0 +1,75 @@
+---
+import { NAV, isActive, site } from '../lib/site';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+
+const pathname = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-50 border-b border-line/80 bg-background/90 backdrop-blur">
+  <div class="container-page">
+    <div class="flex h-18 items-center justify-between gap-4 py-3">
+      <a href="/" class="rounded-full" aria-label={`${site.name} — accueil`}>
+        <Logo size={38} withWordmark />
+      </a>
+
+      <nav class="hidden items-center gap-7 md:flex" aria-label="Navigation principale">
+        {NAV.map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              'text-sm font-medium transition-colors',
+              isActive(pathname, item.href)
+                ? 'text-primary'
+                : 'text-muted hover:text-primary',
+            ]}
+            aria-current={isActive(pathname, item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="/telecharger" class="btn-gold hidden !px-5 !py-2.5 sm:inline-flex">
+          <Icon name="download" size={16} />
+          Télécharger
+        </a>
+
+        <details class="nav-mobile relative md:hidden">
+          <summary
+            class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-line text-primary"
+            aria-label="Ouvrir le menu"
+          >
+            <svg class="nav-mobile-icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            <svg class="nav-mobile-icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </summary>
+
+          <div class="absolute right-0 top-14 w-64 overflow-hidden rounded-card border border-line bg-surface p-2 shadow-xl">
+            {NAV.map((item) => (
+              <a
+                href={item.href}
+                class:list={[
+                  'block rounded-lg px-4 py-3 text-sm font-medium transition-colors',
+                  isActive(pathname, item.href)
+                    ? 'bg-primary/5 text-primary'
+                    : 'text-muted hover:bg-background hover:text-primary',
+                ]}
+              >
+                {item.label}
+              </a>
+            ))}
+            <a href="/telecharger" class="btn-gold mt-2 w-full">
+              <Icon name="download" size={16} />
+              Télécharger l'application
+            </a>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</header>
