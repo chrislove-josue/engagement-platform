@@ -121,10 +121,10 @@ $bodyBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromAr
 $g.DrawString('Chaque engagement', $titleFont, $titleBrush, 278, 168)
 $g.DrawString('compte.', $titleFont, $goldBrush, 278, 250)
 
-$subtitle = 'Plateforme d''engagement et de suivi d''activités'
+$subtitle = 'Plateforme d’engagement et de suivi d’activités'
 $g.DrawString($subtitle, $bodyFont, $bodyBrush, 282, 372)
 
-$badgeFont = New-Object System.Drawing.Font('Segoe UI Semibold', 20, [System.Drawing.FontStyle]::Bold)
+$badgeFont = New-Object System.Drawing.Font('Segoe UI Semibold', 18, [System.Drawing.FontStyle]::Bold)
 $badgeBrush = New-Object System.Drawing.SolidBrush($accent)
 $g.DrawString('RAPPORTS · PROGRAMMES · RÉUNIONS · MOBILISATION · ÉVANGÉLISATION', $badgeFont, $badgeBrush, 282, 452)
 
