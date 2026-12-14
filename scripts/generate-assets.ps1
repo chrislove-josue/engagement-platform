@@ -1,4 +1,4 @@
-# Génère les visuels de marque (site + application) sans dépendance externe.
+﻿# Génère les visuels de marque (site + application) sans dépendance externe.
 # Usage : powershell -ExecutionPolicy Bypass -File scripts/generate-assets.ps1
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
