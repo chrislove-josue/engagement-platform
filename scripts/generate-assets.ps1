@@ -39,7 +39,7 @@ function Add-FlamePath([System.Drawing.Drawing2D.GraphicsPath]$path) {
 }
 
 function Draw-Logo([System.Drawing.Graphics]$graphics, [float]$x, [float]$y, [float]$size, [bool]$disc, [System.Drawing.Color]$discColor, [System.Drawing.Color]$flameColor) {
-  $graphics.Save()
+  $state = $graphics.Save()
   $graphics.TranslateTransform($x, $y)
   $graphics.ScaleTransform($size / 64.0, $size / 64.0)
 
@@ -60,7 +60,7 @@ function Draw-Logo([System.Drawing.Graphics]$graphics, [float]$x, [float]$y, [fl
   $graphics.FillEllipse($dot, 39, 39, 10, 10)
   $dot.Dispose()
 
-  $graphics.Restore()
+  $graphics.Restore($state)
 }
 
 # --- Icône de l'application (1024) ---
