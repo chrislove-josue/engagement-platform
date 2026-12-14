@@ -70,7 +70,7 @@ export default function ConnexionScreen() {
   };
 
   return (
-    <Screen safeTop>
+    <Screen safeTop maxWidth={460}>
       <View style={{ alignItems: 'center', gap: 8, paddingTop: 28, paddingBottom: 8 }}>
         <View
           style={{

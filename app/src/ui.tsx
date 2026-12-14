@@ -142,7 +142,7 @@ export function Screen({
   children,
   safeTop = true,
   padded = true,
-  maxWidth = 760,
+  maxWidth = 640,
   refreshControl,
 }: {
   children: ReactNode;
