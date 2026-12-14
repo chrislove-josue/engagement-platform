@@ -86,7 +86,7 @@ export default function TabsLayout() {
         options={{
           title: 'Accueil',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'home' : 'home-outline'} size={22} color={color} />
+            <Ionicons name={focused ? 'home' : 'home-outline'} size={22} color={color as string} />
           ),
         }}
       />
@@ -98,7 +98,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'add-circle' : 'add-circle-outline'}
               size={24}
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -108,7 +108,7 @@ export default function TabsLayout() {
         options={{
           title: 'Agenda',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'calendar' : 'calendar-outline'} size={22} color={color} />
+            <Ionicons name={focused ? 'calendar' : 'calendar-outline'} size={22} color={color as string} />
           ),
         }}
       />
@@ -117,7 +117,7 @@ export default function TabsLayout() {
         options={{
           title: 'Profil',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'person' : 'person-outline'} size={22} color={color} />
+            <Ionicons name={focused ? 'person' : 'person-outline'} size={22} color={color as string} />
           ),
         }}
       />
