@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { asDate, colors, formatPoints, formatShortDate } from '@engagement/shared';
 
 import { firebaseErrorMessage, useAuth } from '../src/auth-context';
+import { confirmAction } from '../src/confirm';
 import {
   approveSubmission,
   rejectSubmission,
@@ -53,7 +54,7 @@ export default function ValidationScreen() {
   const lacksGroup = profile.role === 'validateur' && !profile.groupId;
   const typeById = new Map(types.items.map((item) => [item.id, item]));
 
-  const runAction = (submission: Submission, action: 'approve' | 'reject') => {
+  const runAction = async (submission: Submission, action: 'approve' | 'reject') => {
     setError(null);
     setNotice(null);
 
@@ -61,35 +62,31 @@ export default function ValidationScreen() {
     const points = type?.points ?? 0;
     const verb = action === 'approve' ? 'Valider' : 'Rejeter';
 
-    Alert.alert(
-      `${verb} cette déclaration ?`,
-      action === 'approve'
-        ? `${points} point${points > 1 ? 's' : ''} seront attribués à ${submission.auteurNom}. L’opération est définitive.`
-        : `Aucun point ne sera attribué à ${submission.auteurNom}.`,
-      [
-        { text: 'Annuler', style: 'cancel' },
-        {
-          text: verb,
-          style: action === 'approve' ? 'default' : 'destructive',
-          onPress: async () => {
-            setBusyId(submission.id);
-            try {
-              if (action === 'approve') {
-                const awarded = await approveSubmission(profile, submission);
-                setNotice(`${formatPoints(awarded)} point${awarded > 1 ? 's' : ''} attribué${awarded > 1 ? 's' : ''} à ${submission.auteurNom}.`);
-              } else {
-                await rejectSubmission(profile, submission);
-                setNotice(`La déclaration de ${submission.auteurNom} a été rejetée.`);
-              }
-            } catch (nextError) {
-              setError(firebaseErrorMessage(nextError));
-            } finally {
-              setBusyId(null);
-            }
-          },
-        },
-      ],
-    );
+    const confirmed = await confirmAction({
+      title: `${verb} cette déclaration ?`,
+      message:
+        action === 'approve'
+          ? `${points} point${points > 1 ? 's' : ''} seront attribués à ${submission.auteurNom}. L’opération est définitive.`
+          : `Aucun point ne sera attribué à ${submission.auteurNom}.`,
+      confirmLabel: verb,
+      destructive: action === 'reject',
+    });
+    if (!confirmed) return;
+
+    setBusyId(submission.id);
+    try {
+      if (action === 'approve') {
+        const awarded = await approveSubmission(profile, submission);
+        setNotice(`${formatPoints(awarded)} point${awarded > 1 ? 's' : ''} attribué${awarded > 1 ? 's' : ''} à ${submission.auteurNom}.`);
+      } else {
+        await rejectSubmission(profile, submission);
+        setNotice(`La déclaration de ${submission.auteurNom} a été rejetée.`);
+      }
+    } catch (nextError) {
+      setError(firebaseErrorMessage(nextError));
+    } finally {
+      setBusyId(null);
+    }
   };
 
   return (

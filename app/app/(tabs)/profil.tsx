@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentProps } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -16,6 +16,7 @@ import {
 } from '@engagement/shared';
 
 import { firebaseErrorMessage, useAuth } from '../../src/auth-context';
+import { confirmAction } from '../../src/confirm';
 import { appVersion } from '../../src/config';
 import { fetchGroups, updateProfileName, type GroupItem } from '../../src/db';
 import { useOwnLedger, useOwnSubmissions } from '../../src/hooks';
