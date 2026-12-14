@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { ACTIVITIES } from '../data/activities';
+
+const toneIcon: Record<string, string> = {
+  blue: 'bg-primary-light/10 text-primary-light',
+  green: 'bg-success/10 text-success',
+  indigo: 'bg-primary/10 text-primary',
+  amber: 'bg-pending/10 text-pending',
+  gold: 'bg-accent/20 text-primary',
+};
+---
+
+<BaseLayout
+  title="Activités"
+  description="Rapports d'activité, programmes, réunions en ligne, mobilisation et sorties d'évangélisation : découvrez chaque activité valorisée par la plateforme."
+>
+  <PageHero
+    eyebrow="Les activités"
+    title="Des activités variées, un même élan"
+    text="La plateforme accueille toutes les formes d'implication. Chaque type d'activité possède son propre barème, validé par un responsable de groupe et enregistré dans un journal infalsifiable."
+  />
+
+  <section class="container-page py-16">
+    <div class="grid gap-6 lg:grid-cols-2">
+      {ACTIVITIES.map((activity, index) => (
+        <article class="card flex flex-col p-7 sm:p-8">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <span class:list={['flex h-12 w-12 items-center justify-center rounded-full', toneIcon[activity.tone]]}>
+                <Icon name={activity.icon} size={22} />
+              </span>
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                  Activité {index + 1}
+                </p>
+                <h2 class="mt-1 font-display text-xl font-semibold">{activity.libelle}</h2>
+              </div>
+            </div>
+            <span class="badge shrink-0 bg-accent text-primary">+{activity.points} pts</span>
+          </div>
+
+          <p class="mt-5 text-sm leading-relaxed text-muted">{activity.details}</p>
+
+          <div class="mt-5 rounded-xl bg-background p-4">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary-light">
+              Exemples
+            </p>
+            <ul class="mt-3 space-y-2">
+              {activity.exemples.map((exemple) => (
+                <li class="flex items-start gap-2.5 text-sm text-muted">
+                  <Icon name="check" size={15} class="mt-0.5 shrink-0 text-success" />
+                  {exemple}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-[1.4fr_0.6fr]">
+      <div class="card bg-primary p-8 text-white">
+        <span class="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-accent ring-1 ring-white/15">
+          <Icon name="sparkles" size={20} />
+        </span>
+        <h2 class="mt-5 font-display text-xl text-white">D'autres activités, configurables</h2>
+        <p class="mt-3 max-w-xl text-sm leading-relaxed text-white/65">
+          Formation, service logistique, accompagnement personnalisé… L'administration crée de
+          nouveaux types d'activités et fixe leur barème. Aucune mise à jour de l'application n'est
+          nécessaire : les changements sont immédiatement visibles.
+        </p>
+      </div>
+
+      <div class="card flex flex-col justify-between p-8">
+        <div>
+          <p class="eyebrow">Barème évolutif</p>
+          <p class="mt-3 text-sm leading-relaxed text-muted">
+            Les valeurs affichées sont le barème indicatif de lancement. Elles peuvent être ajustées
+            au fil du pilote, selon les réalités du terrain.
+          </p>
+        </div>
+        <a href="/contact" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-light">
+          Proposer un ajustement
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page pb-8">
+    <div class="card flex flex-col items-start justify-between gap-5 p-8 sm:flex-row sm:items-center">
+      <div>
+        <h2 class="font-display text-xl">Une activité qui vous tient à cœur ?</h2>
+        <p class="mt-2 text-sm text-muted">
+          Créez votre compte, rejoignez votre groupe et déclarez votre première action.
+        </p>
+      </div>
+      <a href="/telecharger" class="btn-gold shrink-0">
+        <Icon name="download" size={18} />
+        Télécharger l'application
+      </a>
+    </div>
+  </section>
+</BaseLayout>
