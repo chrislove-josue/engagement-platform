@@ -1,0 +1,33 @@
+{
+  "name": "engagement-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plateforme d'engagement et de suivi d'activités (Expo + Astro + Firebase Spark)",
+  "workspaces": [
+    "shared",
+    "app",
+    "site",
+    "firebase/tests"
+  ],
+  "scripts": {
+    "theme:sync": "node scripts/sync-theme.mjs",
+    "dev:app": "npm -w @engagement/app run start",
+    "dev:site": "npm -w @engagement/site run dev",
+    "build:site": "npm run theme:sync && npm -w @engagement/site run build",
+    "typecheck": "npm -w @engagement/shared run typecheck && npm -w @engagement/app run typecheck",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-engagement \"npm -w @engagement/tests run test\"",
+    "emulators": "firebase emulators:start --only firestore,auth",
+    "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes",
+    "deploy:site": "npm run build:site && firebase deploy --only hosting",
+    "seed": "node scripts/seed.mjs",
+    "prepare": "npm run theme:sync"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "firebase-admin": "^14.6.0",
+    "firebase-tools": "^15.39.0",
+    "typescript": "~5.9.3"
+  }
+}

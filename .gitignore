@@ -1,0 +1,40 @@
+# Dépendances
+node_modules/
+.pnpm-store/
+
+# Builds
+dist/
+site/dist/
+.expo/
+app/.expo/
+app/android/
+app/ios/
+.web-build/
+
+# Environnement et secrets
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+keystore.properties
+service-account*.json
+serviceAccountKey*.json
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+firebase/rules-unit-testing/**/firestore_export/
+
+# Thème généré (reconstruit par npm run theme:sync)
+site/src/styles/theme.generated.css
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log

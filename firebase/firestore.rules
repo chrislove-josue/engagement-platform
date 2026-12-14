@@ -1,0 +1,312 @@
+rules_version = '2';
+
+// Plateforme d'engagement — règles Firestore (plan Spark, sans Cloud Functions).
+//
+// Principes :
+// 1. Un membre crée ses soumissions en "en_attente" avec 0 point.
+// 2. Un validateur (ou admin) effectue UN SEUL batch atomique :
+//      - submissions/{id} : statut = "valide", pointsAttribues = barème
+//      - pointsLedger/{id} : entrée immuable (source de vérité des points)
+//      - users/{uid} : totalPoints += points
+//    Les règles vérifient les trois écritures ensemble avec getAfter().
+// 3. Un membre ne peut jamais modifier son rôle ni son totalPoints.
+// 4. Le journal pointsLedger n'est jamais modifiable ni supprimable.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------
+    // Helpers
+    // ------------------------------------------------------------------
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function authUid() {
+      return request.auth.uid;
+    }
+
+    function userPath(id) {
+      return /databases/$(database)/documents/users/$(id);
+    }
+
+    function activityTypePath(id) {
+      return /databases/$(database)/documents/activityTypes/$(id);
+    }
+
+    function groupPath(id) {
+      return /databases/$(database)/documents/groups/$(id);
+    }
+
+    function myProfile() {
+      return get(userPath(authUid())).data;
+    }
+
+    function myRole() {
+      return myProfile().role;
+    }
+
+    function isAdmin() {
+      return signedIn() && myRole() == 'admin';
+    }
+
+    function isValidator() {
+      return signedIn() && (myRole() == 'validateur' || myRole() == 'admin');
+    }
+
+    function myGroupId() {
+      return myProfile().groupId;
+    }
+
+    function sameGroup(groupId) {
+      return groupId != null && groupId == myGroupId();
+    }
+
+    function exactKeys(keys) {
+      return request.resource.data.keys().hasAll(keys)
+        && request.resource.data.keys().hasOnly(keys);
+    }
+
+    function textBetween(value, minSize, maxSize) {
+      return value is string && value.size() >= minSize && value.size() <= maxSize;
+    }
+
+    function isEmail(value) {
+      return value is string && value.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function activityTypeExists(id) {
+      return id is string && exists(activityTypePath(id));
+    }
+
+    // ------------------------------------------------------------------
+    // users/{uid}
+    // ------------------------------------------------------------------
+    match /users/{userId} {
+      allow read: if signedIn();
+
+      // Inscription : rôle forcé à "membre", 0 point.
+      allow create: if signedIn()
+        && userId == authUid()
+        && exactKeys(['nom', 'email', 'groupId', 'role', 'totalPoints', 'createdAt'])
+        && textBetween(request.resource.data.nom, 2, 80)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'membre'
+        && request.resource.data.totalPoints == 0
+        && (request.resource.data.groupId == null
+          || (request.resource.data.groupId is string
+            && exists(groupPath(request.resource.data.groupId))))
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isAdmin()
+        || (userId == authUid()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom', 'groupId'])
+          && textBetween(request.resource.data.nom, 2, 80)
+          && (request.resource.data.groupId == null
+            || (request.resource.data.groupId is string
+              && exists(groupPath(request.resource.data.groupId)))))
+        // Le validateur ne peut qu'incrémenter le cumul ; l'égalité avec le
+        // journal est contrôlée dans la règle de pointsLedger (même batch).
+        || (isValidator()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalPoints'])
+          && request.resource.data.totalPoints > resource.data.totalPoints);
+
+      allow delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // groups/{groupId} — configuration par l'administrateur
+    // ------------------------------------------------------------------
+    match /groups/{groupId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // activityTypes/{typeId} — barème géré par l'administrateur
+    // ------------------------------------------------------------------
+    match /activityTypes/{typeId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // submissions/{submissionId}
+    // ID déterministe : {uid}_{typeId}_{YYYY-MM-DD}
+    // ------------------------------------------------------------------
+    match /submissions/{submissionId} {
+      function isPending() {
+        return resource.data.statut == 'en_attente';
+      }
+
+      function deterministicId() {
+        return submissionId.matches(
+          '^' + resource.data.uid + '_[A-Za-z0-9_-]+_[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+        );
+      }
+
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.uid == authUid())
+        || (isValidator() && sameGroup(resource.data.groupId));
+
+      allow create: if signedIn()
+        && exactKeys([
+          'uid', 'auteurNom', 'groupId', 'typeId', 'contenu',
+          'statut', 'pointsAttribues', 'validePar', 'createdAt'
+        ])
+        && request.resource.data.uid == authUid()
+        && request.resource.data.auteurNom == myProfile().nom
+        && request.resource.data.groupId == myGroupId()
+        && request.resource.data.statut == 'en_attente'
+        && request.resource.data.pointsAttribues == 0
+        && request.resource.data.validePar == null
+        && request.resource.data.contenu is string
+        && request.resource.data.contenu.size() >= 10
+        && request.resource.data.contenu.size() <= 5000
+        && activityTypeExists(request.resource.data.typeId)
+        && get(activityTypePath(request.resource.data.typeId)).data.actif == true
+        && request.resource.data.createdAt == request.time
+        && submissionId.matches(
+          '^' + authUid() + '_[A-Za-z0-9_-]+_[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+        );
+
+      allow update: if isValidator() && (
+          // ---- Validation (batch atomique obligatoire) ----
+          (isPending()
+            && request.resource.data.statut == 'valide'
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['statut', 'validePar', 'pointsAttribues', 'valideLe'])
+            && request.resource.data.validePar == authUid()
+            && request.resource.data.valideLe == request.time
+            && deterministicId()
+            && request.resource.data.pointsAttribues
+              == get(activityTypePath(resource.data.typeId)).data.points
+            && request.resource.data.pointsAttribues > 0
+            && (isAdmin() || sameGroup(resource.data.groupId))
+            // Journal des points créé dans le même batch
+            && existsAfter(/databases/$(database)/documents/pointsLedger/$(submissionId))
+            && getAfter(/databases/$(database)/documents/pointsLedger/$(submissionId)).data.uid
+              == resource.data.uid
+            && getAfter(/databases/$(database)/documents/pointsLedger/$(submissionId)).data.submissionId
+              == submissionId
+            && getAfter(/databases/$(database)/documents/pointsLedger/$(submissionId)).data.points
+              == request.resource.data.pointsAttribues
+            && getAfter(/databases/$(database)/documents/pointsLedger/$(submissionId)).data.createdAt
+              == request.time
+            // Cumul mis à jour dans le même batch
+            && getAfter(userPath(resource.data.uid)).data.totalPoints
+              == get(userPath(resource.data.uid)).data.totalPoints
+                + request.resource.data.pointsAttribues)
+          // ---- Rejet ----
+          || (isPending()
+            && request.resource.data.statut == 'rejete'
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['statut', 'validePar', 'valideLe'])
+            && request.resource.data.validePar == authUid()
+            && request.resource.data.valideLe == request.time
+            && (isAdmin() || sameGroup(resource.data.groupId)))
+        );
+
+      // Le membre peut corriger le texte de son rapport avant validation.
+      allow update: if signedIn()
+        && resource.data.uid == authUid()
+        && isPending()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['contenu'])
+        && request.resource.data.contenu is string
+        && request.resource.data.contenu.size() >= 10
+        && request.resource.data.contenu.size() <= 5000;
+
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.uid == authUid() && isPending());
+    }
+
+    // ------------------------------------------------------------------
+    // pointsLedger/{submissionId} — journal immuable, source de vérité
+    // ------------------------------------------------------------------
+    match /pointsLedger/{entryId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.uid == authUid());
+
+      allow create: if isValidator()
+        && exactKeys(['uid', 'submissionId', 'points', 'motif', 'createdAt'])
+        && request.resource.data.submissionId == entryId
+        && request.resource.data.points > 0
+        && request.resource.data.createdAt == request.time
+        && textBetween(request.resource.data.motif, 2, 200)
+        // La soumission doit exister et être validée dans ce même batch
+        && existsAfter(/databases/$(database)/documents/submissions/$(entryId))
+        && getAfter(/databases/$(database)/documents/submissions/$(entryId)).data.statut == 'valide'
+        && getAfter(/databases/$(database)/documents/submissions/$(entryId)).data.uid
+          == request.resource.data.uid
+        && getAfter(/databases/$(database)/documents/submissions/$(entryId)).data.pointsAttribues
+          == request.resource.data.points
+        // Les points doivent correspondre au barème du type d'activité
+        && request.resource.data.points
+          == get(activityTypePath(
+            getAfter(/databases/$(database)/documents/submissions/$(entryId)).data.typeId
+          )).data.points
+        && (isAdmin()
+          || sameGroup(getAfter(/databases/$(database)/documents/submissions/$(entryId)).data.groupId))
+        // Le cumul doit être exactement incrémenté du montant du journal
+        && getAfter(userPath(request.resource.data.uid)).data.totalPoints
+          == get(userPath(request.resource.data.uid)).data.totalPoints
+            + request.resource.data.points;
+
+      allow update, delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // events/{eventId} — réunions, programmes, mobilisations
+    // ------------------------------------------------------------------
+    match /events/{eventId} {
+      allow read: if signedIn();
+
+      allow create: if isValidator()
+        && exactKeys([
+          'titre', 'type', 'dateDebut', 'lien', 'groupId',
+          'description', 'createdAt'
+        ])
+        && textBetween(request.resource.data.titre, 2, 120)
+        && request.resource.data.type in [
+          'programme', 'reunion', 'mobilisation', 'evangelisation', 'autre'
+        ]
+        && request.resource.data.dateDebut is timestamp
+        && (request.resource.data.lien == null
+          || textBetween(request.resource.data.lien, 5, 500))
+        && (request.resource.data.description == null
+          || textBetween(request.resource.data.description, 0, 2000))
+        && request.resource.data.createdAt == request.time
+        && (isAdmin()
+          || (request.resource.data.groupId != null
+            && request.resource.data.groupId == myGroupId()));
+
+      allow update, delete: if isAdmin()
+        || (isValidator() && sameGroup(resource.data.groupId));
+    }
+
+    // ------------------------------------------------------------------
+    // news/{newsId} — lues publiquement par le site vitrine si publiées
+    // ------------------------------------------------------------------
+    match /news/{newsId} {
+      allow read: if resource.data.publie == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // messages/{messageId} — formulaire de contact (création seule)
+    // ------------------------------------------------------------------
+    match /messages/{messageId} {
+      allow create: if exactKeys(['nom', 'email', 'texte', 'createdAt'])
+        && textBetween(request.resource.data.nom, 2, 80)
+        && isEmail(request.resource.data.email)
+        && textBetween(request.resource.data.texte, 5, 2000)
+        && request.resource.data.createdAt == request.time;
+
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Tout le reste est refusé par défaut.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
