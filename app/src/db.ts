@@ -101,7 +101,6 @@ export async function declareActivity(input: {
       statut: 'en_attente',
       pointsAttribues: 0,
       validePar: null,
-      valideLe: null,
       createdAt: serverTimestamp(),
     } satisfies Omit<SubmissionDoc, 'createdAt'> & { createdAt: unknown });
   } catch (error) {

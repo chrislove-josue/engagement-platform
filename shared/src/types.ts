@@ -61,7 +61,8 @@ export interface SubmissionDoc {
   validePar: string | null;
   pointsAttribues: number;
   createdAt: TimestampLike | null;
-  valideLe: TimestampLike | null;
+  /** Renseigné lors de la validation ou du rejet (absent tant que la déclaration est en attente). */
+  valideLe?: TimestampLike | null;
 }
 
 export interface PointsEntryDoc {
