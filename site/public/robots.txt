@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-# Le site vitrine est entièrement statique et public.
+Sitemap: https://engagement-platform.web.app/sitemap-index.xml
