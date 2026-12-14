@@ -64,8 +64,7 @@ export default function TabsLayout() {
 
   const canValidate = profile.role === 'validateur' || profile.role === 'admin';
 
-  return (
-    <Tabs
+  return (    <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,

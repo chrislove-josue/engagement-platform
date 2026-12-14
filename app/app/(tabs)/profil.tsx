@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentProps } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -71,6 +71,7 @@ export default function ProfilScreen() {
   const level = levelForPoints(total);
   const upcoming = nextLevel(total);
   const group = groups.find((item) => item.id === profile.groupId);
+  const joined = asDate(profile.createdAt);
   const canValidate = profile.role === 'validateur' || profile.role === 'admin';
   const validated = submissions.items.filter((item) => item.statut === 'valide').length;
   const rejected = submissions.items.filter((item) => item.statut === 'rejete').length;
@@ -213,7 +214,7 @@ export default function ProfilScreen() {
               value={group?.nom ?? 'Non affecté — contactez un administrateur'}
             />
             <Divider />
-            <InfoRow icon="calendar-outline" label="Membre depuis" value={formatLongDate(new Date())} />
+            <InfoRow icon="calendar-outline" label="Membre depuis" value={joined ? formatLongDate(joined) : '—'} />
             <Divider />
             <Pressable
               accessibilityRole="button"
@@ -380,7 +381,7 @@ export default function ProfilScreen() {
   );
 }
 
-function InfoRow({ icon, label, value }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; value: string }) {
+function InfoRow({ icon, label, value }: { icon: ComponentProps<typeof Ionicons>['name']; label: string; value: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
       <Ionicons name={icon} size={18} color={colors.primaryLight} style={{ marginTop: 1 }} />
