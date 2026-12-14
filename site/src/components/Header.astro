@@ -13,7 +13,7 @@ const pathname = Astro.url.pathname;
         <Logo size={38} withWordmark />
       </a>
 
-      <nav class="hidden items-center gap-7 md:flex" aria-label="Navigation principale">
+      <nav class="hidden items-center gap-7 lg:flex" aria-label="Navigation principale">
         {NAV.map((item) => (
           <a
             href={item.href}
@@ -36,7 +36,7 @@ const pathname = Astro.url.pathname;
           Télécharger
         </a>
 
-        <details class="nav-mobile relative md:hidden">
+        <details class="nav-mobile relative lg:hidden">
           <summary
             class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-line text-primary"
             aria-label="Ouvrir le menu"
