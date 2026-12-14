@@ -99,8 +99,12 @@ const steps = [
         </ul>
       </div>
 
-      <!-- Aperçu de l'application (CSS pur) -->
-      <div class="relative mx-auto w-full max-w-[330px]">
+      <!-- Aperçu de l'application (CSS pur, décoratif) -->
+      <p class="sr-only">
+        Aperçu de l'écran d'accueil de l'application : mes points, historique des activités
+        validées et prochaine réunion.
+      </p>
+      <div class="relative mx-auto w-full max-w-[330px]" aria-hidden="true">
         <div
           class="absolute -inset-8 rounded-full opacity-30 blur-2xl"
           style="background: radial-gradient(circle, #E0A526 0%, transparent 65%);"
@@ -121,7 +125,7 @@ const steps = [
               <p class="text-xs text-white/50">Mes points</p>
               <p class="mt-1 font-display text-5xl font-semibold leading-none text-accent">128</p>
               <div class="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10">
-                <div class="h-full w-[68%] rounded-full bg-accent"></div>
+                <div class="h-full w-[78%] rounded-full bg-accent"></div>
               </div>
               <p class="mt-2 text-[11px] text-white/45">Niveau Serviteur · 22 pts avant Ouvrier</p>
             </div>
