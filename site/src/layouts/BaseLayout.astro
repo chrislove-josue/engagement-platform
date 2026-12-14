@@ -18,7 +18,7 @@ const {
 
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} — ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, site.url).toString();
-const ogImage = new URL('/og-image.svg', site.url).toString();
+const ogImage = new URL('/og-image.png', site.url).toString();
 
 const organization = {
   '@context': 'https://schema.org',
@@ -45,6 +45,7 @@ const organization = {
 
     <meta name="theme-color" content="#1B2A5C" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
