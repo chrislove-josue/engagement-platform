@@ -20,6 +20,8 @@ app/ios/
 keystore.properties
 service-account*.json
 serviceAccountKey*.json
+*-firebase-adminsdk-*.json
+secrets/
 
 # Firebase
 .firebase/
