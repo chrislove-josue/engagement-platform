@@ -83,21 +83,21 @@ const { email } = Astro.props;
 </form>
 
 <script>
-  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const form = document.querySelector('[data-contact-form]');
 
   if (form) {
-    const submitButton = form.querySelector<HTMLButtonElement>('[data-submit]');
-    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]');
-    const success = form.querySelector<HTMLElement>('[data-status-success]');
-    const error = form.querySelector<HTMLElement>('[data-status-error]');
+    const submitButton = form.querySelector('[data-submit]');
+    const submitLabel = form.querySelector('[data-submit-label]');
+    const success = form.querySelector('[data-status-success]');
+    const error = form.querySelector('[data-status-error]');
 
-    const setMessage = (type: 'success' | 'error', message?: string) => {
+    const setMessage = (type, message) => {
       success?.classList.toggle('hidden', type !== 'success');
       error?.classList.toggle('hidden', type !== 'error');
       if (type === 'error' && message && error) error.textContent = message;
     };
 
-    const setLoading = (loading: boolean) => {
+    const setLoading = (loading) => {
       if (!submitButton || !submitLabel) return;
       submitButton.disabled = loading;
       submitButton.classList.toggle('opacity-70', loading);
@@ -106,7 +106,7 @@ const { email } = Astro.props;
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      setMessage('success');
+
       success?.classList.add('hidden');
       error?.classList.add('hidden');
 

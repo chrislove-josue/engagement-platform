@@ -55,12 +55,7 @@ const {
     year: 'numeric',
   });
 
-  function buildCard(item: {
-    titre: string;
-    resume: string | null;
-    contenu: string;
-    date: Date | null;
-  }) {
+  function buildCard(item) {
     const article = document.createElement('article');
     article.className =
       'card flex h-full flex-col p-6 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-18px_rgba(27,42,92,0.35)]';
@@ -89,10 +84,10 @@ const {
     return article;
   }
 
-  async function renderFeed(feed: Element) {
-    const grid = feed.querySelector<HTMLElement>('[data-news-grid]');
-    const empty = feed.querySelector<HTMLElement>('[data-news-empty]');
-    const error = feed.querySelector<HTMLElement>('[data-news-error]');
+  async function renderFeed(feed) {
+    const grid = feed.querySelector('[data-news-grid]');
+    const empty = feed.querySelector('[data-news-empty]');
+    const error = feed.querySelector('[data-news-error]');
     if (!grid || !empty || !error) return;
 
     const limit = Number(feed.getAttribute('data-limit') || 3);
