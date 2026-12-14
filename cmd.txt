@@ -1,1 +1,12 @@
-npx.cmd expo start --web --port 8081 2>&1
+Lance depuis le bon dossier :
+
+cd C:\Project\engagement-platform\app
+npx.cmd expo start --web --port 8081
+Ou, depuis la racine, via le script du workspace :
+
+cd C:\Project\engagement-platform
+npm.cmd run dev:app -- -- --web --port 8081
+Si le port 8081 est déjà pris, change-le (--port 8082) ou arrête l’ancien processus Metro. En cas d’erreur EMFILE: too many open files comme tout à l’heure, relance avec --clear :
+
+cd C:\Project\engagement-platform\app
+npx.cmd expo start --web --port 8081 --clear
