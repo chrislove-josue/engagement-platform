@@ -1,0 +1,83 @@
+---
+import { NAV, site } from '../lib/site';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 bg-night text-night-text">
+  <div class="container-page py-14">
+    <div class="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div>
+        <Logo size={44} withWordmark light />
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-white/60">
+          {site.description}
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/telecharger" class="btn-gold !px-5 !py-2.5">
+            <Icon name="download" size={16} />
+            Télécharger l'APK
+          </a>
+          {site.githubUrl && (
+            <a
+              href={site.githubUrl}
+              class="btn-ghost-light !px-5 !py-2.5"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Code source
+            </a>
+          )}
+        </div>
+      </div>
+
+      <nav aria-label="Navigation du pied de page">
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-white/40">
+          Découvrir
+        </p>
+        <ul class="mt-4 space-y-3 text-sm">
+          {NAV.map((item) => (
+            <li>
+              <a class="text-white/70 transition hover:text-accent" href={item.href}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-white/40">
+          Rejoindre
+        </p>
+        <ul class="mt-4 space-y-3 text-sm text-white/70">
+          <li>
+            <a class="transition hover:text-accent" href="/telecharger">Installer l'application</a>
+          </li>
+          <li>
+            <a class="transition hover:text-accent" href="/fonctionnement">Comprendre les points</a>
+          </li>
+          <li>
+            <a class="transition hover:text-accent" href="/contact">Poser une question</a>
+          </li>
+          {site.contactEmail && (
+            <li>
+              <a class="transition hover:text-accent" href={`mailto:${site.contactEmail}`}>
+                {site.contactEmail}
+              </a>
+            </li>
+          )}
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {site.name}. Tous droits réservés.</p>
+      <p class="flex items-center gap-2">
+        <Icon name="flame" size={14} class="text-accent" />
+        Plateforme gratuite — Firebase, plan Spark
+      </p>
+    </div>
+  </div>
+</footer>
