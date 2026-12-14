@@ -46,6 +46,9 @@ jobs:
       - name: Générer le thème partagé
         run: npm run theme:sync
 
+      - name: Vérifier les types du site
+        run: npm -w @engagement/site run check
+
       - name: Compiler le site
         run: npm -w @engagement/site run build
 
