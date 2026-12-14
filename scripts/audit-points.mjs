@@ -55,6 +55,7 @@ async function main() {
 
   const ledgerByUid = new Map();
   const ledgerBySubmission = new Map();
+  const submissionIds = new Set(submissionsSnap.docs.map((doc) => doc.id));
 
   for (const doc of ledgerSnap.docs) {
     const entry = doc.data();
@@ -103,7 +104,7 @@ async function main() {
   }
 
   for (const [submissionId] of ledgerBySubmission) {
-    if (!submissionsSnap.docs.some((doc) => doc.id === submissionId)) {
+    if (!submissionIds.has(submissionId)) {
       issues.push(`pointsLedger/${submissionId} : soumission absente.`);
     }
   }

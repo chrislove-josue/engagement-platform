@@ -11,10 +11,21 @@
  *   ENGAGEMENT_KEY_ALIAS          alias de la clé
  *   ENGAGEMENT_KEY_PASSWORD       mot de passe de la clé
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const gradlePath = resolve('app/android/app/build.gradle');
+const candidates = [
+  resolve('app/android/app/build.gradle'),
+  resolve('android/app/build.gradle'),
+];
+const gradlePath = candidates.find((candidate) => existsSync(candidate));
+
+if (!gradlePath) {
+  console.error(
+    'android/app/build.gradle introuvable. Lancez d’abord : npx expo prebuild --platform android',
+  );
+  process.exit(1);
+}
 
 let content;
 try {
