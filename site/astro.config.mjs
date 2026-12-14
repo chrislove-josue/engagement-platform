@@ -4,18 +4,21 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { loadEnv } from 'vite';
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '');
-  const siteUrl = (env.PUBLIC_SITE_URL || 'https://engagement-platform.web.app').replace(/\/$/, '');
+const mode = process.env.NODE_ENV === 'production' ? 'production' : 'development';
+const env = loadEnv(mode, process.cwd(), '');
+const siteUrl = (
+  process.env.PUBLIC_SITE_URL ||
+  env.PUBLIC_SITE_URL ||
+  'https://engagement-platform.web.app'
+).replace(/\/$/, '');
 
-  return {
-    site: siteUrl,
-    trailingSlash: 'never',
-    compressHTML: true,
-    prefetch: true,
-    integrations: [sitemap()],
-    vite: {
-      plugins: [tailwindcss()],
-    },
-  };
+export default defineConfig({
+  site: siteUrl,
+  trailingSlash: 'never',
+  compressHTML: true,
+  prefetch: true,
+  integrations: [sitemap()],
+  vite: {
+    plugins: [tailwindcss()],
+  },
 });
