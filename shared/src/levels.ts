@@ -1,4 +1,4 @@
-export interface Level {
+﻿export interface Level {
   key: string;
   label: string;
   /** Seuil minimum (inclus). */
@@ -8,7 +8,7 @@ export interface Level {
   color: string;
 }
 
-/** Niveaux de reconnaissance — se calcule depuis totalPoints, sans stockage. */
+/** Niveaux de reconnaissance â€” se calcule depuis totalPoints, sans stockage. */
 export const LEVELS: readonly Level[] = [
   { key: 'semeur', label: 'Semeur', min: 0, max: 49, color: '#4C9A6A' },
   { key: 'serviteur', label: 'Serviteur', min: 50, max: 149, color: '#2F4BA2' },
@@ -18,7 +18,7 @@ export const LEVELS: readonly Level[] = [
 
 export function levelForPoints(points: number): Level {
   const safe = Number.isFinite(points) ? Math.max(0, points) : 0;
-  let current = LEVELS[0];
+  let current = LEVELS[0]!;
   for (const level of LEVELS) {
     if (safe >= level.min) current = level;
   }
@@ -31,7 +31,7 @@ export function nextLevel(points: number): Level | null {
   return LEVELS[index + 1] ?? null;
 }
 
-/** Progression (0 à 1) vers le niveau suivant, 1 pour le niveau maximum. */
+/** Progression (0 Ã  1) vers le niveau suivant, 1 pour le niveau maximum. */
 export function levelProgress(points: number): number {
   const current = levelForPoints(points);
   const next = nextLevel(points);
