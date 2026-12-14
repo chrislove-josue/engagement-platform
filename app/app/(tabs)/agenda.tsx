@@ -5,7 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { asDate, colors } from '@engagement/shared';
 
 import { firebaseErrorMessage, useAuth } from '../../src/auth-context';
-import { createEvent, type EventItem } from '../../src/db';
+import { confirmAction } from '../../src/confirm';
+import { createEvent, deleteEvent, updateEvent, type EventItem } from '../../src/db';
 import { useUpcomingEvents } from '../../src/hooks';
 import { EVENT_META, EVENT_TYPES } from '../../src/labels';
 import {
@@ -58,7 +59,17 @@ function parseDateTime(dateValue: string, timeValue: string): Date | null {
   return date;
 }
 
-function EventCard({ event }: { event: EventItem }) {
+function EventCard({
+  event,
+  canManage,
+  onEdit,
+  onDelete,
+}: {
+  event: EventItem;
+  canManage: boolean;
+  onEdit: (event: EventItem) => void;
+  onDelete: (event: EventItem) => void;
+}) {
   const date = asDate(event.dateDebut);
   const meta = EVENT_META[event.type];
 
@@ -131,6 +142,29 @@ function EventCard({ event }: { event: EventItem }) {
           variant="outline"
         />
       ) : null}
+
+      {canManage ? (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flex: 1 }}>
+            <Button
+              icon="create-outline"
+              onPress={() => onEdit(event)}
+              size="sm"
+              title="Modifier"
+              variant="outline"
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Button
+              icon="trash-outline"
+              onPress={() => onDelete(event)}
+              size="sm"
+              title="Supprimer"
+              variant="danger"
+            />
+          </View>
+        </View>
+      ) : null}
     </Card>
   );
 }
@@ -139,9 +173,11 @@ export default function AgendaScreen() {
   const { profile } = useAuth();
   const events = useUpcomingEvents();
   const canCreate = profile?.role === 'validateur' || profile?.role === 'admin';
+  const canManage = profile?.role === 'admin';
   const lacksGroup = profile?.role === 'validateur' && !profile?.groupId;
 
   const [formOpen, setFormOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [titre, setTitre] = useState('');
   const [type, setType] = useState<EventItem['type']>('reunion');
   const initial = tomorrow();
@@ -166,7 +202,34 @@ export default function AgendaScreen() {
     setError(null);
   };
 
-  const handleCreate = async () => {
+  const closeForm = () => {
+    setFormOpen(false);
+    setEditingId(null);
+    setError(null);
+  };
+
+  const openCreate = () => {
+    resetForm();
+    setEditingId(null);
+    setNotice(null);
+    setFormOpen(true);
+  };
+
+  const openEdit = (event: EventItem) => {
+    const date = asDate(event.dateDebut) ?? tomorrow();
+    setTitre(event.titre);
+    setType(event.type);
+    setDateValue(formatInputDate(date));
+    setTimeValue(`${pad(date.getHours())}:${pad(date.getMinutes())}`);
+    setLien(event.lien ?? '');
+    setDescription(event.description ?? '');
+    setEditingId(event.id);
+    setError(null);
+    setNotice(null);
+    setFormOpen(true);
+  };
+
+  const handleSave = async () => {
     setError(null);
     setNotice(null);
 
@@ -193,17 +256,54 @@ export default function AgendaScreen() {
 
     setBusy(true);
     try {
-      await createEvent({
-        profile,
-        titre,
-        type,
-        dateDebut: date,
-        lien: lien.trim() || null,
-        description: description.trim() || null,
-      });
-      setNotice('La rencontre a été publiée pour les membres.');
-      setFormOpen(false);
+      if (editingId) {
+        await updateEvent(editingId, {
+          titre,
+          type,
+          dateDebut: date,
+          lien: lien.trim() || null,
+          description: description.trim() || null,
+        });
+        setNotice('La rencontre a été mise à jour.');
+      } else {
+        await createEvent({
+          profile,
+          titre,
+          type,
+          dateDebut: date,
+          lien: lien.trim() || null,
+          description: description.trim() || null,
+        });
+        setNotice('La rencontre a été publiée pour les membres.');
+      }
+      closeForm();
       resetForm();
+    } catch (nextError) {
+      setError(firebaseErrorMessage(nextError));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDelete = async (event: EventItem) => {
+    const confirmed = await confirmAction({
+      title: 'Supprimer cette rencontre ?',
+      message: `« ${event.titre} » sera retirée de l’agenda de tous les membres. Cette action est définitive.`,
+      confirmLabel: 'Supprimer',
+      destructive: true,
+    });
+    if (!confirmed) return;
+
+    setError(null);
+    setNotice(null);
+    setBusy(true);
+    try {
+      await deleteEvent(event.id);
+      if (editingId === event.id) {
+        closeForm();
+        resetForm();
+      }
+      setNotice('La rencontre a été supprimée.');
     } catch (nextError) {
       setError(firebaseErrorMessage(nextError));
     } finally {
@@ -224,8 +324,11 @@ export default function AgendaScreen() {
           <Button
             icon={formOpen ? 'close' : 'add'}
             onPress={() => {
-              setFormOpen((value) => !value);
-              setError(null);
+              if (formOpen) {
+                closeForm();
+              } else {
+                openCreate();
+              }
             }}
             size="sm"
             title={formOpen ? 'Fermer' : 'Créer'}
@@ -246,7 +349,14 @@ export default function AgendaScreen() {
 
       {formOpen ? (
         <Card style={{ gap: 14 }}>
-          <SectionHeader title="Nouvelle rencontre" subtitle="Visible par tous les membres" />
+          <SectionHeader
+            title={editingId ? 'Modifier la rencontre' : 'Nouvelle rencontre'}
+            subtitle={
+              editingId
+                ? 'Les membres verront les changements immédiatement'
+                : 'Visible par tous les membres'
+            }
+          />
           <Field
             label="Titre"
             maxLength={120}
@@ -328,10 +438,10 @@ export default function AgendaScreen() {
           {error ? <Banner icon="alert-circle-outline" text={error} tone="error" /> : null}
 
           <Button
-            icon="calendar-outline"
+            icon={editingId ? 'save-outline' : 'calendar-outline'}
             loading={busy}
-            onPress={handleCreate}
-            title="Publier la rencontre"
+            onPress={handleSave}
+            title={editingId ? 'Enregistrer les modifications' : 'Publier la rencontre'}
           />
         </Card>
       ) : null}
@@ -355,7 +465,7 @@ export default function AgendaScreen() {
             action={
               canCreate && !lacksGroup && !formOpen ? (
                 <Button
-                  onPress={() => setFormOpen(true)}
+                  onPress={openCreate}
                   size="sm"
                   title="Créer une rencontre"
                   variant="outline"
@@ -367,7 +477,13 @@ export default function AgendaScreen() {
       ) : (
         <View style={{ gap: 12 }}>
           {events.items.map((event) => (
-            <EventCard event={event} key={event.id} />
+            <EventCard
+              canManage={canManage}
+              event={event}
+              key={event.id}
+              onDelete={(item) => void handleDelete(item)}
+              onEdit={openEdit}
+            />
           ))}
         </View>
       )}

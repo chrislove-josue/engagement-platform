@@ -1,5 +1,6 @@
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -302,6 +303,29 @@ export async function createEvent(input: {
     description: input.description?.trim() || null,
     createdAt: serverTimestamp(),
   });
+}
+
+export async function updateEvent(
+  eventId: string,
+  input: {
+    titre: string;
+    type: EventDoc['type'];
+    dateDebut: Date;
+    lien: string | null;
+    description: string | null;
+  },
+): Promise<void> {
+  await updateDoc(doc(getDb(), 'events', eventId), {
+    titre: input.titre.trim(),
+    type: input.type,
+    dateDebut: input.dateDebut,
+    lien: input.lien?.trim() || null,
+    description: input.description?.trim() || null,
+  });
+}
+
+export async function deleteEvent(eventId: string): Promise<void> {
+  await deleteDoc(doc(getDb(), 'events', eventId));
 }
 
 /* -------------------------------------------------------------------------- */
