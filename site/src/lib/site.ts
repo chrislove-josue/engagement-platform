@@ -7,7 +7,7 @@ export const site = {
   tagline: 'Chaque engagement compte.',
   description:
     "Plateforme de suivi et de valorisation de l'engagement : rapports d'activité, programmes, réunions, mobilisation et évangélisation. Chaque action validée rapporte des points.",
-  url: 'https://engagement-platform.web.app',
+  url: (import.meta.env.PUBLIC_SITE_URL || 'https://engagement-platform.web.app').replace(/\/$/, ''),
   appVersion: '1.0.0',
   apkUrl:
     import.meta.env.PUBLIC_APK_URL ||

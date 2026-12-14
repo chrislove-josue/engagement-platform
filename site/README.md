@@ -44,6 +44,7 @@ Copier `site/.env.example` en `site/.env`, puis renseigner :
 | `PUBLIC_FIREBASE_STORAGE_BUCKET` | Bucket du projet (non utilisé par le site) |
 | `PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Identifiant de l'expéditeur |
 | `PUBLIC_FIREBASE_APP_ID` | ID de l'application Web Firebase |
+| `PUBLIC_SITE_URL` | URL publique du site (canonique, sitemap, robots) |
 | `PUBLIC_APK_URL` | Lien permanent GitHub Releases vers `app.apk` |
 | `PUBLIC_GITHUB_URL` | URL du dépôt (pied de page) |
 | `PUBLIC_CONTACT_EMAIL` | Adresse affichée sur la page Contact (optionnelle) |
@@ -90,7 +91,7 @@ administrateurs). Les règles imposent aussi les longueurs et le format de l'e-m
 - URL canonique et balises Open Graph/Twitter par page
 - Image de partage `public/og-image.png` (1200 × 630)
 - `sitemap-index.xml` généré par `@astrojs/sitemap`
-- `robots.txt`
+- `robots.txt` généré à partir de `PUBLIC_SITE_URL`
 - Données structurées `Organization` (JSON-LD)
 - CSS et polices auto-hébergés, préchargement des assets critiques
 - Aucun JavaScript de framework : uniquement deux petits scripts vanilla
@@ -109,7 +110,8 @@ Secrets et variables à créer dans le dépôt GitHub :
 - secret `PUBLIC_FIREBASE_API_KEY`
 - variables `FIREBASE_PROJECT_ID`, `PUBLIC_FIREBASE_AUTH_DOMAIN`,
   `PUBLIC_FIREBASE_STORAGE_BUCKET`, `PUBLIC_FIREBASE_MESSAGING_SENDER_ID`,
-  `PUBLIC_FIREBASE_APP_ID`, `PUBLIC_APK_URL`, `PUBLIC_CONTACT_EMAIL`
+  `PUBLIC_FIREBASE_APP_ID`, `PUBLIC_APK_URL`, `PUBLIC_CONTACT_EMAIL`,
+  `PUBLIC_SITE_URL`
 
 `PUBLIC_GITHUB_URL` est calculée automatiquement à partir du dépôt.
 

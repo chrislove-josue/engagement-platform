@@ -73,3 +73,30 @@ const pathname = Astro.url.pathname;
     </div>
   </div>
 </header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('header details.nav-mobile');
+
+  if (menu) {
+    const summary = menu.querySelector<HTMLElement>('summary');
+
+    const syncLabel = () => {
+      summary?.setAttribute('aria-label', menu.open ? 'Fermer le menu' : 'Ouvrir le menu');
+    };
+
+    menu.addEventListener('toggle', syncLabel);
+
+    document.addEventListener('click', (event) => {
+      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false;
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        summary?.focus();
+      }
+    });
+  }
+</script>
