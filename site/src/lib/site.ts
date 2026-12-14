@@ -10,10 +10,10 @@ export const site = {
   url: 'https://engagement-platform.web.app',
   appVersion: '1.0.0',
   apkUrl:
-    import.meta.env.PUBLIC_APK_URL ??
+    import.meta.env.PUBLIC_APK_URL ||
     'https://github.com/OWNER/REPO/releases/latest/download/app.apk',
-  githubUrl: import.meta.env.PUBLIC_GITHUB_URL ?? '',
-  contactEmail: import.meta.env.PUBLIC_CONTACT_EMAIL ?? '',
+  githubUrl: import.meta.env.PUBLIC_GITHUB_URL || '',
+  contactEmail: import.meta.env.PUBLIC_CONTACT_EMAIL || '',
 } as const;
 
 export const NAV = [

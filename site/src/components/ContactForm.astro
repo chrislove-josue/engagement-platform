@@ -1,8 +1,15 @@
 ---
 import Icon from './Icon.astro';
+
+interface Props {
+  /** Adresse affichée si Firebase n'est pas configuré sur cet environnement. */
+  fallbackEmail?: string;
+}
+
+const { fallbackEmail } = Astro.props;
 ---
 
-<form class="card p-6 sm:p-8" data-contact-form novalidate>
+<form class="card p-6 sm:p-8" data-contact-form data-contact-email={fallbackEmail ?? ''} novalidate>
   <div class="grid gap-5 sm:grid-cols-2">
     <div class="sm:col-span-1">
       <label for="nom" class="mb-2 block text-sm font-medium text-ink">Nom complet</label>
@@ -80,6 +87,7 @@ import Icon from './Icon.astro';
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
 
   if (form) {
+    const fallbackEmail = form.dataset.contactEmail?.trim() ?? '';
     const submitButton = form.querySelector<HTMLButtonElement>('[data-submit]');
     const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]');
     const success = form.querySelector<HTMLElement>('[data-status-success]');
@@ -127,7 +135,9 @@ import Icon from './Icon.astro';
           if (err instanceof Error && err.message === CONTACT_NOT_CONFIGURED) {
             setMessage(
               'error',
-              'Le formulaire n’est pas encore activé sur cet environnement. Contactez-nous directement par e-mail.',
+              fallbackEmail
+                ? `Le formulaire n’est pas encore activé sur cet environnement. Écrivez-nous à ${fallbackEmail}.`
+                : 'Le formulaire n’est pas encore activé sur cet environnement. Contactez-nous directement.',
             );
             return;
           }
