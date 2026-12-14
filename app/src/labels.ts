@@ -32,3 +32,16 @@ export const EVENT_TYPES: EventType[] = [
   'evangelisation',
   'autre',
 ];
+
+const ACTIVITY_ICONS: Record<string, IconName> = {
+  rapport: 'document-text-outline',
+  programme: 'calendar-outline',
+  reunion: 'people-outline',
+  mobilisation: 'megaphone-outline',
+  evangelisation: 'sparkles-outline',
+};
+
+export function activityIcon(typeId: string): IconName {
+  return ACTIVITY_ICONS[typeId] ?? 'leaf-outline';
+}
+
