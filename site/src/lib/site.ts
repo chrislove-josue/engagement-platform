@@ -27,6 +27,8 @@ export const NAV = [
 ] as const;
 
 export function isActive(pathname: string, href: string): boolean {
-  if (href === '/') return pathname === '/';
-  return pathname === href || pathname.startsWith(`${href}/`);
+  const current = pathname.replace(/\/+$/, '') || '/';
+  const target = href.replace(/\/+$/, '') || '/';
+  if (target === '/') return current === '/';
+  return current === target || current.startsWith(`${target}/`);
 }
