@@ -136,13 +136,13 @@ export default function GestionScreen() {
           actif: patch.actif ?? type.actif,
           ordre: type.ordre ?? 99,
         }),
-      'Bareme mis a jour.',
+      'Barème mis a jour.',
     );
 
   const addType = () => {
     const points = Number.parseInt(newTypePoints.replace(/\D/g, ''), 10);
     if (newTypeName.trim().length < 2) {
-      setError('Le libelle doit contenir au moins 2 caracteres.');
+      setError('Le libelle doit contenir au moins 2 caractères.');
       return;
     }
     if (!Number.isFinite(points) || points < 1 || points > 100) {
@@ -161,13 +161,13 @@ export default function GestionScreen() {
           actif: true,
           ordre: types.items.length + 1,
         }),
-      "Nouveau type d'activite cree.",
+      "Nouveau type d'activite créé.",
     );
   };
 
   const addGroup = () => {
     if (newGroupName.trim().length < 2) {
-      setError('Le nom du groupe doit contenir au moins 2 caracteres.');
+      setError('Le nom du groupe doit contenir au moins 2 caractères.');
       return;
     }
     const name = newGroupName;
@@ -178,13 +178,13 @@ export default function GestionScreen() {
         await createGroup(name);
         await refreshGroups();
       },
-      'Groupe cree.',
+      'Groupe créé.',
     );
   };
 
   const createAccount = (opts: { role: 'membre' | 'leader'; groupId: string | null; onSuccess?: () => void }) => {
     if (newAccountName.trim().length < 2) {
-      setError('Indiquez le nom complet (2 caracteres minimum).');
+      setError('Indiquez le nom complet (2 caractères minimum).');
       return;
     }
     if (!EMAIL_RE.test(newAccountEmail.trim())) {
@@ -192,7 +192,7 @@ export default function GestionScreen() {
       return;
     }
     if (newAccountPassword.length < 6) {
-      setError('Le mot de passe provisoire doit contenir au moins 6 caracteres.');
+      setError('Le mot de passe provisoire doit contenir au moins 6 caractères.');
       return;
     }
 
@@ -219,8 +219,8 @@ export default function GestionScreen() {
         opts.onSuccess?.();
       },
       opts.role === 'leader'
-        ? `Compte leader cree pour ${email}. Il pourra creer son equipe a sa connexion.`
-        : `Compte membre cree pour ${email}. Transmettez-lui son mot de passe provisoire.`,
+        ? `Compte leader créé pour ${email}. Il pourra créer son équipe à sa connexion.`
+        : `Compte membre créé pour ${email}. Transmettez-lui son mot de passe provisoire.`,
     );
   };
 
@@ -243,14 +243,14 @@ export default function GestionScreen() {
         setLeaderGroupName('');
         await refreshGroups();
       },
-      'Votre equipe a ete creee. Vous pouvez maintenant y ajouter des membres.',
+      'Votre équipe a ete créée. Vous pouvez maintenant y ajouter des membres.',
     );
   };
 
   const handleRenameOwnGroup = () => {
     if (!profile.groupId) return;
     if (leaderRename.trim().length < 2) {
-      setError('Le nom doit contenir au moins 2 caracteres.');
+      setError('Le nom doit contenir au moins 2 caractères.');
       return;
     }
     const name = leaderRename.trim();
@@ -261,7 +261,7 @@ export default function GestionScreen() {
         setLeaderRename('');
         await refreshGroups();
       },
-      'Nom de l\'equipe mis a jour.',
+      'Nom de l\'équipe mis a jour.',
     );
   };
 
@@ -277,7 +277,7 @@ export default function GestionScreen() {
   const handleRemoveFromGroup = async (member: MemberItem) => {
     const confirmed = await confirmAction({
       title: 'Retirer ce membre ?',
-      message: `${member.nom} sera retire de votre equipe. Il ne perdra pas son compte ni ses points.`,
+      message: `${member.nom} sera retiré de votre équipe. Il ne perdra pas son compte ni ses points.`,
       confirmLabel: 'Retirer',
       destructive: true,
     });
@@ -285,7 +285,7 @@ export default function GestionScreen() {
     void run(
       `remove-${member.id}`,
       () => setMemberGroup(member.id, null),
-      `${member.nom} a ete retire de votre equipe.`,
+      `${member.nom} a ete retiré de votre équipe.`,
     );
   };
 
@@ -294,7 +294,7 @@ export default function GestionScreen() {
     void run(
       `add-${member.id}`,
       () => setMemberGroup(member.id, profile.groupId as string),
-      `${member.nom} a ete ajoute a votre equipe.`,
+      `${member.nom} a ete ajoute a votre équipe.`,
     );
   };
 
@@ -305,9 +305,9 @@ export default function GestionScreen() {
     return (
       <Screen safeTop={false}>
         <View style={{ gap: 4 }}>
-          <AppText variant="title">Mon equipe</AppText>
+          <AppText variant="title">Mon équipe</AppText>
           <AppText variant="body" tone="muted">
-            Creez votre equipe et ajoutez vos membres. Vous pouvez valider les declarations de votre groupe.
+            Créez votre équipe et ajoutez vos membres. Vous pouvez valider les déclarations de votre groupe.
           </AppText>
         </View>
 
@@ -327,16 +327,16 @@ export default function GestionScreen() {
               tone="info"
             />
             <Field
-              label="Nom de l'equipe"
+              label="Nom de l'équipe"
               onChangeText={setLeaderGroupName}
-              placeholder="Equipe quartier Nord"
+              placeholder="Équipe quartier Nord"
               value={leaderGroupName}
             />
             <Button
               icon="people-outline"
               loading={busyKey === 'create-own-group'}
               onPress={handleCreateOwnGroup}
-              title="Creer mon equipe"
+              title="Créer mon équipe"
             />
           </Card>
         ) : (
@@ -349,7 +349,7 @@ export default function GestionScreen() {
               <Field
                 label="Renommer l'equipe"
                 onChangeText={setLeaderRename}
-                placeholder={ownGroup?.nom ?? "Nom de l'equipe"}
+                placeholder={ownGroup?.nom ?? "Nom de l'équipe"}
                 value={leaderRename}
               />
               <Button
@@ -363,13 +363,13 @@ export default function GestionScreen() {
             </Card>
 
             <Card style={{ gap: 14 }}>
-              <SectionHeader title="Creer un compte membre" subtitle="Le membre sera ajoute a votre equipe" />
+              <SectionHeader title="Créer un compte membre" subtitle="Le membre sera ajoute a votre équipe" />
               <Field
                 autoComplete="off"
                 label="Nom complet"
                 maxLength={80}
                 onChangeText={setNewAccountName}
-                placeholder="Grace MABIALA"
+                placeholder="Grâce MABIALA"
                 value={newAccountName}
               />
               <Field
@@ -388,7 +388,7 @@ export default function GestionScreen() {
                 onChangeText={setNewAccountPassword}
                 placeholder="********"
                 secureTextEntry
-                hint="6 caracteres minimum. Communiquez-le au membre."
+                hint="6 caractères minimum. Communiquez-le au membre."
                 value={newAccountPassword}
               />
               <Button
@@ -396,7 +396,7 @@ export default function GestionScreen() {
                 loading={busyKey === 'new-account'}
                 onPress={handleAddMemberToOwnGroup}
                 size="sm"
-                title="Creer et ajouter a mon equipe"
+                title="Créer et ajouter a mon équipe"
                 variant="outline"
               />
             </Card>
@@ -482,7 +482,7 @@ export default function GestionScreen() {
       <View style={{ gap: 4 }}>
         <AppText variant="title">Gestion</AppText>
         <AppText variant="body" tone="muted">
-          Baremes, groupes, comptes et roles. Les modifications s'appliquent immediatement.
+          Barèmes, groupes, comptes et roles. Les modifications s'appliquent immediatement.
         </AppText>
       </View>
 
@@ -490,7 +490,7 @@ export default function GestionScreen() {
       {error ? <Banner icon="alert-circle-outline" text={error} tone="error" /> : null}
 
       <Card style={{ gap: 14 }}>
-        <SectionHeader title="Bareme des activites" subtitle={`${types.items.length} type(s)`} />
+        <SectionHeader title="Barème des activités" subtitle={`${types.items.length} type(s)`} />
         {types.loading ? <LoadingScreen label="Chargement..." /> : null}
         {types.items.map((type) => (
           <View
@@ -501,7 +501,7 @@ export default function GestionScreen() {
               <View style={{ flex: 1, gap: 2 }}>
                 <AppText variant="subtitle" numberOfLines={2}>{type.libelle}</AppText>
                 <AppText variant="caption" tone="muted">
-                  {type.actif ? 'Visible a la declaration' : 'Desactive'}
+                  {type.actif ? 'Visible a la déclaration' : 'Désactivé'}
                 </AppText>
               </View>
               <Badge label={type.actif ? 'Actif' : 'Inactif'} tone={type.actif ? 'success' : 'neutral'} />
@@ -531,7 +531,7 @@ export default function GestionScreen() {
                 disabled={busyKey === `type-${type.id}`}
                 onPress={() => void saveType(type, { actif: !type.actif })}
                 size="sm"
-                title={type.actif ? 'Desactiver' : 'Activer'}
+                title={type.actif ? 'Désactivér' : 'Activer'}
                 variant="outline"
               />
             </View>
@@ -546,7 +546,7 @@ export default function GestionScreen() {
               <Field keyboardType="number-pad" label="Points" onChangeText={setNewTypePoints} value={newTypePoints} />
             </View>
             <View style={{ flex: 1.4 }}>
-              <Button loading={busyKey === 'new-type'} onPress={addType} size="sm" title="Creer le type" variant="outline" />
+              <Button loading={busyKey === 'new-type'} onPress={addType} size="sm" title="Créer le type" variant="outline" />
             </View>
           </View>
         </View>
@@ -555,7 +555,7 @@ export default function GestionScreen() {
       <Card style={{ gap: 14 }}>
         <SectionHeader title="Groupes" subtitle={`${groups.length} groupe(s)`} />
         {groups.length === 0 ? (
-          <AppText variant="caption" tone="muted">Aucun groupe. Creez le premier groupe pour organiser les membres.</AppText>
+          <AppText variant="caption" tone="muted">Aucun groupe. Créez le premier groupe pour organiser les membres.</AppText>
         ) : (
           groups.map((group) => {
             const count = members.filter((item) => item.groupId === group.id).length;
@@ -575,15 +575,15 @@ export default function GestionScreen() {
         )}
         <View style={{ gap: 10, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14 }}>
           <Field label="Nouveau groupe" onChangeText={setNewGroupName} placeholder="Groupe de quartier" value={newGroupName} />
-          <Button loading={busyKey === 'new-group'} onPress={addGroup} size="sm" title="Creer le groupe" variant="outline" />
+          <Button loading={busyKey === 'new-group'} onPress={addGroup} size="sm" title="Créer le groupe" variant="outline" />
         </View>
       </Card>
 
       <Card style={{ gap: 14 }}>
-        <SectionHeader title="Creer un compte" subtitle="Membre ou leader (le leader cree son equipe)" />
-        <Field autoComplete="off" label="Nom complet" maxLength={80} onChangeText={setNewAccountName} placeholder="Grace MABIALA" value={newAccountName} />
+        <SectionHeader title="Créer un compte" subtitle="Membre ou leader (le leader créé son équipe)" />
+        <Field autoComplete="off" label="Nom complet" maxLength={80} onChangeText={setNewAccountName} placeholder="Grâce MABIALA" value={newAccountName} />
         <Field autoCapitalize="none" autoComplete="off" keyboardType="email-address" label="Adresse e-mail" onChangeText={setNewAccountEmail} placeholder="personne@exemple.com" value={newAccountEmail} />
-        <Field autoCapitalize="none" autoComplete="new-password" label="Mot de passe provisoire" onChangeText={setNewAccountPassword} placeholder="********" secureTextEntry hint="6 caracteres minimum. Communiquez-le a la personne." value={newAccountPassword} />
+        <Field autoCapitalize="none" autoComplete="new-password" label="Mot de passe provisoire" onChangeText={setNewAccountPassword} placeholder="********" secureTextEntry hint="6 caractères minimum. Communiquez-le a la personne." value={newAccountPassword} />
 
         <View style={{ gap: 8 }}>
           <AppText variant="label">Role du compte</AppText>
@@ -609,7 +609,7 @@ export default function GestionScreen() {
             })}
           </View>
           {newAccountRole === 'leader' ? (
-            <AppText variant="caption" tone="muted">Le leader sera cree sans groupe : il creera son equipe lors de sa premiere connexion.</AppText>
+            <AppText variant="caption" tone="muted">Le leader sera créé sans groupe : il crééra son équipe lors de sa premiere connexion.</AppText>
           ) : null}
         </View>
 

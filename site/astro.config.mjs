@@ -20,5 +20,10 @@ export default defineConfig({
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      // Auth + Firestore sont volontairement partagés entre les pages du
+      // tableau de bord : un seul chunk vendu (~590 Ko) est attendu.
+      chunkSizeWarningLimit: 650,
+    },
   },
 });
