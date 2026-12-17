@@ -96,62 +96,54 @@ const configured = isFirebaseConfigured();
         </noscript>
       </div>
 
-      <div class="card p-6 sm:p-8" data-account-panel hidden>
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          <div class="flex items-center gap-4">
-            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-accent/20 font-display text-sm font-semibold text-primary" data-account-initiales>
-              —
-            </span>
-            <div>
-              <p class="eyebrow">Connecté</p>
-              <h2 class="mt-1 font-display text-xl font-semibold" data-account-nom>Membre</h2>
-              <p class="mt-1 text-xs text-muted" data-account-email></p>
-            </div>
-          </div>
-          <button type="button" class="btn-outline px-4 py-2 text-xs" data-signout>
-            Se déconnecter
-          </button>
-        </div>
+      <div class="card p-6 sm:p-8">
+        <p class="eyebrow">Mon espace</p>
+        <h2 class="mt-2 font-display text-xl font-semibold sm:text-2xl">
+          Les mêmes actions que dans l'application
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-muted">
+          Une fois connecté, vous êtes redirigé vers votre tableau de bord : points, déclarations,
+          agenda, validation et gestion de votre équipe selon votre rôle.
+        </p>
 
-        <div class="mt-7 grid gap-4 sm:grid-cols-3">
-          <div class="rounded-xl bg-background p-4">
-            <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Points</p>
-            <p class="mt-2 font-display text-2xl font-semibold text-primary" data-account-points>0</p>
-          </div>
-          <div class="rounded-xl bg-background p-4">
-            <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Niveau</p>
-            <p class="mt-2 font-display text-lg font-semibold text-primary" data-account-niveau>Semeur</p>
-          </div>
-          <div class="rounded-xl bg-background p-4">
-            <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Rôle</p>
-            <p class="mt-2 text-sm font-semibold text-ink" data-account-role>Membre</p>
-          </div>
-        </div>
+        <ul class="mt-6 space-y-3 text-sm text-ink">
+          <li class="flex items-start gap-3">
+            <span class="mt-0.5 text-primary"><Icon name="document" size={16} /></span>
+            Déclarer une activité et suivre sa validation.
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-0.5 text-primary"><Icon name="check" size={16} /></span>
+            Valider les rapports de votre groupe si vous êtes responsable ou leader.
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-0.5 text-primary"><Icon name="users" size={16} /></span>
+            Créer votre équipe et gérer ses membres si vous êtes leader.
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-0.5 text-primary"><Icon name="shield" size={16} /></span>
+            Administrer les barèmes et les comptes si vous êtes administrateur.
+          </li>
+        </ul>
 
-        <div class="mt-5 rounded-xl border border-line bg-background p-4">
-          <div class="flex items-center justify-between gap-4 text-xs text-muted">
-            <span data-account-groupe>Groupe non renseigné</span>
-            <span data-account-suite></span>
-          </div>
-          <progress class="mt-3 h-2 w-full accent-primary" max="100" value="0" data-account-progress></progress>
-        </div>
+        <a
+          href="/tableau-de-bord/"
+          class="btn-primary mt-7 w-full sm:w-auto"
+          data-dashboard-link
+          hidden
+        >
+          <Icon name="arrow-right" size={16} />
+          Accéder à mon espace
+        </a>
+        <p class="mt-4 hidden text-xs text-muted" data-redirect-status role="status">
+          Connexion réussie, ouverture de votre espace…
+        </p>
 
-        <div class="mt-7">
-          <h3 class="font-display text-base font-semibold">Dernières déclarations</h3>
-          <ul class="mt-4 space-y-3" data-submissions-list></ul>
-          <p class="mt-4 text-sm text-muted" data-submissions-empty hidden>
-            Aucune déclaration pour le moment.
-          </p>
-        </div>
-
-        <div class="mt-7 flex flex-wrap gap-3 border-t border-line pt-6">
-          <a href="/telecharger" class="btn-primary px-5 py-2.5 text-xs">
+        <div class="mt-8 flex flex-wrap gap-3 border-t border-line pt-6">
+          <a href="/telecharger" class="btn-outline px-5 py-2.5 text-xs">
             <Icon name="download" size={14} />
             Ouvrir dans l'application
           </a>
-          <a href="/contact" class="btn-outline px-5 py-2.5 text-xs">
-            Besoin d'aide
-          </a>
+          <a href="/contact" class="btn-outline px-5 py-2.5 text-xs">Besoin d'aide</a>
         </div>
       </div>
     </div>
@@ -163,24 +155,10 @@ const configured = isFirebaseConfigured();
     onAuthStateChanged,
     sendPasswordResetEmail,
     signInWithEmailAndPassword,
-    signOut,
-    type User,
   } from 'firebase/auth';
-  import {
-    Timestamp,
-    collection,
-    doc,
-    getDoc,
-    getDocs,
-    limit,
-    orderBy,
-    query,
-    where,
-  } from 'firebase/firestore';
-  import { levelForPoints, levelProgress, nextLevel, pointsToNextLevel } from '@engagement/shared';
 
-  import { ACTIVITIES } from '../data/activities';
-  import { getDb, getFirebaseAuth, isFirebaseConfigured } from '../lib/firebase';
+  import { loadProfile } from '../lib/dashboard-auth';
+  import { getFirebaseAuth, isFirebaseConfigured } from '../lib/firebase';
 
   const form = document.querySelector<HTMLFormElement>('[data-login-form]');
   const submitButton = form?.querySelector<HTMLButtonElement>('[data-submit]');
@@ -188,29 +166,11 @@ const configured = isFirebaseConfigured();
   const forgotButton = form?.querySelector<HTMLButtonElement>('[data-forgot-password]');
   const loginError = document.querySelector<HTMLElement>('[data-login-error]');
   const loginInfo = document.querySelector<HTMLElement>('[data-login-info]');
-  const accountPanel = document.querySelector<HTMLElement>('[data-account-panel]');
-  const signoutButton = document.querySelector<HTMLButtonElement>('[data-signout]');
+  const dashboardLink = document.querySelector<HTMLElement>('[data-dashboard-link]');
+  const redirectStatus = document.querySelector<HTMLElement>('[data-redirect-status]');
 
   const configured = isFirebaseConfigured();
   const auth = configured ? getFirebaseAuth() : null;
-  const db = configured ? getDb() : null;
-
-  const roleLabels: Record<string, string> = {
-    admin: 'Administrateur',
-    validateur: 'Validateur',
-    membre: 'Membre',
-  };
-  const statusLabels: Record<string, string> = {
-    en_attente: 'En attente',
-    valide: 'Validée',
-    rejete: 'Rejetée',
-  };
-  const activityLabels = new Map(ACTIVITIES.map((item) => [item.typeId, item.libelle]));
-  const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
 
   function setMessage(type: 'error' | 'info', message: string) {
     loginError?.classList.toggle('hidden', type !== 'error');
@@ -258,122 +218,6 @@ const configured = isFirebaseConfigured();
     }
   }
 
-  function asDate(value: unknown): Date | null {
-    if (value instanceof Timestamp) return value.toDate();
-    if (value && typeof value === 'object' && 'toDate' in value) {
-      const fn = (value as { toDate?: unknown }).toDate;
-      if (typeof fn === 'function') return (fn as () => Date).call(value);
-    }
-    if (value && typeof value === 'object' && 'seconds' in value) {
-      const seconds = Number((value as { seconds: unknown }).seconds);
-      return Number.isFinite(seconds) ? new Date(seconds * 1000) : null;
-    }
-    return value instanceof Date ? value : null;
-  }
-
-  function setText(selector: string, value: string) {
-    const node = document.querySelector<HTMLElement>(selector);
-    if (node) node.textContent = value;
-  }
-
-  async function loadAccount(user: User) {
-    if (!db) return;
-
-    setText('[data-account-nom]', user.displayName || user.email || 'Membre');
-    setText('[data-account-email]', user.email ?? '');
-    const name = (user.displayName || user.email || 'M').trim();
-    setText(
-      '[data-account-initiales]',
-      name
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part.charAt(0).toUpperCase())
-        .join(''),
-    );
-
-    try {
-      const profileSnap = await getDoc(doc(db, 'users', user.uid));
-      if (auth?.currentUser?.uid !== user.uid) return;
-
-      if (!profileSnap.exists()) {
-        setMessage('error', 'Votre profil est introuvable. Contactez un administrateur.');
-        return;
-      }
-
-      const profile = profileSnap.data();
-      const nom = typeof profile.nom === 'string' && profile.nom.trim() ? profile.nom : name;
-      const totalPoints = Number(profile.totalPoints) || 0;
-      const role = typeof profile.role === 'string' ? profile.role : 'membre';
-      const groupId = typeof profile.groupId === 'string' ? profile.groupId : null;
-
-      setText('[data-account-nom]', nom);
-      setText(
-        '[data-account-initiales]',
-        nom
-          .trim()
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((part) => part.charAt(0).toUpperCase())
-          .join(''),
-      );
-      setText('[data-account-points]', new Intl.NumberFormat('fr-FR').format(totalPoints));
-      setText('[data-account-niveau]', levelForPoints(totalPoints).label);
-      setText('[data-account-role]', roleLabels[role] ?? 'Membre');
-
-      const next = nextLevel(totalPoints);
-      const remaining = pointsToNextLevel(totalPoints);
-      setText('[data-account-suite]', next ? `${remaining} pts avant ${next.label}` : 'Niveau maximal');
-      const progress = document.querySelector<HTMLProgressElement>('[data-account-progress]');
-      if (progress) progress.value = Math.round(levelProgress(totalPoints) * 100);
-
-      if (groupId) {
-        const groupSnap = await getDoc(doc(db, 'groups', groupId));
-        setText('[data-account-groupe]', groupSnap.exists() ? String(groupSnap.data().nom ?? groupId) : groupId);
-      } else {
-        setText('[data-account-groupe]', 'Groupe non renseigné');
-      }
-
-      const submissions = await getDocs(
-        query(
-          collection(db, 'submissions'),
-          where('uid', '==', user.uid),
-          orderBy('createdAt', 'desc'),
-          limit(5),
-        ),
-      );
-      if (auth?.currentUser?.uid !== user.uid) return;
-
-      const list = document.querySelector<HTMLElement>('[data-submissions-list]');
-      const empty = document.querySelector<HTMLElement>('[data-submissions-empty]');
-      if (list) list.innerHTML = '';
-      if (empty) empty.hidden = submissions.docs.length > 0;
-
-      submissions.docs.forEach((item) => {
-        const data = item.data();
-        const row = document.createElement('li');
-        row.className = 'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-background px-4 py-3';
-
-        const title = document.createElement('span');
-        title.className = 'text-sm font-medium text-ink';
-        const typeId = typeof data.typeId === 'string' ? data.typeId : '';
-        title.textContent = activityLabels.get(typeId) ?? typeId ?? 'Activité';
-
-        const meta = document.createElement('span');
-        meta.className = 'text-xs text-muted';
-        const date = asDate(data.createdAt);
-        const statut = typeof data.statut === 'string' ? data.statut : '';
-        const points = Number(data.pointsAttribues) || 0;
-        meta.textContent = `${date ? dateFormatter.format(date) : 'Date inconnue'} · ${statusLabels[statut] ?? statut}${statut === 'valide' && points > 0 ? ` · +${points} pts` : ''}`;
-
-        row.append(title, meta);
-        list?.append(row);
-      });
-    } catch (error) {
-      console.error('[connexion]', error);
-      setMessage('error', errorMessage(error));
-    }
-  }
-
   if (form && auth) {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -391,6 +235,7 @@ const configured = isFirebaseConfigured();
       setLoading(true);
       try {
         await signInWithEmailAndPassword(auth, email, password);
+        // La redirection est faite par onAuthStateChanged, une fois le profil vérifié.
       } catch (error) {
         setMessage('error', errorMessage(error));
         setLoading(false);
@@ -412,22 +257,48 @@ const configured = isFirebaseConfigured();
       }
     });
 
-    signoutButton?.addEventListener('click', async () => {
-      try {
-        await signOut(auth);
-        setMessage('info', 'Vous êtes déconnecté.');
-      } catch (error) {
-        setMessage('error', errorMessage(error));
-      }
-    });
+    let redirectTimer: number | undefined;
 
     onAuthStateChanged(auth, (user) => {
+      if (redirectTimer !== undefined) window.clearTimeout(redirectTimer);
       setLoading(false);
-      if (!accountPanel) return;
-      accountPanel.hidden = !user;
-      if (!user) return;
+
+      if (!user) {
+        if (dashboardLink) dashboardLink.hidden = true;
+        if (redirectStatus) redirectStatus.hidden = true;
+        return;
+      }
+
+      // Session déjà active : le lien apparaît et la redirection suit après
+      // vérification du profil. Le court délai évite une course avec signIn().
+      if (dashboardLink) dashboardLink.hidden = false;
+      if (redirectStatus) redirectStatus.hidden = false;
       clearMessage();
-      void loadAccount(user);
+      setLoading(true);
+
+      redirectTimer = window.setTimeout(() => {
+        void loadProfile(user.uid)
+          .then((profile) => {
+            if (auth.currentUser?.uid !== user.uid) return;
+            if (!profile) {
+              setLoading(false);
+              if (redirectStatus) redirectStatus.hidden = true;
+              if (dashboardLink) dashboardLink.hidden = true;
+              setMessage(
+                'error',
+                'Votre profil est introuvable. Contactez un administrateur avant de vous connecter.',
+              );
+              return;
+            }
+            window.location.assign('/tableau-de-bord/');
+          })
+          .catch((error: unknown) => {
+            if (auth.currentUser?.uid !== user.uid) return;
+            setLoading(false);
+            if (redirectStatus) redirectStatus.hidden = true;
+            setMessage('error', errorMessage(error));
+          });
+      }, 250);
     });
   }
 </script>
