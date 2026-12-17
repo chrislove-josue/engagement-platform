@@ -205,11 +205,6 @@ import Icon from '../../components/Icon.astro';
               if (nextEventEmpty) nextEventEmpty.hidden = false;
             }
 
-            if (!canManageEvents(profile.role)) {
-              sectionLinks.forEach((link) => {
-                if (link.dataset.sectionRule === 'agenda') link.hidden = true;
-              });
-            }
           })
           .catch((error: unknown) => {
             showMessage(errorNode, errorNode, 'error', firebaseErrorMessage(error));
