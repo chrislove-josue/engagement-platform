@@ -55,9 +55,17 @@ service cloud.firestore {
       return signedIn() && myRole() == 'leader';
     }
 
+    function isResponsable() {
+      return signedIn() && myRole() == 'responsable';
+    }
+
     // Validateurs et leaders valident dans leur groupe ; l'admin partout.
     function isValidator() {
-      return signedIn() && (myRole() in ['validateur', 'leader', 'admin']);
+      return signedIn() && (myRole() in ['validateur', 'leader', 'responsable', 'admin']);
+    }
+
+    function isGroupValidator() {
+      return signedIn() && (myRole() in ['validateur', 'leader']);
     }
 
     function myGroupId() {
@@ -66,6 +74,23 @@ service cloud.firestore {
 
     function sameGroup(groupId) {
       return groupId != null && groupId == myGroupId();
+    }
+
+    // Un responsable général ne voit et ne valide que les déclarations des
+    // leaders rattachés à lui par users/{uid}.responsableUid.
+    function supervisedLeader(uid) {
+      return isResponsable()
+        && uid != authUid()
+        && exists(userPath(uid))
+        && get(userPath(uid)).data.role == 'leader'
+        && 'responsableUid' in get(userPath(uid)).data
+        && get(userPath(uid)).data.responsableUid == authUid();
+    }
+
+    function canReviewSubmission(uid, groupId) {
+      return isAdmin()
+        || (isGroupValidator() && sameGroup(groupId))
+        || supervisedLeader(uid);
     }
 
     function exactKeys(keys) {
@@ -95,12 +120,13 @@ service cloud.firestore {
       // L'affectation à un groupe se fait ensuite par un admin ou un leader.
       allow create: if signedIn()
         && userId == authUid()
-        && exactKeys(['nom', 'email', 'groupId', 'role', 'totalPoints', 'createdAt'])
+        && exactKeys(['nom', 'email', 'groupId', 'responsableUid', 'role', 'totalPoints', 'createdAt'])
         && textBetween(request.resource.data.nom, 2, 80)
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.role == 'membre'
         && request.resource.data.totalPoints == 0
         && request.resource.data.groupId == null
+        && request.resource.data.responsableUid == null
         && request.resource.data.createdAt == request.time;
 
       allow update: if isAdmin()

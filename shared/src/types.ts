@@ -1,4 +1,4 @@
-export type Role = 'membre' | 'validateur' | 'leader' | 'admin';
+export type Role = 'membre' | 'validateur' | 'leader' | 'responsable' | 'admin';
 
 export type SubmissionStatus = 'en_attente' | 'valide' | 'rejete';
 
@@ -25,6 +25,11 @@ export interface UserDoc {
   email: string;
   /** Groupe d'appartenance (document groups/{groupId}), null si non affecté. */
   groupId: string | null;
+  /**
+   * Responsable général qui pilote ce leader (UID d'un compte `responsable`).
+   * Null pour les autres rôles. Défini par l'administrateur.
+   */
+  responsableUid?: string | null;
   role: Role;
   /** Cumul du journal des points. Non modifiable par le membre. */
   totalPoints: number;
