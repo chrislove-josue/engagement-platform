@@ -10,116 +10,116 @@ const actors = [
   {
     title: 'Membre',
     icon: 'user' as const,
-    text: "Soumet ses rapports, participe aux activitÃ©s et cumule des points. Il peut suivre son historique et son niveau Ã  tout moment.",
-    points: ['DÃ©clare une activitÃ©', 'Consulte ses points', 'Progresse de niveau'],
+    text: "Soumet ses rapports, participe aux activités et cumule des points. Il peut suivre son historique et son niveau à tout moment.",
+    points: ['Déclare une activité', 'Consulte ses points', 'Progresse de niveau'],
   },
   {
     title: 'Validateur / responsable',
     icon: 'shield' as const,
-    text: "VÃ©rifie les dÃ©clarations de son groupe. Il valide ou rejette chaque rapport, ce qui dÃ©clenche l'attribution des points.",
-    points: ['Voit son groupe uniquement', 'Valide ou rejette', 'Peut crÃ©er des Ã©vÃ©nements'],
+    text: "Vérifie les déclarations de son groupe. Il valide ou rejette chaque rapport, ce qui déclenche l'attribution des points.",
+    points: ['Voit son groupe uniquement', 'Valide ou rejette', 'Peut créer des événements'],
   },
   {
     title: 'Administrateur',
     icon: 'lock' as const,
-    text: "Configure les types d'activitÃ©, les barÃ¨mes, les groupes et les rÃ´les. Il garde une vue d'ensemble de la plateforme.",
-    points: ['GÃ¨re les barÃ¨mes', 'Attribue les rÃ´les', 'Supervise les groupes'],
+    text: "Configure les types d'activité, les barèmes, les groupes et les rôles. Il garde une vue d'ensemble de la plateforme.",
+    points: ['Gère les barèmes', 'Attribue les rôles', 'Supervise les groupes'],
   },
 ];
 
 const flow = [
   {
-    title: 'Je dÃ©clare',
-    text: "Je choisis le type d'activitÃ© et je rÃ©dige un rapport clair. La dÃ©claration part en attente, avec 0 point.",
+    title: 'Je déclare',
+    text: "Je choisis le type d'activité et je rédige un rapport clair. La déclaration part en attente, avec 0 point.",
   },
   {
-    title: 'Mon responsable vÃ©rifie',
-    text: "Le validateur de mon groupe consulte la dÃ©claration et vÃ©rifie sa cohÃ©rence avec le terrain.",
+    title: 'Mon responsable vérifie',
+    text: "Le validateur de mon groupe consulte la déclaration et vérifie sa cohérence avec le terrain.",
   },
   {
-    title: 'Les points sont attribuÃ©s',
-    text: "La validation crÃ©e une ligne dans le journal des points et met Ã  jour mon cumul, dans une seule opÃ©ration atomique.",
+    title: 'Les points sont attribués',
+    text: "La validation crée une ligne dans le journal des points et met à jour mon cumul, dans une seule opération atomique.",
   },
   {
     title: 'Je progresse',
-    text: "Mon niveau Ã©volue automatiquement. Je peux consulter mon historique et le classement de la communautÃ©.",
+    text: "Mon niveau évolue automatiquement. Je peux consulter mon historique et le classement de la communauté.",
   },
 ];
 
 const guarantees = [
   {
     title: 'Validation humaine obligatoire',
-    text: "Aucun point n'est attribuÃ© automatiquement. Un responsable valide chaque dÃ©claration, ce qui limite les erreurs et les abus.",
+    text: "Aucun point n'est attribué automatiquement. Un responsable valide chaque déclaration, ce qui limite les erreurs et les abus.",
     icon: 'shield' as const,
   },
   {
     title: 'Journal immuable',
-    text: "Chaque point est inscrit dans un journal qui ne peut Ãªtre ni modifiÃ© ni supprimÃ©. Le cumul n'est qu'un reflet de ce journal.",
+    text: "Chaque point est inscrit dans un journal qui ne peut être ni modifié ni supprimé. Le cumul n'est qu'un reflet de ce journal.",
     icon: 'lock' as const,
   },
   {
-    title: 'Un dÃ©pÃ´t par jour et par type',
-    text: "L'identifiant de chaque dÃ©claration est unique : impossible de soumettre deux fois la mÃªme activitÃ© le mÃªme jour.",
+    title: 'Un dépôt par jour et par type',
+    text: "L'identifiant de chaque déclaration est unique : impossible de soumettre deux fois la même activité le même jour.",
     icon: 'calendar' as const,
   },
   {
-    title: 'RÃ´les verrouillÃ©s',
-    text: "Un membre ne peut ni modifier son rÃ´le ni son total de points. Les rÃ¨gles de sÃ©curitÃ© serveur contrÃ´lent chaque Ã©criture.",
+    title: 'Rôles verrouillés',
+    text: "Un membre ne peut ni modifier son rôle ni son total de points. Les règles de sécurité serveur contrôlent chaque écriture.",
     icon: 'lock' as const,
   },
 ];
 
 const faq = [
   {
-    question: 'Comment mes points sont-ils attribuÃ©s ?',
+    question: 'Comment mes points sont-ils attribués ?',
     answer:
-      "Vous dÃ©clarez une activitÃ© depuis l'application. Un validateur de votre groupe vÃ©rifie la dÃ©claration. Une fois validÃ©e, les points prÃ©vus par le barÃ¨me sont ajoutÃ©s Ã  votre cumul et inscrits dans votre historique.",
+      "Vous déclarez une activité depuis l'application. Un validateur de votre groupe vérifie la déclaration. Une fois validée, les points prévus par le barème sont ajoutés à votre cumul et inscrits dans votre historique.",
   },
   {
-    question: 'Puis-je dÃ©clarer plusieurs fois la mÃªme activitÃ© le mÃªme jour ?',
+    question: 'Puis-je déclarer plusieurs fois la même activité le même jour ?',
     answer:
-      "Non. Une seule dÃ©claration est possible par type d'activitÃ© et par jour. Cette rÃ¨gle garantit l'Ã©quitÃ© entre les membres et Ã©vite les doublons. Vous pouvez en revanche dÃ©clarer plusieurs types diffÃ©rents dans la mÃªme journÃ©e.",
+      "Non. Une seule déclaration est possible par type d'activité et par jour. Cette règle garantit l'équité entre les membres et évite les doublons. Vous pouvez en revanche déclarer plusieurs types différents dans la même journée.",
   },
   {
-    question: 'Que se passe-t-il si mon rapport est rejetÃ© ?',
+    question: 'Que se passe-t-il si mon rapport est rejeté ?',
     answer:
-      "Aucun point n'est attribuÃ©. Le rejet est visible dans votre historique. Si le rapport Ã©tait incomplet, vous pourrez le corriger et le soumettre Ã  nouveau le jour suivant, ou contacter votre responsable.",
+      "Aucun point n'est attribué. Le rejet est visible dans votre historique. Si le rapport était incomplet, vous pourrez le corriger et le soumettre à nouveau le jour suivant, ou contacter votre responsable.",
   },
   {
-    question: 'Mes points peuvent-ils Ãªtre perdus ?',
+    question: 'Mes points peuvent-ils être perdus ?',
     answer:
-      "Chaque point est enregistrÃ© dans un journal permanent et auditable. Le total affichÃ© est recalculÃ© Ã  partir de ce journal, ce qui permet de vÃ©rifier et de corriger un Ã©cart si nÃ©cessaire.",
+      "Chaque point est enregistré dans un journal permanent et auditable. Le total affiché est recalculé à partir de ce journal, ce qui permet de vérifier et de corriger un écart si nécessaire.",
   },
   {
     question: "L'application fonctionne-t-elle sans connexion ?",
     answer:
-      "L'application garde en mÃ©moire les donnÃ©es dÃ©jÃ  consultÃ©es pendant la session. Une connexion est nÃ©cessaire pour envoyer une dÃ©claration ou consulter les derniÃ¨res actualitÃ©s. Un mode hors ligne plus complet pourra Ãªtre ajoutÃ© plus tard.",
+      "L'application garde en mémoire les données déjà consultées pendant la session. Une connexion est nécessaire pour envoyer une déclaration ou consulter les dernières actualités. Un mode hors ligne plus complet pourra être ajouté plus tard.",
   },
   {
     question: 'Et sur iPhone ?',
     answer:
-      "L'application est distribuÃ©e au format APK, rÃ©servÃ© Ã  Android. Les membres sur iPhone peuvent utiliser la version web de consultation et nous contacter pour Ãªtre accompagnÃ©s. Une application iOS demanderait un compte dÃ©veloppeur payant.",
+      "L'application est distribuée au format APK, réservé à Android. Les membres sur iPhone peuvent utiliser la version web de consultation et nous contacter pour être accompagnés. Une application iOS demanderait un compte développeur payant.",
   },
 ];
 ---
 
 <BaseLayout
   title="Fonctionnement"
-  description="Comprendre le systÃ¨me de points de la plateforme : acteurs, parcours d'une dÃ©claration, barÃ¨me, niveaux de reconnaissance et garanties anti-fraude."
+  description="Comprendre le système de points de la plateforme : acteurs, parcours d'une déclaration, barème, niveaux de reconnaissance et garanties anti-fraude."
 >
   <PageHero
-    eyebrow="Le systÃ¨me"
+    eyebrow="Le système"
     title="Des points qui valorisent l'implication"
-    text="Un rapport dÃ©clarÃ©, une validation humaine, des points inscrits dans un journal durable. Voici comment fonctionne la plateforme, de la premiÃ¨re dÃ©claration au niveau d'ambassadeur."
+    text="Un rapport déclaré, une validation humaine, des points inscrits dans un journal durable. Voici comment fonctionne la plateforme, de la première déclaration au niveau d'ambassadeur."
   />
 
   <!-- ACTEURS -->
   <section class="container-page py-16">
     <div class="max-w-2xl">
       <p class="eyebrow">Les acteurs</p>
-      <h2 class="mt-3 text-3xl sm:text-4xl">Chacun a un rÃ´le clair</h2>
+      <h2 class="mt-3 text-3xl sm:text-4xl">Chacun a un rôle clair</h2>
       <p class="mt-4 text-base leading-relaxed text-muted">
-        La plateforme sÃ©pare les responsabilitÃ©s pour garantir la confiance : le membre dÃ©clare,
+        La plateforme sépare les responsabilités pour garantir la confiance : le membre déclare,
         le responsable valide, l'administrateur organise.
       </p>
     </div>
@@ -149,7 +149,7 @@ const faq = [
   <section class="border-y border-line/70 bg-surface/60 py-16">
     <div class="container-page">
       <div class="max-w-2xl">
-        <p class="eyebrow">Le parcours d'une dÃ©claration</p>
+        <p class="eyebrow">Le parcours d'une déclaration</p>
         <h2 class="mt-3 text-3xl sm:text-4xl">Du terrain aux points, en quatre temps</h2>
       </div>
 
@@ -172,21 +172,21 @@ const faq = [
     </div>
   </section>
 
-  <!-- BARÃˆME -->
+  <!-- BARÈME -->
   <section class="container-page py-16">
     <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
       <div>
-        <p class="eyebrow">Le barÃ¨me</p>
+        <p class="eyebrow">Le barème</p>
         <h2 class="mt-3 text-3xl sm:text-4xl">Des valeurs simples et lisibles</h2>
         <p class="mt-4 text-base leading-relaxed text-muted">
-          Le barÃ¨me de dÃ©part privilÃ©gie la rÃ©gularitÃ© et l'effort de terrain. L'administration peut
-          l'ajuster Ã  tout moment ; les points dÃ©jÃ  attribuÃ©s restent inchangÃ©s.
+          Le barème de départ privilégie la régularité et l'effort de terrain. L'administration peut
+          l'ajuster à tout moment ; les points déjà attribués restent inchangés.
         </p>
         <div class="mt-6 rounded-xl border border-line bg-surface p-5">
           <p class="flex items-start gap-3 text-sm leading-relaxed text-muted">
             <Icon name="info" size={18} class="mt-0.5 shrink-0 text-primary-light" />
-            Un rapport d'activitÃ© validÃ© vaut 1 point minimum. Les sorties d'Ã©vangÃ©lisation, plus
-            engageantes, sont les plus valorisÃ©es.
+            Un rapport d'activité validé vaut 1 point minimum. Les sorties d'évangélisation, plus
+            engageantes, sont les plus valorisées.
           </p>
         </div>
       </div>
@@ -195,7 +195,7 @@ const faq = [
         <table class="w-full text-left text-sm">
           <thead class="border-b border-line bg-background/70 text-[11px] uppercase tracking-[0.14em] text-muted">
             <tr>
-              <th scope="col" class="px-5 py-4 font-semibold">ActivitÃ©</th>
+              <th scope="col" class="px-5 py-4 font-semibold">Activité</th>
               <th scope="col" class="px-5 py-4 text-right font-semibold">Points</th>
             </tr>
           </thead>
@@ -217,10 +217,10 @@ const faq = [
               <td class="px-5 py-4">
                 <span class="flex items-center gap-3 font-medium text-ink">
                   <Icon name="sparkles" size={17} class="text-primary-light" />
-                  Autres activitÃ©s configurables
+                  Autres activités configurables
                 </span>
               </td>
-              <td class="px-5 py-4 text-right text-xs text-muted">selon barÃ¨me</td>
+              <td class="px-5 py-4 text-right text-xs text-muted">selon barème</td>
             </tr>
           </tbody>
         </table>
@@ -232,11 +232,11 @@ const faq = [
   <section class="border-y border-line/70 bg-surface/60 py-16">
     <div class="container-page">
       <div class="max-w-2xl">
-        <p class="eyebrow">Confiance et Ã©quitÃ©</p>
-        <h2 class="mt-3 text-3xl sm:text-4xl">Ce que le systÃ¨me garantit</h2>
+        <p class="eyebrow">Confiance et équité</p>
+        <h2 class="mt-3 text-3xl sm:text-4xl">Ce que le système garantit</h2>
         <p class="mt-4 text-base leading-relaxed text-muted">
-          Les points ne sont pas une dÃ©coration : ils reposent sur des rÃ¨gles techniques strictes,
-          appliquÃ©es cÃ´tÃ© serveur.
+          Les points ne sont pas une décoration : ils reposent sur des règles techniques strictes,
+          appliquées côté serveur.
         </p>
       </div>
 
@@ -262,8 +262,8 @@ const faq = [
       <p class="eyebrow">Les niveaux</p>
       <h2 class="mt-3 text-3xl sm:text-4xl">Une progression reconnaissable</h2>
       <p class="mt-4 text-base leading-relaxed text-muted">
-        Le niveau se calcule Ã  partir du cumul de points. Les noms et les seuils peuvent Ãªtre adaptÃ©s
-        au vocabulaire de votre communautÃ©.
+        Le niveau se calcule à partir du cumul de points. Les noms et les seuils peuvent être adaptés
+        au vocabulaire de votre communauté.
       </p>
     </div>
 
@@ -285,7 +285,7 @@ const faq = [
                 </span>
               </td>
               <td class="px-5 py-4 text-muted">
-                {level.max === null ? `${level.min} points et plus` : `${level.min} Ã  ${level.max} points`}
+                {level.max === null ? `${level.min} points et plus` : `${level.min} à ${level.max} points`}
               </td>
             </tr>
           ))}
@@ -298,8 +298,8 @@ const faq = [
   <section class="container-page pb-16">
     <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
       <div>
-        <p class="eyebrow">Questions frÃ©quentes</p>
-        <h2 class="mt-3 text-3xl sm:text-4xl">Vous vous demandezâ€¦</h2>
+        <p class="eyebrow">Questions fréquentes</p>
+        <h2 class="mt-3 text-3xl sm:text-4xl">Vous vous demandez…</h2>
         <p class="mt-4 text-base leading-relaxed text-muted">
           Une autre question ? Écrivez-nous pour obtenir une réponse.
         </p>
@@ -332,14 +332,14 @@ const faq = [
   <section class="container-page pb-8">
     <div class="card flex flex-col items-start justify-between gap-5 bg-primary p-8 text-white sm:flex-row sm:items-center">
       <div>
-        <h2 class="font-display text-xl text-white">PrÃªt Ã  commencer ?</h2>
+        <h2 class="font-display text-xl text-white">Prêt à commencer ?</h2>
         <p class="mt-2 text-sm text-white/60">
-          Installez l'application et dÃ©clarez votre premiÃ¨re activitÃ©.
+          Installez l'application et déclarez votre première activité.
         </p>
       </div>
       <a href="/telecharger" class="btn-gold shrink-0">
         <Icon name="download" size={18} />
-        TÃ©lÃ©charger l'application
+        Télécharger l'application
       </a>
     </div>
   </section>
