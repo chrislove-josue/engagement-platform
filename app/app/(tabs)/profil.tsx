@@ -14,6 +14,7 @@ import {
   nextLevel,
   pointsToNextLevel,
 } from '@engagement/shared';
+import { canManageMembers, canValidate, isAdmin } from '@engagement/shared';
 
 import { firebaseErrorMessage, useAuth } from '../../src/auth-context';
 import { confirmAction } from '../../src/confirm';
@@ -73,7 +74,9 @@ export default function ProfilScreen() {
   const upcoming = nextLevel(total);
   const group = groups.find((item) => item.id === profile.groupId);
   const joined = asDate(profile.createdAt);
-  const canValidate = profile.role === 'validateur' || profile.role === 'admin';
+  const showValidation = canValidate(profile.role);
+  const showGestion = canManageMembers(profile.role);
+  const showAdmin = isAdmin(profile.role);
   const validated = submissions.items.filter((item) => item.statut === 'valide').length;
   const rejected = submissions.items.filter((item) => item.statut === 'rejete').length;
   const pending = submissions.items.filter((item) => item.statut === 'en_attente').length;
@@ -234,20 +237,22 @@ export default function ProfilScreen() {
         )}
       </Card>
 
-      {canValidate ? (
+      {showValidation || showGestion ? (
         <Card style={{ gap: 10 }}>
-          <SectionHeader title="Responsable" subtitle="Outils de suivi de votre groupe" />
-          <Button
-            icon="shield-checkmark-outline"
-            onPress={() => router.push('/validation')}
-            title="Ouvrir la file de validation"
-            variant="outline"
-          />
-          {profile.role === 'admin' ? (
+          <SectionHeader title={showAdmin ? 'Administration' : 'Responsable'} subtitle="Outils de suivi de votre groupe" />
+          {showValidation ? (
+            <Button
+              icon="shield-checkmark-outline"
+              onPress={() => router.push('/(tabs)/validation')}
+              title="Ouvrir la file de validation"
+              variant="outline"
+            />
+          ) : null}
+          {showGestion ? (
             <Button
               icon="settings-outline"
-              onPress={() => router.push('/admin')}
-              title="Administration de la plateforme"
+              onPress={() => router.push('/(tabs)/gestion')}
+              title={showAdmin ? 'Administration de la plateforme' : 'Gerer mon equipe'}
               variant="outline"
             />
           ) : null}

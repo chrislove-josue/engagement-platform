@@ -142,7 +142,6 @@ import Icon from '../../components/Icon.astro';
     requireDashboardAuth(
       'dashboard-validation',
       (active) => {
-        profile = active;
         if (!canValidate(active.role) || (needsGroupForValidation(active.role) && !active.groupId)) {
           if (denied) denied.hidden = false;
           return;
