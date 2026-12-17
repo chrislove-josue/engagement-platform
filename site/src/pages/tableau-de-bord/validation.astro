@@ -82,7 +82,7 @@ import Icon from '../../components/Icon.astro';
       });
     }
 
-    function renderQueue(items: Submission[]): void {
+    function renderQueue(items: Submission[], validator: UserProfile): void {
       clearNode(queueList);
       if (queueEmpty) queueEmpty.hidden = items.length > 0;
 
@@ -104,9 +104,9 @@ import Icon from '../../components/Icon.astro';
           if (!window.confirm(`Valider la déclaration de ${item.auteurNom} ?${points > 0 ? ` ${points} points seront attribués.` : ''}`)) return;
           approve.disabled = true;
           try {
-            const awarded = await approveSubmission(profile, item);
+            const awarded = await approveSubmission(validator, item);
             message('success', `Déclaration validée : ${awarded} points attribués.`);
-            await loadQueue(profile);
+            await loadQueue(validator);
           } catch (error) {
             message('error', firebaseErrorMessage(error));
             approve.disabled = false;
@@ -119,9 +119,9 @@ import Icon from '../../components/Icon.astro';
           if (!window.confirm(`Rejeter la déclaration de ${item.auteurNom} ?`)) return;
           reject.disabled = true;
           try {
-            await rejectSubmission(profile, item);
+            await rejectSubmission(validator, item);
             message('success', 'Déclaration rejetée.');
-            await loadQueue(profile);
+            await loadQueue(validator);
           } catch (error) {
             message('error', firebaseErrorMessage(error));
             reject.disabled = false;
@@ -134,12 +134,9 @@ import Icon from '../../components/Icon.astro';
       });
     }
 
-    // Profil courant, mis à jour par le guard avant tout rendu de la file.
-    let profile: import('../../lib/dashboard-auth').UserProfile | null = null;
-
-    async function loadQueue(active: NonNullable<typeof profile>): Promise<void> {
+    async function loadQueue(active: UserProfile): Promise<void> {
       const items = await fetchValidationQueue(active);
-      renderQueue(items);
+      renderQueue(items, active);
     }
 
     requireDashboardAuth(
