@@ -82,16 +82,39 @@ service cloud.firestore {
     // leaders rattachés à lui. Le rattachement est copié dans la soumission
     // lors de sa création : aucune lecture du profil du leader n'est nécessaire
     // au moment de la validation (le profil est dans le même batch).
-    function submissionSupervisedByResponsable(data) {
-      return isResponsable()
+    function submissionSupervisedByResponsable(role, data) {
+      return role == 'responsable'
         && 'responsableUid' in data
         && data.responsableUid == authUid();
     }
 
+    // Une seule lecture du profil courant par évaluation de règle : les helpers
+    // reçoivent le profil en paramètre pour rester sous la limite de 10 get().
+    function canReviewWithProfile(profile, data) {
+      return signedIn()
+        && (profile.role == 'admin'
+          || ((profile.role in ['validateur', 'leader'])
+            && data.groupId != null
+            && data.groupId == profile.groupId)
+          || submissionSupervisedByResponsable(profile.role, data));
+    }
+
     function canReviewSubmission(data) {
-      return isAdmin()
-        || (isGroupValidator() && sameGroup(data.groupId))
-        || submissionSupervisedByResponsable(data);
+      return canReviewWithProfile(myProfile(), data);
+    }
+
+    function canAddPointsWithProfile(profile, userId, oldData, newData) {
+      return signedIn()
+        && profile.role in ['validateur', 'leader', 'responsable', 'admin']
+        && userId != authUid()
+        && newData.diff(oldData).affectedKeys().hasOnly(['totalPoints'])
+        && newData.totalPoints > oldData.totalPoints
+        && (profile.role == 'admin'
+          || profile.role in ['validateur', 'leader']
+          || (profile.role == 'responsable'
+            && oldData.role == 'leader'
+            && 'responsableUid' in oldData
+            && oldData.responsableUid == authUid()));
     }
 
     function exactKeys(keys) {
@@ -155,15 +178,9 @@ service cloud.firestore {
           ))
         // Le validateur/leader ne peut qu'incrémenter le cumul d'un AUTRE membre ;
         // l'égalité avec le journal est contrôlée dans la règle pointsLedger.
-        || (isValidator()
-          && userId != authUid()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalPoints'])
-          && request.resource.data.totalPoints > resource.data.totalPoints
-          && (isAdmin()
-            || isGroupValidator()
-            || (isResponsable()
-              && resource.data.role == 'leader'
-              && resource.data.responsableUid == authUid())));
+        || canAddPointsWithProfile(
+          myProfile(), userId, resource.data, request.resource.data
+        );
 
       allow delete: if isAdmin();
     }
@@ -251,7 +268,7 @@ service cloud.firestore {
           '^' + authUid() + '_[A-Za-z0-9_-]+_[0-9]{4}-[0-9]{2}-[0-9]{2}$'
         );
 
-      allow update: if isValidator() && (
+      allow update: if canReviewSubmission(resource.data) && (
           // ---- Validation (batch atomique obligatoire) ----
           (isPending()
             && request.resource.data.statut == 'valide'
@@ -263,7 +280,6 @@ service cloud.firestore {
             && request.resource.data.pointsAttribues
               == get(activityTypePath(resource.data.typeId)).data.points
             && request.resource.data.pointsAttribues > 0
-            && canReviewSubmission(resource.data)
             // Journal des points créé dans le même batch
             && existsAfter(/databases/$(database)/documents/pointsLedger/$(submissionId))
             && getAfter(/databases/$(database)/documents/pointsLedger/$(submissionId)).data.uid
@@ -284,8 +300,7 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys()
               .hasOnly(['statut', 'validePar', 'valideLe'])
             && request.resource.data.validePar == authUid()
-            && request.resource.data.valideLe == request.time
-            && canReviewSubmission(resource.data))
+            && request.resource.data.valideLe == request.time)
         );
 
       // Le membre peut corriger le texte de son rapport avant validation.
@@ -308,7 +323,9 @@ service cloud.firestore {
       allow read: if isAdmin()
         || (signedIn() && resource.data.uid == authUid());
 
-      allow create: if (isGroupValidator() || isAdmin())
+      allow create: if canReviewSubmission(
+          getAfter(/databases/$(database)/documents/submissions/$(entryId)).data
+        )
         && exactKeys(['uid', 'submissionId', 'points', 'motif', 'createdAt'])
         && request.resource.data.submissionId == entryId
         && request.resource.data.points > 0
