@@ -1,0 +1,173 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import Icon from '../../components/Icon.astro';
+---
+
+<DashboardLayout
+  title="Mon profil"
+  description="Modifiez votre nom et consultez vos points, votre niveau, votre rôle et votre groupe."
+  section="Compte"
+>
+  <p class="text-sm leading-relaxed text-muted">
+    Ces informations sont les mêmes que celles utilisées dans l'application mobile.
+  </p>
+
+  <p class="mt-5 hidden rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" data-page-error role="alert"></p>
+  <p class="mt-5 hidden rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success" data-page-success role="status"></p>
+
+  <section class="card mt-6 p-6">
+    <div class="flex flex-wrap items-center gap-4">
+      <span class="flex h-14 w-14 items-center justify-center rounded-full bg-primary/5 font-display text-lg font-semibold text-primary" data-initials>—</span>
+      <div>
+        <p class="eyebrow">Mon compte</p>
+        <h2 class="mt-1 font-display text-xl font-semibold" data-profile-nom>Chargement…</h2>
+        <p class="mt-1 text-xs text-muted" data-profile-email></p>
+      </div>
+    </div>
+
+    <div class="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="rounded-xl bg-background p-4">
+        <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Points</p>
+        <p class="mt-2 font-display text-2xl font-semibold text-primary" data-profile-points>—</p>
+      </div>
+      <div class="rounded-xl bg-background p-4">
+        <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Niveau</p>
+        <p class="mt-2 font-display text-lg font-semibold text-primary" data-profile-level>—</p>
+      </div>
+      <div class="rounded-xl bg-background p-4">
+        <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Rôle</p>
+        <p class="mt-2 text-sm font-semibold text-ink" data-profile-role>—</p>
+      </div>
+      <div class="rounded-xl bg-background p-4">
+        <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Groupe</p>
+        <p class="mt-2 text-sm font-semibold text-ink" data-profile-group>—</p>
+      </div>
+    </div>
+
+    <p class="mt-5 text-xs text-muted" data-profile-next></p>
+    <progress class="mt-3 h-2 w-full accent-primary" max="100" value="0" data-profile-progress></progress>
+  </section>
+
+  <section class="card mt-6 p-6">
+    <h2 class="font-display text-lg font-semibold">Modifier mon nom</h2>
+    <form class="mt-5 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end" data-name-form novalidate>
+      <div>
+        <label for="profil-nom" class="mb-2 block text-sm font-medium text-ink">Nom affiché</label>
+        <input
+          id="profil-nom"
+          type="text"
+          minlength="2"
+          maxlength="80"
+          required
+          class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm text-ink focus:border-primary-light focus:outline-none"
+          data-name-input
+        />
+      </div>
+      <button type="submit" class="btn-primary px-5 py-3 text-xs" data-name-submit>Enregistrer</button>
+    </form>
+  </section>
+
+  <section class="card mt-6 p-6">
+    <h2 class="font-display text-lg font-semibold">Session</h2>
+    <p class="mt-2 text-sm text-muted">Vous pouvez quitter votre espace à tout moment.</p>
+    <button type="button" class="btn-outline mt-5 px-5 py-2.5 text-xs" data-signout>
+      <Icon name="arrow-right" size={14} />
+      Se déconnecter
+    </button>
+  </section>
+
+  <script>
+    import { formatPoints, initials, levelForPoints, levelProgress, nextLevel, pointsToNextLevel } from '@engagement/shared';
+
+    import {
+      firebaseErrorMessage,
+      requireDashboardAuth,
+      roleLabels,
+      signOut,
+      type UserProfile,
+    } from '../../lib/dashboard-auth';
+    import { fetchGroup, fetchProfile, updateProfileName } from '../../lib/dashboard-db';
+    import { setText, showMessage } from '../../lib/dashboard-dom';
+
+    const errorNode = document.querySelector<HTMLElement>('[data-page-error]');
+    const successNode = document.querySelector<HTMLElement>('[data-page-success]');
+    const form = document.querySelector<HTMLFormElement>('[data-name-form]');
+    const nameInput = document.querySelector<HTMLInputElement>('[data-name-input]');
+    const submitButton = document.querySelector<HTMLButtonElement>('[data-name-submit]');
+    const signoutButton = document.querySelector<HTMLButtonElement>('[data-signout]');
+    const progress = document.querySelector<HTMLProgressElement>('[data-profile-progress]');
+
+    function message(kind: 'error' | 'success', text: string): void {
+      showMessage(errorNode, successNode, kind, text);
+    }
+
+    function render(profile: UserProfile): void {
+      const level = levelForPoints(profile.totalPoints);
+      const following = nextLevel(profile.totalPoints);
+      setText('[data-profile-nom]', profile.nom);
+      setText('[data-profile-email]', profile.email);
+      setText('[data-initials]', initials(profile.nom) || '—');
+      setText('[data-profile-points]', formatPoints(profile.totalPoints));
+      setText('[data-profile-level]', level.label);
+      setText('[data-profile-role]', roleLabels[profile.role]);
+      setText('[data-profile-group]', 'Chargement…');
+      setText(
+        '[data-profile-next]',
+        following
+          ? `${pointsToNextLevel(profile.totalPoints)} points avant le niveau ${following.label}`
+          : 'Vous avez atteint le niveau maximal.',
+      );
+      if (progress) progress.value = Math.round(levelProgress(profile.totalPoints) * 100);
+      if (nameInput && document.activeElement !== nameInput) nameInput.value = profile.nom;
+    }
+
+    signoutButton?.addEventListener('click', async () => {
+      signoutButton.disabled = true;
+      try {
+        await signOut();
+      } catch (error) {
+        message('error', firebaseErrorMessage(error));
+        signoutButton.disabled = false;
+      }
+    });
+
+    requireDashboardAuth(
+      'dashboard-profil',
+      (profile) => {
+        let active = profile;
+        render(active);
+
+        void fetchGroup(active.groupId)
+          .then((group) => setText('[data-profile-group]', group?.nom ?? 'Aucun groupe'))
+          .catch((error: unknown) => message('error', firebaseErrorMessage(error)));
+
+        form?.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const nom = nameInput?.value.trim() ?? '';
+          if (nom.length < 2 || nom.length > 80) {
+            message('error', 'Le nom doit contenir entre 2 et 80 caractères.');
+            return;
+          }
+          if (submitButton) submitButton.disabled = true;
+          try {
+            await updateProfileName(active.id, nom);
+            const updated = await fetchProfile(active.id);
+            if (updated) active = updated;
+            render(active);
+            setText('[data-profile-group]', active.groupId ? 'Chargement…' : 'Aucun groupe');
+            if (active.groupId) {
+              const group = await fetchGroup(active.groupId);
+              setText('[data-profile-group]', group?.nom ?? 'Aucun groupe');
+            }
+            message('success', 'Votre nom a été mis à jour.');
+          } catch (error) {
+            message('error', firebaseErrorMessage(error));
+          } finally {
+            if (submitButton) submitButton.disabled = false;
+          }
+        });
+      },
+      (error) => message('error', firebaseErrorMessage(error)),
+    );
+  </script>
+</DashboardLayout>

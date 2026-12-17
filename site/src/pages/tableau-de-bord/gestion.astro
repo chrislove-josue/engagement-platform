@@ -512,7 +512,8 @@ import Icon from '../../components/Icon.astro';
             try {
               await setMemberGroup(member.id, null);
               message('success', `${member.nom} a été retiré de l'équipe.`);
-              await loadLeaderData(memberProfile);
+              const current = memberProfile;
+              if (current) await loadLeaderData(current);
             } catch (error) {
               message('error', firebaseErrorMessage(error));
               remove.disabled = false;
