@@ -122,10 +122,12 @@ function isCurrent(href: string): boolean {
             <Icon name="globe" size={17} />
             Retour au site
           </a>
-          <a href="/contact" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted transition hover:bg-background hover:text-primary">
-            <Icon name="mail" size={17} />
-            Besoin d'aide
-          </a>
+          {site.contactEmail && (
+            <a href={`mailto:${site.contactEmail}`} class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted transition hover:bg-background hover:text-primary">
+              <Icon name="mail" size={17} />
+              Besoin d'aide
+            </a>
+          )}
         </div>
       </aside>
 

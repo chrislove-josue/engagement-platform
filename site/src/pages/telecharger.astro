@@ -171,10 +171,12 @@ const faq = [
           Un souci pendant l'installation ? Écrivez-nous en précisant votre modèle de téléphone et
           la version d'Android.
         </p>
-        <a href="/contact" class="btn-outline mt-6">
-          Demander de l'aide
-          <Icon name="arrow-right" size={16} />
-        </a>
+        {site.contactEmail && (
+          <a href={`mailto:${site.contactEmail}`} class="btn-outline mt-6">
+            Demander de l'aide
+            <Icon name="arrow-right" size={16} />
+          </a>
+        )}
       </div>
 
       <div class="space-y-3">
