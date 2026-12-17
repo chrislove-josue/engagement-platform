@@ -1,8 +1,9 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { asDate, colors, formatPoints, formatShortDate } from '@engagement/shared';
+import { canValidate, needsGroupForValidation } from '@engagement/shared';
 
 import { firebaseErrorMessage, useAuth } from '../src/auth-context';
 import { confirmAction } from '../src/confirm';
@@ -37,21 +38,21 @@ export default function ValidationScreen() {
 
   if (!profile) return <LoadingScreen />;
 
-  if (profile.role === 'membre') {
+  if (!canValidate(profile.role)) {
     return (
       <Screen safeTop={false}>
         <Card>
           <EmptyState
             icon="lock-closed-outline"
-            title="Accès réservé aux responsables"
-            text="Seuls les responsables de groupe et les administrateurs peuvent valider des déclarations."
+            title="Acces reserve aux responsables"
+            text="Seuls les responsables, leaders d'equipe et administrateurs peuvent valider des declarations."
           />
         </Card>
       </Screen>
     );
   }
 
-  const lacksGroup = profile.role === 'validateur' && !profile.groupId;
+  const lacksGroup = needsGroupForValidation(profile.role) && !profile.groupId;
   const typeById = new Map(types.items.map((item) => [item.id, item]));
 
   const runAction = async (submission: Submission, action: 'approve' | 'reject') => {
@@ -63,11 +64,11 @@ export default function ValidationScreen() {
     const verb = action === 'approve' ? 'Valider' : 'Rejeter';
 
     const confirmed = await confirmAction({
-      title: `${verb} cette déclaration ?`,
+      title: `${verb} cette declaration ?`,
       message:
         action === 'approve'
-          ? `${points} point${points > 1 ? 's' : ''} seront attribués à ${submission.auteurNom}. L’opération est définitive.`
-          : `Aucun point ne sera attribué à ${submission.auteurNom}.`,
+          ? `${points} point${points > 1 ? 's' : ''} seront attribues a ${submission.auteurNom}. L'operation est definitive.`
+          : `Aucun point ne sera attribue a ${submission.auteurNom}.`,
       confirmLabel: verb,
       destructive: action === 'reject',
     });
@@ -77,10 +78,10 @@ export default function ValidationScreen() {
     try {
       if (action === 'approve') {
         const awarded = await approveSubmission(profile, submission);
-        setNotice(`${formatPoints(awarded)} point${awarded > 1 ? 's' : ''} attribué${awarded > 1 ? 's' : ''} à ${submission.auteurNom}.`);
+        setNotice(`${formatPoints(awarded)} point${awarded > 1 ? 's' : ''} attribue${awarded > 1 ? 's' : ''} a ${submission.auteurNom}.`);
       } else {
         await rejectSubmission(profile, submission);
-        setNotice(`La déclaration de ${submission.auteurNom} a été rejetée.`);
+        setNotice(`La declaration de ${submission.auteurNom} a ete rejetee.`);
       }
     } catch (nextError) {
       setError(firebaseErrorMessage(nextError));
@@ -94,7 +95,7 @@ export default function ValidationScreen() {
       <View style={{ gap: 4 }}>
         <AppText variant="title">File de validation</AppText>
         <AppText variant="body" tone="muted">
-          Vérifiez les déclarations de votre groupe avant d’attribuer les points.
+          Verifiez les declarations de votre groupe avant d'attribuer les points.
         </AppText>
       </View>
 
@@ -136,7 +137,7 @@ export default function ValidationScreen() {
           </View>
           <View>
             <AppText variant="caption" tone="muted">
-              {profile.role === 'admin' ? 'Portée' : 'Groupe'}
+              {profile.role === 'admin' ? 'Portee' : 'Groupe'}
             </AppText>
             <AppText variant="label" numberOfLines={1} style={{ maxWidth: 110 }}>
               {profile.role === 'admin' ? 'Tous les groupes' : 'Mon groupe'}
@@ -148,7 +149,7 @@ export default function ValidationScreen() {
       {lacksGroup ? (
         <Banner
           icon="information-circle-outline"
-          text="Votre compte n’est rattaché à aucun groupe : aucune déclaration ne peut vous être affectée. Contactez un administrateur."
+          text="Votre compte n'est rattache a aucun groupe : aucune declaration ne peut vous etre affectee. Creez votre equipe ou contactez un administrateur."
           tone="warning"
         />
       ) : null}
@@ -158,21 +159,21 @@ export default function ValidationScreen() {
       {queue.error ? <Banner icon="alert-circle-outline" text={queue.error} tone="error" /> : null}
       {types.error ? <Banner icon="alert-circle-outline" text={types.error} tone="error" /> : null}
 
-      {queue.loading ? <LoadingScreen label="Chargement des déclarations…" /> : null}
+      {queue.loading ? <LoadingScreen label="Chargement des declarations..." /> : null}
 
       {!queue.loading && queue.items.length === 0 ? (
         <Card>
           <EmptyState
             icon="checkmark-done-outline"
-            title="Tout est à jour"
-            text="Aucune déclaration n’attend de validation pour le moment."
+            title="Tout est a jour"
+            text="Aucune declaration n'attend de validation pour le moment."
           />
         </Card>
       ) : (
         <View style={{ gap: 12 }}>
           <SectionHeader
-            title={`${queue.items.length} déclaration${queue.items.length > 1 ? 's' : ''}`}
-            subtitle="Les plus récentes en premier"
+            title={`${queue.items.length} declaration${queue.items.length > 1 ? 's' : ''}`}
+            subtitle="Les plus recentes en premier"
           />
           {queue.items.map((submission) => {
             const type = typeById.get(submission.typeId);
@@ -217,7 +218,7 @@ export default function ValidationScreen() {
                   }}
                 >
                   <AppText variant="caption" tone="muted">
-                    Barème
+                    Bareme
                   </AppText>
                   <AppText variant="subtitle" tone="primary">
                     +{formatPoints(type?.points ?? 0)} pts
