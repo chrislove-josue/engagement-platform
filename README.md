@@ -126,8 +126,8 @@ npx firebase-tools use VOTRE_PROJET
 
 | Collection | Rôle |
 | --- | --- |
-| `users` | Profil, rôle (`membre`, `validateur`, `admin`), groupe, cumul de points |
-| `groups` | Groupes et responsable |
+| `users` | Profil, rôle (`membre`, `validateur`, `leader`, `admin`), groupe, cumul de points |
+| `groups` | Équipes créées par un leader ou l’administrateur |
 | `activityTypes` | Barème modifiable depuis l’administration |
 | `submissions` | Déclarations (`en_attente`, `valide`, `rejete`) |
 | `pointsLedger` | Journal immuable des points (source de vérité) |
@@ -141,7 +141,7 @@ supplémentaire.
 
 ### Validation atomique
 
-Un responsable valide une déclaration en une seule transaction :
+Un responsable, un leader ou un administrateur valide une déclaration en une seule transaction :
 
 1. `submissions/{id}` passe à `valide` avec `pointsAttribues` et `validePar` ;
 2. `pointsLedger/{id}` reçoit une entrée immuable ;
@@ -173,8 +173,11 @@ sans redéployer l’application (les points déjà attribués restent inchangé
 ## Sécurité
 
 - Un membre ne peut créer que **ses** déclarations, en attente et à 0 point.
-- Il ne peut jamais modifier son rôle ni son `totalPoints`.
-- Seuls les responsables du **même groupe** (ou un administrateur) valident.
+- Il ne peut jamais modifier son rôle, son groupe ni son `totalPoints`.
+- Un compte est toujours créé **sans groupe** : un admin ou un leader l’affecte ensuite.
+- Seul un **administrateur** peut créer un leader.
+- Un leader crée son équipe, ajoute/retire ses membres et valide les déclarations
+  de **son groupe** ; un validateur est limité au même groupe. L’admin agit partout.
 - Le journal `pointsLedger` est **immuable** : aucune mise à jour ni suppression.
 - Les actualités ne sont lisibles publiquement que si `publie == true`.
 - Les messages de contact sont en **création seule** ; seuls les admins les lisent.

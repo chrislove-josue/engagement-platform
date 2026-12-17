@@ -126,12 +126,28 @@ Options utiles :
 
 ```powershell
 npm run seed -- --validator responsable@exemple.fr --group "Groupe pilote"
+npm run seed -- --leader leader@exemple.fr --group "Groupe pilote"
+npm run seed -- --leader leader@exemple.fr      # sans groupe : il créera son équipe
 npm run seed -- --dry-run
 ```
 
 Le profil se met à jour en temps réel dans l’application : déconnectez-vous /
-reconnectez-vous si nécessaire. L’écran **Administration** permet ensuite de gérer
-barèmes, groupes et rôles sans redéploiement.
+reconnectez-vous si nécessaire. L’onglet **Gestion** permet ensuite de gérer
+barèmes, groupes, leaders et rôles sans redéploiement.
+
+### Rôles et délégation
+
+| Rôle | Droits |
+| --- | --- |
+| `membre` | Déclare ses activités, consulte ses points et son agenda. |
+| `validateur` | Valide/rejette les déclarations de son groupe et gère son agenda. |
+| `leader` | Crée son équipe, y ajoute/retire des membres, valide et gère les événements de son groupe. |
+| `admin` | Crée des leaders, gère tous les groupes, rôles, barèmes et contenus. |
+
+Un compte est toujours créé sans groupe. L’administrateur crée les comptes leaders ;
+chaque leader crée ensuite son équipe depuis l’onglet **Gestion** ou le tableau de
+bord web, puis ajoute ses membres. Les règles Firestore garantissent qu’un leader
+ne peut agir que sur son propre groupe.
 
 ## 7. Site vitrine
 
@@ -152,6 +168,14 @@ npm run deploy:site
 ### Via GitHub Actions
 
 `.github/workflows/deploy-site.yml` déploie à chaque push sur `main`.
+
+### Espace connecté
+
+La connexion se fait sur `/connexion`, puis l’utilisateur est redirigé vers
+`/tableau-de-bord/`. Ce tableau de bord reproduit les actions de l’APK selon le
+rôle : déclarations, rapports, agenda, validation et gestion. Le domaine
+`engagement-platform.web.app` doit être présent dans les domaines autorisés
+Firebase Auth (sinon erreur `auth/unauthorized-domain`).
 
 Créez dans **Settings → Secrets and variables → Actions** :
 
