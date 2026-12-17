@@ -85,7 +85,6 @@ service cloud.firestore {
         && uid != authUid()
         && exists(userPath(uid))
         && get(userPath(uid)).data.role == 'leader'
-        && 'responsableUid' in get(userPath(uid)).data
         && get(userPath(uid)).data.responsableUid == authUid();
     }
 
