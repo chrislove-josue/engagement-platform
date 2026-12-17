@@ -80,6 +80,7 @@ function pendingSubmission(overrides: Record<string, unknown> = {}) {
     uid: UIDS.membre,
     auteurNom: 'Membre Un',
     groupId: GROUPS.pilote,
+    responsableUid: null,
     typeId: TYPES.rapport,
     contenu: 'Participation à la réunion de prière du mardi soir.',
     statut: 'en_attente',
@@ -490,6 +491,7 @@ describe('submissions — validation', () => {
           typeId,
           auteurNom: profile.nom,
           groupId: profile.groupId,
+          responsableUid: uid === UIDS.leader ? UIDS.responsable : null,
         }),
       ),
     );
