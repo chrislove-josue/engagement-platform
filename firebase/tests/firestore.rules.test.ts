@@ -34,6 +34,8 @@ const EMAILS: Record<string, string> = {
   [UIDS.validateur]: 'validateur@test.dev',
   [UIDS.leader]: 'leader@test.dev',
   [UIDS.leaderNouveau]: 'leader-nouveau@test.dev',
+  [UIDS.responsable]: 'responsable@test.dev',
+  [UIDS.responsableAutre]: 'responsable2@test.dev',
   [UIDS.membre]: 'membre@test.dev',
   [UIDS.membre2]: 'membre2@test.dev',
   [UIDS.etranger]: 'etranger@test.dev',
@@ -59,6 +61,14 @@ function asLeader() {
 
 function asNewLeader() {
   return as(UIDS.leaderNouveau).firestore();
+}
+
+function asResponsable() {
+  return as(UIDS.responsable).firestore();
+}
+
+function asOtherResponsable() {
+  return as(UIDS.responsableAutre).firestore();
 }
 
 function asMember() {
@@ -134,6 +144,7 @@ describe('users', () => {
         nom: 'Nouveau Membre',
         email: 'nouveau@test.dev',
         groupId: null,
+        responsableUid: null,
         role: 'membre',
         totalPoints: 0,
         createdAt: serverTimestamp(),
@@ -465,6 +476,7 @@ describe('submissions — validation', () => {
   const PROFILES: Record<string, { nom: string; groupId: string }> = {
     [UIDS.membre]: { nom: 'Membre Un', groupId: GROUPS.pilote },
     [UIDS.membre2]: { nom: 'Membre Deux', groupId: GROUPS.pilote },
+    [UIDS.leader]: { nom: 'Léa Leader', groupId: GROUPS.pilote },
     [UIDS.etranger]: { nom: 'Membre Étranger', groupId: GROUPS.autre },
   };
 
@@ -700,6 +712,58 @@ describe('submissions — validation', () => {
         pointsAttribues: 5,
       }),
     );
+  });
+
+  it('autorise le responsable général à valider la déclaration d’un leader rattaché', async () => {
+    const id = await createPending(UIDS.leader);
+    const db = asResponsable();
+
+    await assertSucceeds(
+      validationBatch(db, {
+        subId: id,
+        memberUid: UIDS.leader,
+        points: 1,
+        validatorUid: UIDS.responsable,
+        memberPointsBefore: 0,
+      }).commit(),
+    );
+
+    const entry = await getDoc(doc(asAdmin(), 'pointsLedger', id));
+    expect(entry.data()?.points).toBe(1);
+  });
+
+  it('refuse au responsable général de valider une déclaration de membre', async () => {
+    const id = await createPending();
+    await assertFails(
+      validationBatch(asResponsable(), {
+        subId: id,
+        memberUid: UIDS.membre,
+        points: 1,
+        validatorUid: UIDS.responsable,
+        memberPointsBefore: 0,
+      }).commit(),
+    );
+  });
+
+  it('refuse à un autre responsable de valider la déclaration du leader', async () => {
+    const id = await createPending(UIDS.leader);
+    await assertFails(
+      validationBatch(asOtherResponsable(), {
+        subId: id,
+        memberUid: UIDS.leader,
+        points: 1,
+        validatorUid: UIDS.responsableAutre,
+        memberPointsBefore: 0,
+      }).commit(),
+    );
+  });
+
+  it('autorise le responsable général à voir la file des leaders rattachés', async () => {
+    const leaderId = await createPending(UIDS.leader);
+    const memberId = await createPending();
+
+    await assertSucceeds(getDoc(doc(asResponsable(), 'submissions', leaderId)));
+    await assertFails(getDoc(doc(asResponsable(), 'submissions', memberId)));
   });
 });
 

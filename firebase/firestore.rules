@@ -4,14 +4,16 @@ rules_version = '2';
 //
 // Principes :
 // 1. Un membre crée ses soumissions en "en_attente" avec 0 point.
-// 2. Un validateur, un leader ou un admin effectue UN SEUL batch atomique :
+// 2. Un validateur, un leader, un responsable ou un admin effectue UN SEUL batch atomique :
 //      - submissions/{id} : statut = "valide", pointsAttribues = barème
 //      - pointsLedger/{id} : entrée immuable (source de vérité des points)
 //      - users/{uid} : totalPoints += points
 //    Les règles vérifient les trois écritures ensemble avec getAfter().
 // 3. Un membre ne peut jamais modifier son rôle, son groupe ni ses points.
 // 4. Le leader gère son groupe : il crée son équipe, y ajoute des membres et
-//    valide les déclarations de ce groupe. L'admin seul peut créer un leader.
+//    valide les déclarations de ce groupe. Le responsable général valide celles
+//    des leaders rattachés à lui. L'admin seul peut créer un leader ou un
+//    responsable et définir le rattachement.
 // 5. Le journal pointsLedger n'est jamais modifiable ni supprimable.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -157,7 +159,8 @@ service cloud.firestore {
         || (isValidator()
           && userId != authUid()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalPoints'])
-          && request.resource.data.totalPoints > resource.data.totalPoints);
+          && request.resource.data.totalPoints > resource.data.totalPoints
+          && (isAdmin() || isGroupValidator() || supervisedLeader(userId)));
 
       allow delete: if isAdmin();
     }
@@ -219,9 +222,8 @@ service cloud.firestore {
         );
       }
 
-      allow read: if isAdmin()
-        || (signedIn() && resource.data.uid == authUid())
-        || (isValidator() && sameGroup(resource.data.groupId));
+      allow read: if canReviewSubmission(resource.data.uid, resource.data.groupId)
+        || (signedIn() && resource.data.uid == authUid());
 
       allow create: if signedIn()
         && exactKeys([
@@ -256,7 +258,7 @@ service cloud.firestore {
             && request.resource.data.pointsAttribues
               == get(activityTypePath(resource.data.typeId)).data.points
             && request.resource.data.pointsAttribues > 0
-            && (isAdmin() || sameGroup(resource.data.groupId))
+            && canReviewSubmission(resource.data.uid, resource.data.groupId)
             // Journal des points créé dans le même batch
             && existsAfter(/databases/$(database)/documents/pointsLedger/$(submissionId))
             && getAfter(/databases/$(database)/documents/pointsLedger/$(submissionId)).data.uid
@@ -278,7 +280,7 @@ service cloud.firestore {
               .hasOnly(['statut', 'validePar', 'valideLe'])
             && request.resource.data.validePar == authUid()
             && request.resource.data.valideLe == request.time
-            && (isAdmin() || sameGroup(resource.data.groupId)))
+            && canReviewSubmission(resource.data.uid, resource.data.groupId))
         );
 
       // Le membre peut corriger le texte de son rapport avant validation.
@@ -301,7 +303,7 @@ service cloud.firestore {
       allow read: if isAdmin()
         || (signedIn() && resource.data.uid == authUid());
 
-      allow create: if isValidator()
+      allow create: if (isGroupValidator() || isAdmin())
         && exactKeys(['uid', 'submissionId', 'points', 'motif', 'createdAt'])
         && request.resource.data.submissionId == entryId
         && request.resource.data.points > 0
@@ -320,7 +322,8 @@ service cloud.firestore {
             getAfter(/databases/$(database)/documents/submissions/$(entryId)).data.typeId
           )).data.points
         && (isAdmin()
-          || sameGroup(getAfter(/databases/$(database)/documents/submissions/$(entryId)).data.groupId))
+          || sameGroup(getAfter(/databases/$(database)/documents/submissions/$(entryId)).data.groupId)
+          || supervisedLeader(getAfter(/databases/$(database)/documents/submissions/$(entryId)).data.uid))
         // Le cumul doit être exactement incrémenté du montant du journal
         && getAfter(userPath(request.resource.data.uid)).data.totalPoints
           == get(userPath(request.resource.data.uid)).data.totalPoints
@@ -335,7 +338,7 @@ service cloud.firestore {
     match /events/{eventId} {
       allow read: if signedIn();
 
-      allow create: if isValidator()
+      allow create: if (isGroupValidator() || isAdmin())
         && exactKeys([
           'titre', 'type', 'dateDebut', 'lien', 'groupId',
           'description', 'createdAt'
@@ -355,7 +358,7 @@ service cloud.firestore {
             && request.resource.data.groupId == myGroupId()));
 
       allow update: if isAdmin()
-        || (isValidator()
+        || (isGroupValidator()
           && sameGroup(resource.data.groupId)
           && request.resource.data.groupId == resource.data.groupId
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([

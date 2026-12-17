@@ -15,6 +15,8 @@ export const UIDS = {
   validateur: 'valid00000000000000000000001',
   leader: 'leader0000000000000000000001',
   leaderNouveau: 'leader0000000000000000000002',
+  responsable: 'responsable00000000000000001',
+  responsableAutre: 'responsable00000000000000002',
   membre: 'membre000000000000000000001',
   membre2: 'membre000000000000000000002',
   etranger: 'etrang000000000000000000001',
@@ -91,6 +93,7 @@ export async function seed(env: RulesTestEnvironment): Promise<void> {
       nom: 'Léa Leader',
       email: 'leader@test.dev',
       groupId: GROUPS.pilote,
+      responsableUid: UIDS.responsable,
       role: 'leader',
       totalPoints: 0,
       createdAt,
@@ -99,7 +102,26 @@ export async function seed(env: RulesTestEnvironment): Promise<void> {
       nom: 'Nouveau Leader',
       email: 'leader-nouveau@test.dev',
       groupId: null,
+      responsableUid: UIDS.responsableAutre,
       role: 'leader',
+      totalPoints: 0,
+      createdAt,
+    });
+    await setDoc(doc(db, 'users', UIDS.responsable), {
+      nom: 'Timao Responsable',
+      email: 'responsable@test.dev',
+      groupId: null,
+      responsableUid: null,
+      role: 'responsable',
+      totalPoints: 0,
+      createdAt,
+    });
+    await setDoc(doc(db, 'users', UIDS.responsableAutre), {
+      nom: 'Autre Responsable',
+      email: 'responsable2@test.dev',
+      groupId: null,
+      responsableUid: null,
+      role: 'responsable',
       totalPoints: 0,
       createdAt,
     });
