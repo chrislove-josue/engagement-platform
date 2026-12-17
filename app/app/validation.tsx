@@ -156,7 +156,7 @@ export default function ValidationScreen() {
       {lacksGroup ? (
         <Banner
           icon="information-circle-outline"
-          text="Votre compte n'est rattache a aucun groupe : aucune declaration ne peut vous etre affectee. Creez votre equipe ou contactez un administrateur."
+          text="Votre compte n'est rattaché à aucun groupe : aucune déclaration ne peut vous être affectée. Créez votre équipe ou contactez un administrateur."
           tone="warning"
         />
       ) : null}
