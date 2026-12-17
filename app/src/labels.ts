@@ -5,6 +5,7 @@ import type { BadgeTone, IconName } from './ui';
 export const ROLE_LABELS: Record<Role, string> = {
   membre: 'Membre',
   validateur: 'Responsable',
+  leader: "Leader d'équipe",
   admin: 'Administrateur',
 };
 

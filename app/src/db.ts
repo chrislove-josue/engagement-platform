@@ -420,14 +420,50 @@ export async function saveActivityType(input: {
   });
 }
 
-export async function createGroup(nom: string): Promise<void> {
+export async function createGroup(nom: string, ownerUid?: string | null): Promise<string> {
   const db = getDb();
-  await setDoc(doc(db, 'groups', `groupe_${Date.now().toString(36)}`), {
+  const id = ownerUid ?? `groupe_${Date.now().toString(36)}`;
+  await setDoc(doc(db, 'groups', id), {
     nom: nom.trim(),
-    responsableUid: null,
+    responsableUid: ownerUid ?? null,
     parentGroupId: null,
     createdAt: serverTimestamp(),
   });
+  return id;
+}
+
+export async function createLeaderGroup(profile: UserProfile, nom: string): Promise<string> {
+  const groupId = await createGroup(nom, profile.id);
+  await setMemberGroup(profile.id, groupId);
+  return groupId;
+}
+
+export async function updateGroupName(groupId: string, nom: string): Promise<void> {
+  await updateDoc(doc(getDb(), 'groups', groupId), { nom: nom.trim() });
+}
+
+export function subscribeGroupSubmissions(
+  groupId: string,
+  onChange: (items: Submission[]) => void,
+  onError?: (error: Error) => void,
+): Unsubscribe {
+  // Pas de orderBy serveur pour éviter un index composite : tri local.
+  const ref = query(
+    collection(getDb(), 'submissions'),
+    where('groupId', '==', groupId),
+    limit(200),
+  );
+  return onSnapshot(
+    ref,
+    (snapshot) => {
+      const items = snapshot.docs.map((item) => ({
+        id: item.id,
+        ...(item.data() as SubmissionDoc),
+      }));
+      onChange(byDateDesc(items));
+    },
+    (error) => onError?.(error),
+  );
 }
 
 /* -------------------------------------------------------------------------- */

@@ -1,0 +1,145 @@
+import type { Role, UserDoc } from '@engagement/shared';
+import {
+  onAuthStateChanged,
+  signOut as firebaseSignOut,
+  type Unsubscribe,
+} from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+
+import { getDb, getFirebaseAuth, isFirebaseConfigured } from './firebase';
+
+/** Profil Firestore tel qu'utilisé par l'application mobile. */
+export type UserProfile = UserDoc & { id: string };
+
+export const roleLabels: Record<Role, string> = {
+  membre: 'Membre',
+  validateur: 'Responsable',
+  leader: 'Leader',
+  admin: 'Administrateur',
+};
+
+/** Messages Firebase partagés entre la connexion et l'espace tableau de bord. */
+export function firebaseErrorMessage(error: unknown): string {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code: unknown }).code)
+      : '';
+
+  switch (code) {
+    case 'auth/invalid-email':
+      return 'Cette adresse e-mail n’est pas valide.';
+    case 'auth/user-disabled':
+      return 'Ce compte a été désactivé. Contactez un administrateur.';
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'E-mail ou mot de passe incorrect.';
+    case 'auth/email-already-in-use':
+      return 'Un compte existe déjà avec cette adresse e-mail.';
+    case 'auth/weak-password':
+      return 'Le mot de passe doit contenir au moins 6 caractères.';
+    case 'auth/too-many-requests':
+      return 'Trop de tentatives. Réessayez dans quelques minutes.';
+    case 'auth/network-request-failed':
+      return 'Connexion impossible. Vérifiez votre accès à Internet.';
+    case 'auth/unauthorized-domain':
+      return 'Ce domaine n’est pas autorisé. Contactez un administrateur.';
+    case 'permission-denied':
+      return 'Cette action n’est pas autorisée.';
+    case 'unavailable':
+      return 'Service momentanément indisponible. Réessayez plus tard.';
+    default:
+      return 'Une erreur est survenue. Réessayez dans un instant.';
+  }
+}
+
+/** Lit un profil utilisateur (une seule lecture Firestore). */
+export async function loadProfile(uid: string): Promise<UserProfile | null> {
+  const db = getDb();
+  if (!db) return null;
+
+  const snapshot = await getDoc(doc(db, 'users', uid));
+  if (!snapshot.exists()) return null;
+  return { id: snapshot.id, ...(snapshot.data() as UserDoc) };
+}
+
+/**
+ * Surveille la session : le callback reçoit le profil, ou null si la session
+ * est fermée, le profil est introuvable ou Firebase n'est pas configuré.
+ */
+export function watchAuth(
+  onProfile: (profile: UserProfile | null) => void,
+  onError?: (message: string) => void,
+): Unsubscribe {
+  const auth = getFirebaseAuth();
+  if (!auth) {
+    onProfile(null);
+    return () => {};
+  }
+
+  let disposed = false;
+  return onAuthStateChanged(
+    auth,
+    (user) => {
+      if (disposed) return;
+      if (!user) {
+        onProfile(null);
+        return;
+      }
+
+      void loadProfile(user.uid)
+        .then((profile) => {
+          // Ignore une réponse tardive après déconnexion ou changement de compte.
+          if (disposed || auth.currentUser?.uid !== user.uid) return;
+          onProfile(profile);
+        })
+        .catch((error: unknown) => {
+          if (!disposed) onError?.(firebaseErrorMessage(error));
+        });
+    },
+    (error) => {
+      if (!disposed) onError?.(firebaseErrorMessage(error));
+    },
+  );
+}
+
+/**
+ * Guard client des pages du tableau de bord : redirige vers /connexion tant
+ * qu'aucun profil valide n'est disponible, puis transmet le profil à la page.
+ * `page` sert uniquement à identifier la source dans les journaux.
+ */
+export function requireDashboardAuth(
+  page: string,
+  onProfile: (profile: UserProfile) => void,
+  onError?: (message: string) => void,
+): Unsubscribe {
+  const report = onError ?? ((message: string) => console.error(`[dashboard:${page}]`, message));
+
+  if (!isFirebaseConfigured()) {
+    report('La connexion n’est pas configurée sur cet environnement.');
+    if (!window.location.pathname.startsWith('/connexion')) {
+      window.location.assign('/connexion');
+    }
+    return () => {};
+  }
+
+  return watchAuth(
+    (profile) => {
+      if (!profile) {
+        if (!window.location.pathname.startsWith('/connexion')) {
+          window.location.assign('/connexion');
+        }
+        return;
+      }
+      onProfile(profile);
+    },
+    report,
+  );
+}
+
+/** Déconnecte l'utilisateur puis revient à la page de connexion. */
+export async function signOut(): Promise<void> {
+  const auth = getFirebaseAuth();
+  if (auth) await firebaseSignOut(auth);
+  window.location.assign('/connexion');
+}
