@@ -259,6 +259,11 @@ function isCurrent(href: string): boolean {
         links.forEach((link) => {
           link.hidden = true;
         });
+        signoutButtons.forEach((button) => {
+          button.hidden = true;
+        });
+        setText('[data-dashboard-name]', '');
+        setText('[data-dashboard-meta]', '');
       }
 
       requireDashboardAuth(
@@ -266,6 +271,9 @@ function isCurrent(href: string): boolean {
         (profile) => {
           if (gate) gate.hidden = true;
           if (content) content.hidden = false;
+          signoutButtons.forEach((button) => {
+            button.hidden = false;
+          });
           setText('[data-dashboard-name]', profile.nom);
           setText('[data-dashboard-meta]', `${roleLabels[profile.role]} · ${formatPoints(profile.totalPoints)} pts`);
           links.forEach((link) => {
