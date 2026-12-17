@@ -125,31 +125,29 @@ export function watchAuth(
 }
 
 /**
- * Guard client des pages du tableau de bord : redirige vers /connexion tant
- * qu'aucun profil valide n'est disponible, puis transmet le profil à la page.
- * `page` sert uniquement à identifier la source dans les journaux.
+ * Guard client des pages du tableau de bord : transmet le profil dès qu'il est
+ * disponible. Tant qu'il n'y a pas de session valide, `onMissing` permet à la
+ * mise en page d'afficher le formulaire de connexion intégré, sans quitter
+ * l'URL courante. `page` sert uniquement à identifier la source dans les journaux.
  */
 export function requireDashboardAuth(
   page: string,
   onProfile: (profile: UserProfile) => void,
   onError?: (message: string) => void,
+  onMissing?: () => void,
 ): Unsubscribe {
   const report = onError ?? ((message: string) => console.error(`[dashboard:${page}]`, message));
 
   if (!isFirebaseConfigured()) {
     report('La connexion n’est pas configurée sur cet environnement.');
-    if (!window.location.pathname.startsWith('/connexion')) {
-      window.location.assign('/connexion');
-    }
+    onMissing?.();
     return () => {};
   }
 
   return watchAuth(
     (profile) => {
       if (!profile) {
-        if (!window.location.pathname.startsWith('/connexion')) {
-          window.location.assign('/connexion');
-        }
+        onMissing?.();
         return;
       }
       onProfile(profile);
@@ -158,9 +156,9 @@ export function requireDashboardAuth(
   );
 }
 
-/** Déconnecte l'utilisateur puis revient à la page de connexion. */
+/** Déconnecte l'utilisateur et recharge l'espace sur le formulaire de connexion. */
 export async function signOut(): Promise<void> {
   const auth = getFirebaseAuth();
   if (auth) await firebaseSignOut(auth);
-  window.location.assign('/connexion');
+  window.location.assign('/tableau-de-bord');
 }

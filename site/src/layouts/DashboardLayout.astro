@@ -132,10 +132,57 @@ function isCurrent(href: string): boolean {
       </aside>
 
       <main id="contenu" class="min-w-0 flex-1 py-8 lg:py-10">
-        <div class="mb-8">
-          <p class="eyebrow">{section}</p>
-          <h1 class="mt-2 font-display text-2xl font-semibold sm:text-3xl">{title}</h1>
-        </div>
+        <section data-login-gate class="mx-auto max-w-xl">
+          <div class="card p-6 sm:p-8">
+            <div class="flex items-center gap-3">
+              <span class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/5 text-primary">
+                <Icon name="lock" size={18} />
+              </span>
+              <div>
+                <h2 class="font-display text-lg font-semibold">Connectez-vous</h2>
+                <p class="mt-1 text-xs text-muted">Les mêmes identifiants que dans l’application.</p>
+              </div>
+            </div>
+
+            <form class="mt-7 grid gap-5" data-login-form novalidate>
+              <div>
+                <label for="dashboard-email" class="mb-2 block text-sm font-medium text-ink">Adresse e-mail</label>
+                <input id="dashboard-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120" placeholder="vous@exemple.com" class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-primary-light focus:outline-none" />
+              </div>
+              <div>
+                <label for="dashboard-password" class="mb-2 block text-sm font-medium text-ink">Mot de passe</label>
+                <input id="dashboard-password" name="password" type="password" autocomplete="current-password" required maxlength="200" placeholder="Votre mot de passe" class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-primary-light focus:outline-none" />
+              </div>
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <button type="button" class="text-xs font-semibold text-primary-light transition hover:text-primary" data-forgot-password>
+                  Mot de passe oublié ?
+                </button>
+                <button type="submit" class="btn-primary shrink-0" data-login-submit>
+                  <span data-login-submit-label>Se connecter</span>
+                  <Icon name="arrow-right" size={16} />
+                </button>
+              </div>
+              <p class="hidden rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" data-login-error role="alert"></p>
+              <p class="hidden rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success" data-login-info role="status"></p>
+            </form>
+
+            <p class="mt-6 text-xs leading-relaxed text-muted">
+              Vous n’avez pas encore de compte ? Un administrateur peut le créer pour vous.
+            </p>
+
+            <noscript>
+              <p class="mt-4 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted">
+                L’activation de JavaScript est nécessaire pour vous connecter depuis le site.
+              </p>
+            </noscript>
+          </div>
+        </section>
+
+        <div data-dashboard-content hidden>
+          <div class="mb-8">
+            <p class="eyebrow">{section}</p>
+            <h1 class="mt-2 font-display text-2xl font-semibold sm:text-3xl">{title}</h1>
+          </div>
 
         <p
           class="hidden rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
