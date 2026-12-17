@@ -124,6 +124,11 @@ import Icon from '../../components/Icon.astro';
     requireDashboardAuth(
       'dashboard-declarer',
       (profile) => {
+        if (profile.role === 'responsable') {
+          message('error', "Le coordonnateur ne déclare pas d'activité. Utilisez la page Validation pour suivre les leaders rattachés.");
+          if (form) form.hidden = true;
+          return;
+        }
         setText(
           '[data-group-info]',
           profile.groupId

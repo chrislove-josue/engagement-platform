@@ -195,7 +195,7 @@ export default function GestionScreen() {
     onSuccess?: () => void;
   }) => {
     if (newAccountName.trim().length < 2) {
-      setError(''Indiquez le nom complet (2 caractères minimum).'');
+      setError(''Indiquez le nom complet (2 caractï¿½res minimum).'');
       return;
     }
     if (!EMAIL_RE.test(newAccountEmail.trim())) {
@@ -203,7 +203,7 @@ export default function GestionScreen() {
       return;
     }
     if (newAccountPassword.length < 6) {
-      setError(''Le mot de passe provisoire doit contenir au moins 6 caractères.'');
+      setError(''Le mot de passe provisoire doit contenir au moins 6 caractï¿½res.'');
       return;
     }
 
@@ -213,8 +213,8 @@ export default function GestionScreen() {
     void run(
       ''new-account'',
       async () => {
-        // Les règles imposent role:''membre'' et responsableUid:null à la création du profil.
-        // Un leader/coordonnateur est promu ensuite avec la session de l''administrateur connecté.
+        // Les rï¿½gles imposent role:''membre'' et responsableUid:null ï¿½ la crï¿½ation du profil.
+        // Un leader/coordonnateur est promu ensuite avec la session de l''administrateur connectï¿½.
         const uid = await createMemberAccount({ nom, email, password });
         if (opts.role === ''leader'') {
           await setMemberRole(uid, ''leader'');
@@ -236,10 +236,10 @@ export default function GestionScreen() {
         opts.onSuccess?.();
       },
       opts.role === ''leader''
-        ? `Compte leader créé pour ${email}. Il pourra créer son équipe à sa connexion.`
+        ? `Compte leader crï¿½ï¿½ pour ${email}. Il pourra crï¿½er son ï¿½quipe ï¿½ sa connexion.`
         : opts.role === ''responsable''
-          ? `Compte coordonnateur créé pour ${email}. Il pourra valider les déclarations des leaders rattachés.`
-          : `Compte membre créé pour ${email}. Transmettez-lui son mot de passe provisoire.`,
+          ? `Compte coordonnateur crï¿½ï¿½ pour ${email}. Il pourra valider les dï¿½clarations des leaders rattachï¿½s.`
+          : `Compte membre crï¿½ï¿½ pour ${email}. Transmettez-lui son mot de passe provisoire.`,
     );
   };
 
@@ -599,7 +599,7 @@ export default function GestionScreen() {
       </Card>
 
       <Card style={{ gap: 14 }}>
-        <SectionHeader title="CrÃ©er un compte" subtitle="Membre ou leader (le leader crÃ©era son Ã©quipe)" />
+        <SectionHeader title="CrÃ©er un compte" subtitle="Membre, leader ou coordonnateur" />
         <Field autoComplete="off" label="Nom complet" maxLength={80} onChangeText={setNewAccountName} placeholder="GrÃ¢ce MABIALA" value={newAccountName} />
         <Field autoCapitalize="none" autoComplete="off" keyboardType="email-address" label="Adresse e-mail" onChangeText={setNewAccountEmail} placeholder="personne@exemple.com" value={newAccountEmail} />
         <Field autoCapitalize="none" autoComplete="new-password" label="Mot de passe provisoire" onChangeText={setNewAccountPassword} placeholder="********" secureTextEntry hint="6 caractÃ¨res minimum. Communiquez-le a la personne." value={newAccountPassword} />

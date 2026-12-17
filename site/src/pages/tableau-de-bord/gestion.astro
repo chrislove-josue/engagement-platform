@@ -491,26 +491,36 @@ import Icon from '../../components/Icon.astro';
       const nom = accountNom?.value.trim() ?? '';
       const email = accountEmail?.value.trim() ?? '';
       const password = accountPassword?.value ?? '';
-      const role = accountRole?.value === 'leader' ? 'leader' : 'membre';
-      const groupId = role === 'leader' ? null : (accountGroup?.value || null);
+      const roleValue = accountRole?.value ?? 'membre';
+      const role = roleValue === 'leader' ? 'leader' : roleValue === 'responsable' ? 'responsable' : 'membre';
+      const groupId = role === 'membre' ? (accountGroup?.value || null) : null;
+      const responsableUid = role === 'leader' ? (accountResponsable?.value || null) : null;
 
       if (nom.length < 2 || !email || password.length < 6) {
-        message('error', 'Renseignez un nom, un e-mail valide et un mot de passe d’au moins 6 caractères.');
+        message('error', "Renseignez un nom, un e-mail valide et un mot de passe d'au moins 6 caract?res.");
         return;
       }
 
       try {
         const uid = await createUserAccount({ nom, email, password });
-        if (role === 'leader') await setMemberRole(uid, 'leader');
-        if (groupId) await setMemberGroup(uid, groupId);
+        if (role === 'leader') {
+          await setMemberRole(uid, 'leader');
+          if (responsableUid) await setLeaderResponsable(uid, responsableUid);
+        } else if (role === 'responsable') {
+          await setMemberRole(uid, 'responsable');
+        } else if (groupId) {
+          await setMemberGroup(uid, groupId);
+        }
         message(
           'success',
           role === 'leader'
-            ? 'Compte leader créé : il pourra créer son équipe lors de sa connexion.'
-            : `Compte membre créé pour ${email}.`,
+            ? "Compte leader cr??. Rattachez-lui un coordonnateur si ce n'est pas d?j? fait."
+            : role === 'responsable'
+              ? `Compte coordonnateur cr?? pour ${email}.`
+              : `Compte membre cr?? pour ${email}.`,
         );
         accountForm.reset();
-        if (accountGroup) accountGroup.disabled = false;
+        syncAccountForm();
         await loadAdminData();
       } catch (error) {
         message('error', firebaseErrorMessage(error));

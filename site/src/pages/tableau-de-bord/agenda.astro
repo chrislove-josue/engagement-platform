@@ -253,6 +253,11 @@ import Icon from '../../components/Icon.astro';
       'dashboard-agenda',
       (profile) => {
         currentProfile = profile;
+        if (profile.role === 'responsable') {
+          message('error', "L'agenda n'est pas disponible pour le coordonnateur.");
+          if (formSection) formSection.hidden = true;
+          return;
+        }
         const noGroup = needsGroupForValidation(profile.role) && !profile.groupId;
         if (formSection) formSection.hidden = !canCreateEvent(profile.role) || noGroup;
         setText(
