@@ -332,6 +332,10 @@ import Icon from '../../components/Icon.astro';
     function renderMembers(members: MemberItem[], groups: GroupItem[]): void {
       clearNode(membersList);
       if (membersEmpty) membersEmpty.hidden = members.length > 0;
+      const responsableOptions = members
+        .filter((item) => item.role === 'responsable')
+        .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+
       members.forEach((member) => {
         const row = el('li', 'rounded-xl border border-line bg-background p-4');
         const head = el('div', 'flex flex-wrap items-center justify-between gap-2');
@@ -340,10 +344,10 @@ import Icon from '../../components/Icon.astro';
           el('p', 'text-xs text-muted', member.email),
         );
 
-        const controls = el('div', 'mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end');
+        const controls = el('div', 'mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_auto] sm:items-end');
 
         const roleWrap = el('div');
-        roleWrap.append(el('label', 'mb-1 block text-[11px] font-semibold uppercase tracking-widest text-muted', 'Rôle'));
+        roleWrap.append(el('label', 'mb-1 block text-[11px] font-semibold uppercase tracking-widest text-muted', 'R?le'));
         const roleSelect = el('select', 'w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink');
         ROLES.forEach((role) => {
           const option = el('option', '', roleLabels[role]);
@@ -367,18 +371,42 @@ import Icon from '../../components/Icon.astro';
         groupSelect.value = member.groupId ?? '';
         groupWrap.append(groupSelect);
 
+        const respWrap = el('div');
+        respWrap.append(el('label', 'mb-1 block text-[11px] font-semibold uppercase tracking-widest text-muted', 'Coordonnateur (leader)'));
+        const respSelect = el('select', 'w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink');
+        const noneResp = el('option', '', 'Aucun coordonnateur');
+        noneResp.value = '';
+        respSelect.append(noneResp);
+        responsableOptions.forEach((r) => {
+          const option = el('option', '', r.nom);
+          option.value = r.id;
+          respSelect.append(option);
+        });
+        respSelect.value = member.responsableUid ?? '';
+        respSelect.disabled = member.role !== 'leader';
+        respWrap.append(respSelect);
+
+        roleSelect.addEventListener('change', () => {
+          const isLeader = roleSelect.value === 'leader';
+          respSelect.disabled = !isLeader;
+          if (!isLeader) respSelect.value = '';
+        });
+
         const save = el('button', 'btn-outline px-4 py-2 text-xs', 'Enregistrer');
         save.type = 'button';
         save.addEventListener('click', async () => {
           const role = roleSelect.value as Role;
           const groupId = groupSelect.value || null;
+          const responsableUid = role === 'leader' ? (respSelect.value || null) : null;
           save.disabled = true;
           try {
             if (member.role !== role) await setMemberRole(member.id, role);
             if ((member.groupId ?? '') !== (groupId ?? '')) await setMemberGroup(member.id, groupId);
+            if ((member.responsableUid ?? null) !== responsableUid) await setLeaderResponsable(member.id, responsableUid);
             member.role = role;
             member.groupId = groupId;
-            message('success', `Profil de ${member.nom} mis à jour.`);
+            member.responsableUid = responsableUid;
+            message('success', `Profil de ${member.nom} mis ? jour.`);
           } catch (error) {
             message('error', firebaseErrorMessage(error));
           } finally {
@@ -386,7 +414,7 @@ import Icon from '../../components/Icon.astro';
           }
         });
 
-        controls.append(roleWrap, groupWrap, save);
+        controls.append(roleWrap, groupWrap, respWrap, save);
         row.append(head, controls);
         membersList?.append(row);
       });
