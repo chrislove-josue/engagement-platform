@@ -278,14 +278,6 @@ describe('users', () => {
     const db = env.unauthenticatedContext().firestore();
     await assertFails(getDoc(doc(db, 'users', UIDS.membre)));
   });
-
-  it('DEBUG responsable lit son profil', async () => {
-    await assertSucceeds(getDoc(doc(asResponsable(), 'users', UIDS.responsable)));
-  });
-
-  it('DEBUG responsable modifie son nom', async () => {
-    await assertSucceeds(updateDoc(doc(asResponsable(), 'users', UIDS.responsable), { nom: 'Timao Bis' }));
-  });
 });
 
 describe('leader et gestion d’équipe', () => {

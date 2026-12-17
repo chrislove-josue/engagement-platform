@@ -343,7 +343,6 @@ service cloud.firestore {
           == get(activityTypePath(
             getAfter(/databases/$(database)/documents/submissions/$(entryId)).data.typeId
           )).data.points
-        && canReviewSubmission(getAfter(/databases/$(database)/documents/submissions/$(entryId)).data)
         // Le cumul doit être exactement incrémenté du montant du journal
         && getAfter(userPath(request.resource.data.uid)).data.totalPoints
           == get(userPath(request.resource.data.uid)).data.totalPoints
