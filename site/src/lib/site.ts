@@ -20,8 +20,6 @@ export const NAV = [
   { href: '/', label: 'Accueil' },
   { href: '/activites', label: 'Activités' },
   { href: '/fonctionnement', label: 'Fonctionnement' },
-  { href: '/actualites', label: 'Actualités' },
-  { href: '/contact', label: 'Contact' },
   { href: '/connexion', label: 'Connexion' },
   { href: '/tableau-de-bord', label: 'Mon espace' },
 ] as const;
