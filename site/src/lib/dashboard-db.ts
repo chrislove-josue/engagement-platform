@@ -6,6 +6,7 @@ import {
   formatPoints,
   formatShortDate,
   isAdmin,
+  isResponsable,
   ledgerMotif,
   levelForPoints,
   levelProgress,

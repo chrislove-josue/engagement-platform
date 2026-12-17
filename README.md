@@ -79,6 +79,7 @@ La procédure complète est décrite dans [docs/mise-en-place.md](docs/mise-en-p
 | `npm run test:rules` | Tests des règles Firestore sur l’émulateur |
 | `npm run emulators` | Émulateurs Firestore + Auth + UI |
 | `npm run seed` | Barèmes, groupes et rôles initiaux |
+| `npm run migrate:responsable` | Ajout du rattachement leader → responsable sur les anciens documents |
 | `npm run audit:points` | Contrôle d’intégrité du journal des points |
 | `npm run deploy:rules` | Déploiement des règles et index Firestore |
 | `npm run deploy:site` | Build + déploiement Firebase Hosting |
@@ -126,14 +127,12 @@ npx firebase-tools use VOTRE_PROJET
 
 | Collection | Rôle |
 | --- | --- |
-| `users` | Profil, rôle (`membre`, `validateur`, `leader`, `admin`), groupe, cumul de points |
+| `users` | Profil, rôle (`membre`, `validateur`, `leader`, `responsable`, `admin`), groupe, responsable, cumul de points |
 | `groups` | Équipes créées par un leader ou l’administrateur |
 | `activityTypes` | Barème modifiable depuis l’administration |
 | `submissions` | Déclarations (`en_attente`, `valide`, `rejete`) |
 | `pointsLedger` | Journal immuable des points (source de vérité) |
 | `events` | Agenda : réunions, programmes, mobilisations |
-| `news` | Actualités publiées, lues aussi par le site |
-| `messages` | Formulaire de contact (création seule) |
 
 L’identifiant d’une déclaration est déterministe : `{uid}_{typeId}_{AAAA-MM-JJ}`.
 Il empêche une double déclaration du même type le même jour, sans transaction
