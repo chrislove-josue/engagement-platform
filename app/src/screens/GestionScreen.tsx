@@ -188,16 +188,22 @@ export default function GestionScreen() {
   };
 
   const createAccount = (opts: { role: 'membre' | 'leader'; groupId: string | null; onSuccess?: () => void }) => {
+  const createAccount = (opts: {
+    role: ''membre'' | ''leader'' | ''responsable'';
+    groupId: string | null;
+    responsableUid?: string | null;
+    onSuccess?: () => void;
+  }) => {
     if (newAccountName.trim().length < 2) {
-      setError('Indiquez le nom complet (2 caractÃ¨res minimum).');
+      setError(''Indiquez le nom complet (2 caractères minimum).'');
       return;
     }
     if (!EMAIL_RE.test(newAccountEmail.trim())) {
-      setError("L'adresse e-mail n'est pas valide.");
+      setError("L''adresse e-mail n''est pas valide.");
       return;
     }
     if (newAccountPassword.length < 6) {
-      setError('Le mot de passe provisoire doit contenir au moins 6 caractÃ¨res.');
+      setError(''Le mot de passe provisoire doit contenir au moins 6 caractères.'');
       return;
     }
 
@@ -205,27 +211,35 @@ export default function GestionScreen() {
     const email = newAccountEmail.trim();
     const password = newAccountPassword;
     void run(
-      'new-account',
+      ''new-account'',
       async () => {
-        // Les rÃ¨gles imposent role:'membre' Ã  la crÃ©ation du profil. Un leader
-        // est promu ensuite avec la session de l'administrateur connectÃ©.
+        // Les règles imposent role:''membre'' et responsableUid:null à la création du profil.
+        // Un leader/coordonnateur est promu ensuite avec la session de l''administrateur connecté.
         const uid = await createMemberAccount({ nom, email, password });
-        if (opts.role === 'leader') {
-          await setMemberRole(uid, 'leader');
+        if (opts.role === ''leader'') {
+          await setMemberRole(uid, ''leader'');
+        } else if (opts.role === ''responsable'') {
+          await setMemberRole(uid, ''responsable'');
         }
         if (opts.groupId) {
           await setMemberGroup(uid, opts.groupId);
         }
-        setNewAccountName('');
-        setNewAccountEmail('');
-        setNewAccountPassword('');
-        setNewAccountRole('membre');
+        if (opts.role === ''leader'' && opts.responsableUid) {
+          await setMemberResponsable(uid, opts.responsableUid);
+        }
+        setNewAccountName('''');
+        setNewAccountEmail('''');
+        setNewAccountPassword('''');
+        setNewAccountRole(''membre'');
         setNewAccountGroupId(null);
+        setNewAccountResponsableId(null);
         opts.onSuccess?.();
       },
-      opts.role === 'leader'
-        ? `Compte leader crÃ©Ã© pour ${email}. Il pourra crÃ©er son Ã©quipe Ã  sa connexion.`
-        : `Compte membre crÃ©Ã© pour ${email}. Transmettez-lui son mot de passe provisoire.`,
+      opts.role === ''leader''
+        ? `Compte leader créé pour ${email}. Il pourra créer son équipe à sa connexion.`
+        : opts.role === ''responsable''
+          ? `Compte coordonnateur créé pour ${email}. Il pourra valider les déclarations des leaders rattachés.`
+          : `Compte membre créé pour ${email}. Transmettez-lui son mot de passe provisoire.`,
     );
   };
 
