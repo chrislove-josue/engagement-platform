@@ -171,9 +171,11 @@ npm run deploy:site
 
 ### Espace connecté
 
-La connexion se fait sur `/connexion`, puis l’utilisateur est redirigé vers
-`/tableau-de-bord/`. Ce tableau de bord reproduit les actions de l’APK selon le
-rôle : déclarations, rapports, agenda, validation et gestion. Le domaine
+La connexion se fait directement dans `/tableau-de-bord` : le formulaire
+d’authentification s’affiche lorsqu’aucune session n’est active. L’ancienne URL
+`/connexion` redirige automatiquement vers l’espace. Ce tableau de bord reproduit
+les actions de l’APK selon le rôle : déclarations, rapports, agenda, validation
+et gestion. Le domaine
 `engagement-platform.web.app` doit être présent dans les domaines autorisés
 Firebase Auth (sinon erreur `auth/unauthorized-domain`).
 
