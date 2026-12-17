@@ -578,6 +578,50 @@ describe('submissions — validation', () => {
     );
   });
 
+  it('autorise le leader à valider une déclaration de son groupe', async () => {
+    const id = await createPending();
+    const db = asLeader();
+
+    await assertSucceeds(
+      validationBatch(db, {
+        subId: id,
+        memberUid: UIDS.membre,
+        points: 1,
+        validatorUid: UIDS.leader,
+        memberPointsBefore: 0,
+      }).commit(),
+    );
+
+    const entry = await getDoc(doc(asAdmin(), 'pointsLedger', id));
+    expect(entry.data()?.points).toBe(1);
+  });
+
+  it('refuse la validation par un leader d’un autre groupe', async () => {
+    const id = await createPending(UIDS.etranger);
+    const db = asLeader();
+
+    await assertFails(
+      validationBatch(db, {
+        subId: id,
+        memberUid: UIDS.etranger,
+        points: 1,
+        validatorUid: UIDS.leader,
+        memberPointsBefore: 0,
+      }).commit(),
+    );
+  });
+
+  it('autorise le leader à rejeter une déclaration de son groupe', async () => {
+    const id = await createPending();
+    await assertSucceeds(
+      updateDoc(doc(asLeader(), 'submissions', id), {
+        statut: 'rejete',
+        validePar: UIDS.leader,
+        valideLe: serverTimestamp(),
+      }),
+    );
+  });
+
   it('refuse une double validation', async () => {
     const id = await createPending();
     const db = asValidator();
@@ -829,6 +873,26 @@ describe('événements', () => {
   it('interdit de créer un événement pour un autre groupe', async () => {
     await assertFails(
       setDoc(doc(asValidator(), 'events', 'ev3'), event({ groupId: GROUPS.autre })),
+    );
+  });
+
+  it('autorise le leader à créer un événement de son groupe', async () => {
+    await assertSucceeds(setDoc(doc(asLeader(), 'events', 'ev-leader'), event()));
+  });
+
+  it('interdit au leader de créer un événement pour un autre groupe', async () => {
+    await assertFails(
+      setDoc(doc(asLeader(), 'events', 'ev-leader-autre'), event({ groupId: GROUPS.autre })),
+    );
+  });
+
+  it('autorise le leader à modifier un événement de son groupe', async () => {
+    await assertSucceeds(setDoc(doc(asLeader(), 'events', 'ev-leader-update'), event()));
+    await assertSucceeds(
+      updateDoc(doc(asLeader(), 'events', 'ev-leader-update'), { titre: 'Réunion mise à jour' }),
+    );
+    await assertFails(
+      updateDoc(doc(asLeader(), 'events', 'ev-leader-update'), { groupId: GROUPS.autre }),
     );
   });
 
