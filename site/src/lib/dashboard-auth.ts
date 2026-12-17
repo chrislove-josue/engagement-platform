@@ -1,4 +1,10 @@
-import type { Role, UserDoc } from '@engagement/shared';
+import {
+  canManageMembers,
+  canValidate,
+  needsGroupForValidation,
+  type Role,
+  type UserDoc,
+} from '@engagement/shared';
 import {
   onAuthStateChanged,
   signOut as firebaseSignOut,
@@ -17,6 +23,21 @@ export const roleLabels: Record<Role, string> = {
   leader: 'Leader',
   admin: 'Administrateur',
 };
+
+export type DashboardSectionRule = 'all' | 'validation' | 'gestion';
+
+/** Applique les mêmes règles que le mobile pour afficher ou masquer une section. */
+export function canAccessDashboardSection(
+  profile: UserProfile,
+  rule: DashboardSectionRule | string | undefined,
+): boolean {
+  if (rule === 'validation') {
+    const noGroup = needsGroupForValidation(profile.role) && !profile.groupId;
+    return canValidate(profile.role) && !noGroup;
+  }
+  if (rule === 'gestion') return canManageMembers(profile.role);
+  return true;
+}
 
 /** Messages Firebase partagés entre la connexion et l'espace tableau de bord. */
 export function firebaseErrorMessage(error: unknown): string {
