@@ -60,8 +60,9 @@ export default function GestionScreen() {
   const [newAccountName, setNewAccountName] = useState('');
   const [newAccountEmail, setNewAccountEmail] = useState('');
   const [newAccountPassword, setNewAccountPassword] = useState('');
-  const [newAccountRole, setNewAccountRole] = useState<'membre' | 'leader'>('membre');
+  const [newAccountRole, setNewAccountRole] = useState<'membre' | 'leader' | 'responsable'>('membre');
   const [newAccountGroupId, setNewAccountGroupId] = useState<string | null>(null);
+  const [newAccountResponsableId, setNewAccountResponsableId] = useState<string | null>(null);
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
 
   const isAdminRole = isAdmin(profile?.role);
@@ -124,6 +125,9 @@ export default function GestionScreen() {
 
   const groupName = (groupId: string | null) =>
     groups.find((item) => item.id === groupId)?.nom ?? 'Aucun groupe';
+  const responsableName = (responsableUid: string | null | undefined) =>
+    members.find((item) => item.id === responsableUid)?.nom ?? 'Aucun coordonnateur';
+  const responsables = members.filter((item) => item.role === 'responsable');
 
   // ---------------------------- Admin actions ----------------------------
   const saveType = (type: ActivityType, patch: Partial<Pick<ActivityType, 'points' | 'actif' | 'libelle'>>) =>
