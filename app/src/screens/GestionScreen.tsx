@@ -202,7 +202,12 @@ export default function GestionScreen() {
     void run(
       'new-account',
       async () => {
-        const uid = await createMemberAccount({ nom, email, password, role: opts.role });
+        // Les règles imposent role:'membre' à la création du profil. Un leader
+        // est promu ensuite avec la session de l'administrateur connecté.
+        const uid = await createMemberAccount({ nom, email, password });
+        if (opts.role === 'leader') {
+          await setMemberRole(uid, 'leader');
+        }
         if (opts.groupId) {
           await setMemberGroup(uid, opts.groupId);
         }

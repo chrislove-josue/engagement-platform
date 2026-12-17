@@ -135,7 +135,6 @@ import Icon from '../../components/Icon.astro';
     const descriptionInput = document.querySelector<HTMLTextAreaElement>('[data-description]');
     const editingId = document.querySelector<HTMLInputElement>('[data-editing-id]');
     const submitButton = document.querySelector<HTMLButtonElement>('[data-submit]');
-    const submitLabel = document.querySelector<HTMLElement>('[data-submit-label]');
     const cancelEdit = document.querySelector<HTMLButtonElement>('[data-cancel-edit]');
     const list = document.querySelector<HTMLElement>('[data-event-list]');
     const empty = document.querySelector<HTMLElement>('[data-event-empty]');
@@ -161,7 +160,7 @@ import Icon from '../../components/Icon.astro';
         dateInput.value = toDateTimeLocal(next);
       }
       setText('[data-form-title]', 'Créer un événement');
-      setText('[data-submit-label]', 'Créer l'événement');
+      setText('[data-submit-label]', 'Créer l’événement');
       if (cancelEdit) cancelEdit.hidden = true;
     }
 

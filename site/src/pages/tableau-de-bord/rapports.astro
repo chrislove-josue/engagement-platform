@@ -57,12 +57,11 @@ import Icon from '../../components/Icon.astro';
       fetchOwnLedger,
       fetchOwnSubmissions,
       formatPoints,
-      statusBadgeClass,
       statusLabels,
       type LedgerEntry,
       type Submission,
     } from '../../lib/dashboard-db';
-    import { badge, clearNode, el, formatDashboardDate, setText, showMessage } from '../../lib/dashboard-dom';
+    import { badge, clearNode, el, formatDashboardDate, setText, showMessage, statusBadgeClass } from '../../lib/dashboard-dom';
 
     const errorNode = document.querySelector<HTMLElement>('[data-page-error]');
     const ownList = document.querySelector<HTMLElement>('[data-own-list]');

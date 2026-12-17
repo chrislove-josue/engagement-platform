@@ -566,7 +566,7 @@ import Icon from '../../components/Icon.astro';
       if (!memberProfile) return;
       const nom = teamNom?.value.trim() ?? '';
       if (nom.length < 2) {
-        message('error', 'Le nom de l'équipe doit contenir au moins 2 caractères.');
+        message('error', 'Le nom de l’équipe doit contenir au moins 2 caractères.');
         return;
       }
       try {
@@ -585,7 +585,7 @@ import Icon from '../../components/Icon.astro';
       if (!memberProfile?.groupId) return;
       const nom = renameNom?.value.trim() ?? '';
       if (nom.length < 2) {
-        message('error', 'Le nom de l'équipe doit contenir au moins 2 caractères.');
+        message('error', 'Le nom de l’équipe doit contenir au moins 2 caractères.');
         return;
       }
       try {

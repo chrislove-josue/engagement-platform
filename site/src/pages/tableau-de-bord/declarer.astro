@@ -69,22 +69,19 @@ import Icon from '../../components/Icon.astro';
       declareActivity,
       fetchActivityTypes,
       fetchOwnSubmissions,
-      statusBadgeClass,
       statusLabels,
       activityLabel,
       type ActivityType,
     } from '../../lib/dashboard-db';
     import { firebaseErrorMessage, requireDashboardAuth } from '../../lib/dashboard-auth';
-    import { badge, clearNode, el, formatDashboardDate, setText, showMessage } from '../../lib/dashboard-dom';
+    import { badge, clearNode, el, formatDashboardDate, setText, showMessage, statusBadgeClass } from '../../lib/dashboard-dom';
 
     const errorNode = document.querySelector<HTMLElement>('[data-page-error]');
     const successNode = document.querySelector<HTMLElement>('[data-page-success]');
     const form = document.querySelector<HTMLFormElement>('[data-declare-form]');
     const select = document.querySelector<HTMLSelectElement>('[data-type-select]');
     const contenu = document.querySelector<HTMLTextAreaElement>('[data-contenu]');
-    const charCount = document.querySelector<HTMLElement>('[data-char-count]');
     const submitButton = document.querySelector<HTMLButtonElement>('[data-submit]');
-    const submitLabel = document.querySelector<HTMLElement>('[data-submit-label]');
     const recentList = document.querySelector<HTMLElement>('[data-recent-list]');
     const recentEmpty = document.querySelector<HTMLElement>('[data-recent-empty]');
 

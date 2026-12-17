@@ -325,7 +325,7 @@ export async function createEvent(input: {
     groupId: input.profile.groupId,
     description: input.description?.trim() || null,
     createdAt: serverTimestamp(),
-  } satisfies Omit<EventDoc, 'createdAt'> & { createdAt: unknown });
+  });
 }
 
 /** La portée reste inchangée : `groupId` n'est jamais envoyé lors d'une mise à jour. */
