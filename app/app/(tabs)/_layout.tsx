@@ -97,7 +97,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="declarer"
         options={{
-          title: 'Declarer',
+          title: 'Déclarer',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'add-circle' : 'add-circle-outline'}
