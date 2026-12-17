@@ -1,0 +1,221 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import Icon from '../../components/Icon.astro';
+---
+
+<DashboardLayout
+  title="Tableau de bord"
+  description="Votre progression, vos déclarations et les prochains rendez-vous de votre espace engagement."
+  section="Vue d'ensemble"
+>
+  <p class="text-sm leading-relaxed text-muted" data-welcome>
+    Chargement de votre profil…
+  </p>
+
+  <p
+    class="mt-6 hidden rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
+    data-page-error
+    role="alert"
+  ></p>
+
+  <section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Votre profil">
+    <article class="card p-5">
+      <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Points</p>
+      <p class="mt-2 font-display text-3xl font-semibold text-primary" data-stat-points>—</p>
+    </article>
+    <article class="card p-5">
+      <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Niveau</p>
+      <p class="mt-2 font-display text-xl font-semibold text-primary" data-stat-level>—</p>
+    </article>
+    <article class="card p-5">
+      <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Rôle</p>
+      <p class="mt-2 text-sm font-semibold text-ink" data-stat-role>—</p>
+    </article>
+    <article class="card p-5">
+      <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Groupe</p>
+      <p class="mt-2 text-sm font-semibold text-ink" data-stat-group>—</p>
+    </article>
+  </section>
+
+  <section class="mt-6 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+    <article class="card p-6">
+      <h2 class="font-display text-lg font-semibold">Votre progression</h2>
+      <p class="mt-3 text-sm text-muted" data-level-detail>Chargement…</p>
+      <progress class="mt-4 h-2 w-full accent-primary" max="100" value="0" data-level-progress></progress>
+      <p class="mt-3 text-xs text-muted" data-level-next></p>
+    </article>
+
+    <article class="card p-6">
+      <div class="flex items-center gap-2">
+        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/5 text-primary">
+          <Icon name="calendar" size={16} />
+        </span>
+        <h2 class="font-display text-lg font-semibold">Prochain événement</h2>
+      </div>
+      <div class="mt-4" data-next-event hidden>
+        <p class="font-semibold text-ink" data-next-event-title></p>
+        <p class="mt-1 text-xs text-muted" data-next-event-meta></p>
+      </div>
+      <p class="mt-4 text-sm text-muted" data-next-event-empty>Aucun événement à venir.</p>
+    </article>
+  </section>
+
+  <section class="card mt-6 p-6">
+    <h2 class="font-display text-lg font-semibold">En un coup d'œil</h2>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" data-counters></div>
+  </section>
+
+  <section class="card mt-6 p-6">
+    <h2 class="font-display text-lg font-semibold">Actions rapides</h2>
+    <div class="mt-4 flex flex-wrap gap-3">
+      <a href="/tableau-de-bord/declarer/" class="btn-primary px-5 py-2.5 text-xs">
+        <Icon name="document" size={14} />
+        Déclarer une activité
+      </a>
+      <a href="/tableau-de-bord/rapports/" class="btn-outline px-5 py-2.5 text-xs" data-section-rule="all">
+        Voir mes rapports
+      </a>
+      <a href="/tableau-de-bord/agenda/" class="btn-outline px-5 py-2.5 text-xs" data-section-rule="all">
+        Agenda
+      </a>
+      <a href="/tableau-de-bord/validation/" class="btn-outline px-5 py-2.5 text-xs" data-section-rule="validation">
+        Valider des rapports
+      </a>
+      <a href="/tableau-de-bord/gestion/" class="btn-outline px-5 py-2.5 text-xs" data-section-rule="gestion">
+        Gérer l'équipe
+      </a>
+      <a href="/tableau-de-bord/profil/" class="btn-outline px-5 py-2.5 text-xs">
+        Mon profil
+      </a>
+    </div>
+  </section>
+
+  <script>
+    import {
+      formatPoints,
+      levelForPoints,
+      levelProgress,
+      nextLevel,
+      pointsToNextLevel,
+    } from '@engagement/shared';
+
+    import {
+      canAccessDashboardSection,
+      firebaseErrorMessage,
+      requireDashboardAuth,
+      roleLabels,
+    } from '../../lib/dashboard-auth';
+    import {
+      asDate,
+      eventLabels,
+      fetchGroup,
+      fetchGroupMembers,
+      fetchOwnSubmissions,
+      fetchUpcomingEvents,
+      fetchValidationQueue,
+      formatDateTime,
+    } from '../../lib/dashboard-db';
+    import { clearNode, el, setText, showMessage } from '../../lib/dashboard-dom';
+
+    const errorNode = document.querySelector<HTMLElement>('[data-page-error]');
+    const countersNode = document.querySelector<HTMLElement>('[data-counters]');
+    const nextEventNode = document.querySelector<HTMLElement>('[data-next-event]');
+    const nextEventEmpty = document.querySelector<HTMLElement>('[data-next-event-empty]');
+    const progress = document.querySelector<HTMLProgressElement>('[data-level-progress]');
+    const sectionLinks = document.querySelectorAll<HTMLElement>('[data-section-rule]');
+
+    function showCounters(items: { label: string; value: string }[]): void {
+      clearNode(countersNode);
+      items.forEach((item) => {
+        const box = el('div', 'rounded-xl bg-background p-4');
+        box.append(
+          el('p', 'text-[11px] font-semibold uppercase tracking-widest text-muted', item.label),
+          el('p', 'mt-2 font-display text-2xl font-semibold text-primary', item.value),
+        );
+        countersNode?.append(box);
+      });
+    }
+
+    requireDashboardAuth(
+      'dashboard-index',
+      (profile) => {
+        const points = profile.totalPoints;
+        const level = levelForPoints(points);
+        const following = nextLevel(points);
+
+        setText('[data-welcome]', `Bonjour ${profile.nom}, retrouvez ici l'essentiel de votre engagement.`);
+        setText('[data-stat-points]', formatPoints(points));
+        setText('[data-stat-level]', level.label);
+        setText('[data-stat-role]', roleLabels[profile.role]);
+        setText('[data-stat-group]', 'Chargement…');
+        setText('[data-level-detail]', `${formatPoints(points)} points cumulés · niveau ${level.label}`);
+        setText(
+          '[data-level-next]',
+          following
+            ? `${pointsToNextLevel(points)} points avant le niveau ${following.label}`
+            : 'Vous avez atteint le niveau maximal.',
+        );
+        if (progress) progress.value = Math.round(levelProgress(points) * 100);
+
+        sectionLinks.forEach((link) => {
+          link.hidden = !canAccessDashboardSection(profile, link.dataset.sectionRule);
+        });
+
+        const canValidate = canAccessDashboardSection(profile, 'validation');
+        const canManage = canAccessDashboardSection(profile, 'gestion');
+
+        void Promise.all([
+          fetchGroup(profile.groupId),
+          fetchOwnSubmissions(profile.id),
+          fetchUpcomingEvents(),
+          canValidate ? fetchValidationQueue(profile) : Promise.resolve([]),
+          canManage && profile.groupId ? fetchGroupMembers(profile.groupId) : Promise.resolve([]),
+        ])
+          .then(([group, submissions, events, queue, groupMembers]) => {
+            setText('[data-stat-group]', group?.nom ?? 'Aucun groupe');
+
+            const validated = submissions.filter((item) => item.statut === 'valide').length;
+            const pending = submissions.filter((item) => item.statut === 'en_attente').length;
+            const counters = [
+              { label: 'Mes déclarations', value: `${submissions.length}` },
+              { label: 'Déclarations validées', value: `${validated}` },
+              {
+                label: 'En attente',
+                value: `${canValidate ? queue.length : pending}`,
+              },
+              { label: 'Événements à venir', value: `${events.length}` },
+            ];
+            if (canManage && profile.groupId) {
+              counters.push({ label: 'Membres du groupe', value: `${groupMembers.length}` });
+            }
+            showCounters(counters);
+
+            const event = events[0];
+            if (event) {
+              const date = asDate(event.dateDebut);
+              setText('[data-next-event-title]', event.titre);
+              setText(
+                '[data-next-event-meta]',
+                `${eventLabels[event.type]}${date ? ` · ${formatDateTime(date)}` : ''}`,
+              );
+              if (nextEventNode) nextEventNode.hidden = false;
+              if (nextEventEmpty) nextEventEmpty.hidden = true;
+            } else {
+              if (nextEventNode) nextEventNode.hidden = true;
+              if (nextEventEmpty) nextEventEmpty.hidden = false;
+            }
+
+            if (!canManageEvents(profile.role)) {
+              sectionLinks.forEach((link) => {
+                if (link.dataset.sectionRule === 'agenda') link.hidden = true;
+              });
+            }
+          })
+          .catch((error: unknown) => {
+            showMessage(errorNode, errorNode, 'error', firebaseErrorMessage(error));
+          });
+      },
+      (message) => showMessage(errorNode, errorNode, 'error', message),
+    );
+  </script>
+</DashboardLayout>
