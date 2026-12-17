@@ -243,7 +243,7 @@ export default function GestionScreen() {
         setLeaderGroupName('');
         await refreshGroups();
       },
-      'Votre équipe a ete créée. Vous pouvez maintenant y ajouter des membres.',
+      'Votre équipe a été créée. Vous pouvez maintenant y ajouter des membres.',
     );
   };
 
@@ -580,7 +580,7 @@ export default function GestionScreen() {
       </Card>
 
       <Card style={{ gap: 14 }}>
-        <SectionHeader title="Créer un compte" subtitle="Membre ou leader (le leader créé son équipe)" />
+        <SectionHeader title="Créer un compte" subtitle="Membre ou leader (le leader créera son équipe)" />
         <Field autoComplete="off" label="Nom complet" maxLength={80} onChangeText={setNewAccountName} placeholder="Grâce MABIALA" value={newAccountName} />
         <Field autoCapitalize="none" autoComplete="off" keyboardType="email-address" label="Adresse e-mail" onChangeText={setNewAccountEmail} placeholder="personne@exemple.com" value={newAccountEmail} />
         <Field autoCapitalize="none" autoComplete="new-password" label="Mot de passe provisoire" onChangeText={setNewAccountPassword} placeholder="********" secureTextEntry hint="6 caractères minimum. Communiquez-le a la personne." value={newAccountPassword} />
@@ -609,7 +609,7 @@ export default function GestionScreen() {
             })}
           </View>
           {newAccountRole === 'leader' ? (
-            <AppText variant="caption" tone="muted">Le leader sera créé sans groupe : il crééra son équipe lors de sa premiere connexion.</AppText>
+            <AppText variant="caption" tone="muted">Le leader sera créé sans groupe : il créera son équipe lors de sa première connexion.</AppText>
           ) : null}
         </View>
 

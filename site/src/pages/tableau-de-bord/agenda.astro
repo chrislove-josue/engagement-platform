@@ -271,7 +271,12 @@ import Icon from '../../components/Icon.astro';
           const titre = titleInput?.value.trim() ?? '';
           const date = dateInput?.value ? new Date(dateInput.value) : null;
           const type = typeSelect?.value as EventType | undefined;
+          const lien = lienInput?.value.trim() || null;
 
+          if (lien && lien.length < 5) {
+            message('error', 'Le lien doit contenir au moins 5 caractères.');
+            return;
+          }
           if (titre.length < 2 || titre.length > 120) {
             message('error', 'Le titre doit contenir entre 2 et 120 caractères.');
             return;
@@ -287,7 +292,7 @@ import Icon from '../../components/Icon.astro';
             titre,
             type,
             dateDebut: date,
-            lien: lienInput?.value.trim() || null,
+            lien,
             description: descriptionInput?.value.trim() || null,
           };
 
