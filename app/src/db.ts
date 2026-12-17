@@ -93,18 +93,19 @@ export async function declareActivity(input: {
   if (existing.exists()) return 'duplicate';
 
   try {
-    await setDoc(ref, {
+    const payload = {
       uid: input.profile.id,
       auteurNom: input.profile.nom,
       groupId: input.profile.groupId,
       responsableUid: input.profile.role === 'leader' ? (input.profile.responsableUid ?? null) : null,
       typeId: input.type.id,
       contenu: input.contenu.trim(),
-      statut: 'en_attente',
+      statut: 'en_attente' as const,
       pointsAttribues: 0,
       validePar: null,
       createdAt: serverTimestamp(),
-    } satisfies Omit<SubmissionDoc, 'createdAt'> & { createdAt: unknown });
+    };
+    await setDoc(ref, payload);
   } catch (error) {
     if ((error as { code?: string }).code === 'permission-denied') {
       return 'duplicate';
@@ -407,6 +408,10 @@ export async function setMemberRole(uid: string, role: Role): Promise<void> {
 
 export async function setMemberGroup(uid: string, groupId: string | null): Promise<void> {
   await updateDoc(doc(getDb(), 'users', uid), { groupId });
+}
+
+export async function setMemberResponsable(uid: string, responsableUid: string | null): Promise<void> {
+  await updateDoc(doc(getDb(), 'users', uid), { responsableUid });
 }
 
 export async function saveActivityType(input: {

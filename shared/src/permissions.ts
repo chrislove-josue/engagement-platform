@@ -8,7 +8,7 @@ export function isAdmin(role: Role | string | null | undefined): boolean {
   return role === 'admin';
 }
 
-/** Le responsable général pilote les leaders et valide leurs déclarations. */
+/** Le coordonnateur pilote les leaders et valide leurs déclarations. */
 export function isResponsable(role: Role | string | null | undefined): boolean {
   return role === 'responsable';
 }
@@ -23,7 +23,7 @@ export function needsGroupForValidation(role: Role | string | null | undefined):
   return role === 'validateur' || role === 'leader';
 }
 
-/** Peut créer des événements (pas le responsable général, qui ne gère pas d'équipe). */
+/** Peut créer des événements (pas le coordonnateur, qui ne gère pas d'équipe). */
 export function canCreateEvent(role: Role | string | null | undefined): boolean {
   return role === 'validateur' || role === 'leader' || role === 'admin';
 }
@@ -48,7 +48,7 @@ export function canCreateLeader(role: Role | string | null | undefined): boolean
   return isAdmin(role);
 }
 
-/** Le responsable général valide les déclarations des leaders rattachés à lui. */
+/** Le coordonnateur valide les déclarations des leaders rattachés à lui. */
 export function canSuperviseLeaders(role: Role | string | null | undefined): boolean {
   return role === 'responsable' || isAdmin(role);
 }

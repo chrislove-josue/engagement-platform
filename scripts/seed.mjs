@@ -13,9 +13,9 @@
  *   --group "Nom du groupe"   Crée (ou met à jour) un groupe avec un identifiant déterministe.
  *   --admin email@exemple.fr  Promeut le compte en administrateur (crée son profil si besoin).
  *   --validator email@...     Promeut le compte en validateur et le rattache au groupe indiqué.
- *   --responsable email@...   Promeut le compte en responsable général (sans groupe).
+ *   --responsable email@...   Promeut le compte en coordonnateur (sans groupe).
  *   --leader email@...        Promeut le compte en leader ; avec --group, l'y rattache.
- *   --supervisor email@...    Responsable général rattaché aux leaders créés dans la même commande.
+ *   --supervisor email@...    Coordonnateur rattaché aux leaders créés dans la même commande.
  *   --dry-run                 Affiche les opérations sans rien écrire.
  */
 import { readFileSync } from 'node:fs';
@@ -150,9 +150,9 @@ async function main() {
         '  --group "Nom"        Crée le groupe (identifiant déterministe).',
         '  --admin email        Promeut le compte en administrateur.',
         '  --validator email    Promeut le compte en validateur (avec --group).',
-        '  --responsable email  Promeut le compte en responsable général (sans groupe).',
+        '  --responsable email  Promeut le compte en coordonnateur (sans groupe).',
         '  --leader email       Promeut le compte en leader (avec --group si fourni).',
-        '  --supervisor email   Responsable général des leaders de cette commande.',
+        '  --supervisor email   Coordonnateur des leaders de cette commande.',
         '  --dry-run            Simule sans écrire.',
         '',
         'Variables : GOOGLE_APPLICATION_CREDENTIALS, FIREBASE_PROJECT_ID.',
@@ -237,7 +237,7 @@ async function main() {
   }
 
   if (options.responsables.length > 0) {
-    console.log('\nResponsables généraux :');
+    console.log('\nCoordonnateurs :');
     for (const email of options.responsables) {
       await ensureUserProfile(db, auth, email.trim(), {
         role: 'responsable',

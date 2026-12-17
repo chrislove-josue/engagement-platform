@@ -11,7 +11,7 @@ import Icon from '../../components/Icon.astro';
   <p class="text-sm leading-relaxed text-muted" data-intro>Chargement de vos droits…</p>
 
   <section class="mt-5 hidden rounded-xl border border-pending/30 bg-pending/10 px-4 py-4 text-sm text-pending" data-denied role="alert">
-    L'accès à cette section est réservé aux administrateurs et aux leaders. Un leader ne peut pas créer d'autre leader.
+    L'accès à cette section est réservé aux administrateurs et aux leaders.
   </section>
 
   <p class="mt-5 hidden rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" data-page-error role="alert"></p>
@@ -97,13 +97,21 @@ import Icon from '../../components/Icon.astro';
           <select id="account-role" class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-account-role>
             <option value="membre">Membre</option>
             <option value="leader">Leader</option>
+            <option value="responsable">Coordonnateur</option>
           </select>
         </div>
-        <div class="sm:col-span-2">
+        <div class="sm:col-span-2" data-account-group-wrap>
           <label for="account-group" class="mb-2 block text-sm font-medium text-ink">Groupe (pour un membre)</label>
           <select id="account-group" class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-account-group>
             <option value="">Aucun groupe</option>
           </select>
+        </div>
+        <div class="sm:col-span-2 hidden" data-account-responsable-wrap>
+          <label for="account-responsable" class="mb-2 block text-sm font-medium text-ink">Coordonnateur du leader</label>
+          <select id="account-responsable" class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-account-responsable>
+            <option value="">Aucun coordonnateur</option>
+          </select>
+          <p class="mt-2 text-xs text-muted">Le coordonnateur pourra valider les déclarations des leaders qui lui sont rattachés.</p>
         </div>
         <div class="sm:col-span-2">
           <button type="submit" class="btn-primary px-5 py-2.5 text-xs">Créer le compte</button>

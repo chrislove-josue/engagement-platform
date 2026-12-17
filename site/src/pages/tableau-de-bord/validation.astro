@@ -11,7 +11,7 @@ import Icon from '../../components/Icon.astro';
   <p class="text-sm leading-relaxed text-muted" data-scope>Chargement de votre périmètre…</p>
 
   <section class="mt-5 hidden rounded-xl border border-pending/30 bg-pending/10 px-4 py-4 text-sm text-pending" data-denied role="alert">
-    Cette section est réservée aux responsables, leaders et administrateurs. Un responsable ou un leader doit appartenir à un groupe pour valider des déclarations.
+    Cette section est réservée aux validateurs, leaders, responsables et administrateurs. Un validateur ou un leader doit appartenir à un groupe pour valider des déclarations. Le responsable valide les déclarations des leaders qui lui sont rattachés.
   </section>
 
   <p class="mt-5 hidden rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" data-page-error role="alert"></p>
@@ -35,7 +35,7 @@ import Icon from '../../components/Icon.astro';
   </section>
 
   <script>
-    import { canValidate, isAdmin, needsGroupForValidation } from '@engagement/shared';
+    import { canValidate, isAdmin, isResponsable, needsGroupForValidation } from '@engagement/shared';
 
     import { firebaseErrorMessage, requireDashboardAuth, type UserProfile } from '../../lib/dashboard-auth';
     import {
@@ -154,12 +154,16 @@ import Icon from '../../components/Icon.astro';
           ]);
           bareme = types;
           renderBareme();
-          setText(
-            '[data-scope]',
-            isAdmin(active.role)
-              ? 'Administrateur : vous voyez les déclarations en attente de tous les groupes.'
-              : `Vous validez les déclarations du groupe « ${group?.nom ?? active.groupId} ».`,
-          );
+          if (isAdmin(active.role)) {
+            setText('[data-scope]', 'Administrateur : vous voyez les déclarations en attente de tous les groupes.');
+          } else if (isResponsable(active.role)) {
+            setText('[data-scope]', 'Coordonnateur : vous validez les déclarations des leaders qui vous sont rattachés.');
+          } else {
+            setText(
+              '[data-scope]',
+              `Vous validez les déclarations du groupe « ${group?.nom ?? active.groupId} ».`,
+            );
+          }
           await loadQueue(active);
         })().catch((error: unknown) => message('error', firebaseErrorMessage(error)));
       },

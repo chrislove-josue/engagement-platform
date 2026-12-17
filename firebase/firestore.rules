@@ -11,7 +11,7 @@ rules_version = '2';
 //    Les règles vérifient les trois écritures ensemble avec getAfter().
 // 3. Un membre ne peut jamais modifier son rôle, son groupe ni ses points.
 // 4. Le leader gère son groupe : il crée son équipe, y ajoute des membres et
-//    valide les déclarations de ce groupe. Le responsable général valide celles
+//    valide les déclarations de ce groupe. Le coordonnateur valide celles
 //    des leaders rattachés à lui. L'admin seul peut créer un leader ou un
 //    responsable et définir le rattachement.
 // 5. Le journal pointsLedger n'est jamais modifiable ni supprimable.
@@ -78,7 +78,7 @@ service cloud.firestore {
       return groupId != null && groupId == myGroupId();
     }
 
-    // Un responsable général ne voit et ne valide que les déclarations des
+    // Un coordonnateur ne voit et ne valide que les déclarations des
     // leaders rattachés à lui. Le rattachement est copié dans la soumission
     // lors de sa création : aucune lecture du profil du leader n'est nécessaire
     // au moment de la validation (le profil est dans le même batch).

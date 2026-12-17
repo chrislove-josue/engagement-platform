@@ -109,7 +109,7 @@ export default function HomeScreen() {
         </View>
         <Badge
           icon="shield-checkmark-outline"
-          label={profile.role === 'membre' ? 'Membre' : profile.role === 'admin' ? 'Admin' : profile.role === 'leader' ? 'Leader' : 'Responsable'}
+          label={profile.role === 'membre' ? 'Membre' : profile.role === 'admin' ? 'Admin' : profile.role === 'leader' ? 'Leader' : profile.role === 'responsable' ? 'Coordonnateur' : 'Validateur'}
           tone="primary"
         />
       </View>
@@ -409,7 +409,7 @@ export default function HomeScreen() {
                           {mine ? ' (vous)' : ''}
                         </AppText>
                         <AppText variant="caption" tone="muted">
-                          {member.role === 'membre' ? 'Membre' : member.role === 'admin' ? 'Administrateur' : member.role === 'leader' ? "Leader d'equipe" : 'Responsable'}
+                          {member.role === 'membre' ? 'Membre' : member.role === 'admin' ? 'Administrateur' : member.role === 'leader' ? "Leader d'équipe" : member.role === 'responsable' ? 'Coordonnateur' : 'Validateur'}
                         </AppText>
                       </View>
                       <AppText variant="subtitle" tone="primary">

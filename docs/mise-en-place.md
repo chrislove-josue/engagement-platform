@@ -148,7 +148,7 @@ barèmes, groupes, leaders et rôles sans redéploiement.
 
 Un compte est toujours créé sans groupe. L’administrateur crée les comptes leaders
 et responsables ; il rattache chaque leader à un responsable (champ
-`responsableUid`). Le responsable général (par exemple Timao) valide les
+`responsableUid`). Le coordonnateur (par exemple Timao) valide les
 déclarations des leaders qu’il pilote ; chaque leader valide ensuite celles des
 membres de son équipe. Les leaders créent leur équipe depuis l’onglet **Gestion**
 ou le tableau de bord web, puis ajoutent leurs membres. Les règles Firestore

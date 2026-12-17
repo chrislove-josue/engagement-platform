@@ -3,7 +3,7 @@
  * Ajoute le champ `responsableUid` aux profils et soumissions existants.
  *
  * Le modèle hiérarchique utilise ce champ pour rattacher chaque leader à son
- * responsable général. Les anciens documents peuvent ne pas le contenir.
+ * coordonnateur. Les anciens documents peuvent ne pas le contenir.
  *
  * Usage :
  *   npm run migrate:responsable -- --dry-run

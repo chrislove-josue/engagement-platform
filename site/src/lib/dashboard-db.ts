@@ -133,18 +133,29 @@ export async function fetchGroupSubmissions(groupId: string): Promise<Submission
   );
 }
 
-/** File de validation, limitée au groupe sauf pour l'administrateur. */
+/** File de validation : admin = tout ; responsable = leaders rattachés ; leader/validateur = son groupe. */
 export async function fetchValidationQueue(profile: UserProfile): Promise<Submission[]> {
   if (!canValidate(profile.role)) return [];
-  if (!isAdmin(profile.role) && !profile.groupId) return [];
 
-  const constraints: QueryConstraint[] = isAdmin(profile.role)
-    ? [where('statut', '==', 'en_attente'), limit(60)]
-    : [
-        where('groupId', '==', profile.groupId),
-        where('statut', '==', 'en_attente'),
-        limit(60),
-      ];
+  let constraints: QueryConstraint[];
+  if (isAdmin(profile.role)) {
+    constraints = [where('statut', '==', 'en_attente'), limit(60)];
+  } else if (isResponsable(profile.role)) {
+    // Le rattachement est copié sur la soumission (responsableUid) ; pas de filtre groupId.
+    // NOTE: Firestore peut exiger un index composite (responsableUid + statut + createdAt/order client).
+    constraints = [
+      where('responsableUid', '==', profile.id),
+      where('statut', '==', 'en_attente'),
+      limit(60),
+    ];
+  } else {
+    if (!profile.groupId) return [];
+    constraints = [
+      where('groupId', '==', profile.groupId),
+      where('statut', '==', 'en_attente'),
+      limit(60),
+    ];
+  }
 
   const snapshot = await getDocs(query(collection(database(), 'submissions'), ...constraints));
   return byDateDesc(
@@ -212,11 +223,15 @@ export async function declareActivity(input: {
   const existing = await getDoc(ref);
   if (existing.exists()) return 'duplicate';
 
+  // Les règles Firestore exigent responsableUid: pour un leader => son responsableUid, sinon null.
+  const responsableUid = input.profile.role === 'leader' ? (input.profile.responsableUid ?? null) : null;
+
   try {
     await setDoc(ref, {
       uid: input.profile.id,
       auteurNom: input.profile.nom,
       groupId: input.profile.groupId,
+      responsableUid,
       typeId: input.type.id,
       contenu: input.contenu.trim(),
       statut: 'en_attente',
@@ -391,6 +406,7 @@ export async function createUserAccount(input: {
       nom: cleanName,
       email: credential.user.email ?? cleanEmail,
       groupId: null,
+      responsableUid: null,
       role: 'membre',
       totalPoints: 0,
       createdAt: serverTimestamp(),
@@ -466,6 +482,36 @@ export async function setMemberGroup(uid: string, groupId: string | null): Promi
 
 export async function setMemberRole(uid: string, role: Role): Promise<void> {
   await updateDoc(doc(database(), 'users', uid), { role });
+}
+
+/** Définit le coordonnateur qui pilote un leader (admin). */
+export async function setLeaderResponsable(uid: string, responsableUid: string | null): Promise<void> {
+  await updateDoc(doc(database(), 'users', uid), { responsableUid });
+}
+
+/** Liste les comptes ayant le rôle `responsable` (pour rattacher un leader). */
+export async function fetchResponsableAccounts(): Promise<MemberItem[]> {
+  const snapshot = await getDocs(
+    query(collection(database(), 'users'), where('role', '==', 'responsable'), limit(100)),
+  );
+  return snapshot.docs
+    .map((item) => ({ id: item.id, ...(item.data() as UserDoc) }))
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+}
+
+/** Leaders rattachés à un responsable donné. */
+export async function fetchLeadersForResponsable(responsableUid: string): Promise<MemberItem[]> {
+  const snapshot = await getDocs(
+    query(
+      collection(database(), 'users'),
+      where('role', '==', 'leader'),
+      where('responsableUid', '==', responsableUid),
+      limit(100),
+    ),
+  );
+  return snapshot.docs
+    .map((item) => ({ id: item.id, ...(item.data() as UserDoc) }))
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
 }
 
 export async function saveActivityType(input: {

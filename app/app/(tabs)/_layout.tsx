@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { colors } from '@engagement/shared';
-import { canManageMembers, canValidate, needsGroupForValidation } from '@engagement/shared';
+import { canManageMembers, canValidate, isResponsable, needsGroupForValidation } from '@engagement/shared';
 
 import { useAuth } from '../../src/auth-context';
 import ConfigurationScreen from '../../src/components/ConfigurationScreen';
@@ -65,6 +65,7 @@ export default function TabsLayout() {
 
   const showValidation = canValidate(profile.role) && !(needsGroupForValidation(profile.role) && !profile.groupId);
   const showGestion = canManageMembers(profile.role);
+  const showDeclarer = !isResponsable(profile.role);
 
   return (
     <Tabs
@@ -98,6 +99,7 @@ export default function TabsLayout() {
         name="declarer"
         options={{
           title: 'Déclarer',
+          href: showDeclarer ? undefined : null,
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'add-circle' : 'add-circle-outline'}

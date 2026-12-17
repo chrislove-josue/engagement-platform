@@ -21,7 +21,7 @@ export const roleLabels: Record<Role, string> = {
   membre: 'Membre',
   validateur: 'Validateur',
   leader: 'Leader',
-  responsable: 'Responsable',
+  responsable: 'Coordonnateur',
   admin: 'Administrateur',
 };
 
@@ -45,8 +45,8 @@ export function canAccessDashboardSection(
     return canValidate(profile.role) && !noGroup;
   }
   if (rule === 'gestion') {
-    // Admin/leader gèrent leur équipe ; le responsable a une vue validation de ses leaders.
-    return canManageMembers(profile.role) || profile.role === 'responsable';
+    // Navigation/accès gestion : admin et leader uniquement (le coordonnateur n'a pas de gestion d'équipe).
+    return canManageMembers(profile.role);
   }
   return true;
 }

@@ -26,7 +26,7 @@ export interface UserDoc {
   /** Groupe d'appartenance (document groups/{groupId}), null si non affecté. */
   groupId: string | null;
   /**
-   * Responsable général qui pilote ce leader (UID d'un compte `responsable`).
+   * Coordonnateur qui pilote ce leader (UID d'un compte `responsable`).
    * Null pour les autres rôles. Défini par l'administrateur.
    */
   responsableUid?: string | null;

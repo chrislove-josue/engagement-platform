@@ -112,7 +112,7 @@ Les variables `EXPO_PUBLIC_*` sont intégrées au bundle : ne jamais y placer de
 
 Copier `site/.env.example` vers `site/.env` (mêmes identifiants Firebase, plus
 `PUBLIC_SITE_URL`, `PUBLIC_APK_URL`, `PUBLIC_GITHUB_URL`, `PUBLIC_CONTACT_EMAIL`).
-Le site n’active les actualités et le formulaire que si Firebase est configuré.
+Le site n’active l’espace connecté que si Firebase est configuré.
 
 ### Projet Firebase
 
@@ -174,12 +174,13 @@ sans redéployer l’application (les points déjà attribués restent inchangé
 - Un membre ne peut créer que **ses** déclarations, en attente et à 0 point.
 - Il ne peut jamais modifier son rôle, son groupe ni son `totalPoints`.
 - Un compte est toujours créé **sans groupe** : un admin ou un leader l’affecte ensuite.
-- Seul un **administrateur** peut créer un leader.
+- Seul un **administrateur** peut créer un leader ou un coordonnateur.
 - Un leader crée son équipe, ajoute/retire ses membres et valide les déclarations
-  de **son groupe** ; un validateur est limité au même groupe. L’admin agit partout.
+  de **son groupe** ; un validateur est limité au même groupe.
+- Un **coordonnateur** valide uniquement les déclarations des leaders qui
+  lui sont rattachés (`responsableUid`) ; il ne gère ni équipe ni barème.
+  L’admin agit partout.
 - Le journal `pointsLedger` est **immuable** : aucune mise à jour ni suppression.
-- Les actualités ne sont lisibles publiquement que si `publie == true`.
-- Les messages de contact sont en **création seule** ; seuls les admins les lisent.
 - Toute règle non prévue est refusée par défaut.
 
 ## Déploiement

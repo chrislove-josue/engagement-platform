@@ -22,9 +22,9 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 const links = [
   { href: '/tableau-de-bord', label: 'Accueil', icon: 'chart', rule: 'all' },
-  { href: '/tableau-de-bord/declarer', label: 'Déclarer', icon: 'document', rule: 'all' },
+  { href: '/tableau-de-bord/declarer', label: 'Déclarer', icon: 'document', rule: 'declaration' },
   { href: '/tableau-de-bord/rapports', label: 'Rapports', icon: 'flame', rule: 'all' },
-  { href: '/tableau-de-bord/agenda', label: 'Agenda', icon: 'calendar', rule: 'all' },
+  { href: '/tableau-de-bord/agenda', label: 'Agenda', icon: 'calendar', rule: 'events' },
   { href: '/tableau-de-bord/validation', label: 'Validation', icon: 'check', rule: 'validation' },
   { href: '/tableau-de-bord/gestion', label: 'Gestion', icon: 'shield', rule: 'gestion' },
   { href: '/tableau-de-bord/profil', label: 'Profil', icon: 'user', rule: 'all' },

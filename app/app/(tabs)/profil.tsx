@@ -239,7 +239,7 @@ export default function ProfilScreen() {
 
       {showValidation || showGestion ? (
         <Card style={{ gap: 10 }}>
-          <SectionHeader title={showAdmin ? 'Administration' : 'Responsable'} subtitle="Outils de suivi de votre groupe" />
+          <SectionHeader title={showAdmin ? 'Administration' : profile.role === 'responsable' ? 'Coordination' : 'Responsable'} subtitle={profile.role === 'responsable' ? 'Suivi des leaders rattachés' : 'Outils de suivi de votre groupe'} />
           {showValidation ? (
             <Button
               icon="shield-checkmark-outline"

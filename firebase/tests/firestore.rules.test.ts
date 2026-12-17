@@ -258,6 +258,25 @@ describe('users', () => {
     );
   });
 
+  it('autorise l’administrateur à rattacher un leader à un responsable', async () => {
+    await assertSucceeds(
+      updateDoc(doc(asAdmin(), 'users', UIDS.leader), {
+        responsableUid: UIDS.responsable,
+      }),
+    );
+  });
+
+  it('interdit au responsable de modifier le rattachement ou le rôle d’un leader', async () => {
+    await assertFails(
+      updateDoc(doc(asResponsable(), 'users', UIDS.leader), {
+        responsableUid: UIDS.responsableAutre,
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(asResponsable(), 'users', UIDS.leader), { role: 'admin' }),
+    );
+  });
+
   it('interdit au membre de se promouvoir leader', async () => {
     await assertFails(updateDoc(doc(asMember(), 'users', UIDS.membre), { role: 'leader' }));
   });
@@ -716,7 +735,7 @@ describe('submissions — validation', () => {
     );
   });
 
-  it('autorise le responsable général à valider la déclaration d’un leader rattaché', async () => {
+  it('autorise le coordonnateur à valider la déclaration d’un leader rattaché', async () => {
     const id = await createPending(UIDS.leader);
     const db = asResponsable();
 
@@ -734,7 +753,7 @@ describe('submissions — validation', () => {
     expect(entry.data()?.points).toBe(1);
   });
 
-  it('refuse au responsable général de valider une déclaration de membre', async () => {
+  it('refuse au coordonnateur de valider une déclaration de membre', async () => {
     const id = await createPending();
     await assertFails(
       validationBatch(asResponsable(), {
@@ -760,7 +779,7 @@ describe('submissions — validation', () => {
     );
   });
 
-  it('autorise le responsable général à voir la file des leaders rattachés', async () => {
+  it('autorise le coordonnateur à voir la file des leaders rattachés', async () => {
     const leaderId = await createPending(UIDS.leader);
     const memberId = await createPending();
 

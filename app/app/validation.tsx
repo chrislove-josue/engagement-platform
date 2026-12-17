@@ -44,8 +44,8 @@ export default function ValidationScreen() {
         <Card>
           <EmptyState
             icon="lock-closed-outline"
-            title="Acces reserve aux responsables"
-            text="Seuls les responsables, leaders d'equipe et administrateurs peuvent valider des declarations."
+            title="Accès réservé"
+            text="Seuls les validateurs, leaders, coordonnateurs et administrateurs peuvent valider des déclarations."
           />
         </Card>
       </Screen>
@@ -100,7 +100,9 @@ export default function ValidationScreen() {
       <View style={{ gap: 4 }}>
         <AppText variant="title">File de validation</AppText>
         <AppText variant="body" tone="muted">
-          Verifiez les declarations de votre groupe avant d'attribuer les points.
+          {isResponsable(profile.role)
+            ? 'Vérifiez les déclarations des leaders qui vous sont rattachés avant d’attribuer les points.'
+            : 'Vérifiez les déclarations de votre groupe avant d’attribuer les points.'}
         </AppText>
       </View>
 
