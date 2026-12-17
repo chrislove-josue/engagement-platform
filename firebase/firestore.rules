@@ -328,7 +328,15 @@ service cloud.firestore {
           || (request.resource.data.groupId != null
             && request.resource.data.groupId == myGroupId()));
 
-      allow update, delete: if isAdmin()
+      allow update: if isAdmin()
+        || (isValidator()
+          && sameGroup(resource.data.groupId)
+          && request.resource.data.groupId == resource.data.groupId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'titre', 'type', 'dateDebut', 'lien', 'description'
+          ]));
+
+      allow delete: if isAdmin()
         || (isValidator() && sameGroup(resource.data.groupId));
     }
 
