@@ -1,8 +1,9 @@
-import { Redirect, Tabs } from 'expo-router';
+﻿import { Redirect, Tabs } from 'expo-router';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { colors } from '@engagement/shared';
+import { canManageMembers, canValidate, needsGroupForValidation } from '@engagement/shared';
 
 import { useAuth } from '../../src/auth-context';
 import ConfigurationScreen from '../../src/components/ConfigurationScreen';
@@ -36,18 +37,18 @@ function PreparingProfile({
         <>
           <Banner icon="alert-circle-outline" text={error} tone="error" />
           <AppText variant="caption" tone="muted" align="center">
-            Votre profil n’a pas pu être chargé. Déconnectez-vous puis reconnectez-vous.
+            Votre profil n'a pas pu etre charge. Deconnectez-vous puis reconnectez-vous.
           </AppText>
         </>
       ) : (
         <>
-          <LoadingScreen label="Préparation de votre profil…" />
+          <LoadingScreen label="Preparation de votre profil..." />
           <AppText variant="caption" tone="muted" align="center">
-            Si cet écran persiste, déconnectez-vous puis reconnectez-vous.
+            Si cet ecran persiste, deconnectez-vous puis reconnectez-vous.
           </AppText>
         </>
       )}
-      <Button onPress={onSignOut} title="Se déconnecter" variant="outline" />
+      <Button onPress={onSignOut} title="Se deconnecter" variant="outline" />
     </View>
   );
 }
@@ -61,6 +62,9 @@ export default function TabsLayout() {
   if (!profile) {
     return <PreparingProfile error={profileError} onSignOut={() => void signOutUser()} />;
   }
+
+  const showValidation = canValidate(profile.role) && !(needsGroupForValidation(profile.role) && !profile.groupId);
+  const showGestion = canManageMembers(profile.role);
 
   return (
     <Tabs
@@ -93,11 +97,24 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="declarer"
         options={{
-          title: 'Déclarer',
+          title: 'Declarer',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'add-circle' : 'add-circle-outline'}
               size={24}
+              color={color as string}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="rapports"
+        options={{
+          title: 'Rapports',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? 'document-text' : 'document-text-outline'}
+              size={22}
               color={color as string}
             />
           ),
@@ -109,6 +126,30 @@ export default function TabsLayout() {
           title: 'Agenda',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'calendar' : 'calendar-outline'} size={22} color={color as string} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="validation"
+        options={{
+          title: 'Validation',
+          href: showValidation ? undefined : null,
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? 'shield-checkmark' : 'shield-checkmark-outline'}
+              size={22}
+              color={color as string}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="gestion"
+        options={{
+          title: 'Gestion',
+          href: showGestion ? undefined : null,
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'settings' : 'settings-outline'} size={22} color={color as string} />
           ),
         }}
       />

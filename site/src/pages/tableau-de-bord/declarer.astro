@@ -69,13 +69,12 @@ import Icon from '../../components/Icon.astro';
       declareActivity,
       fetchActivityTypes,
       fetchOwnSubmissions,
-      firebaseErrorMessage,
       statusBadgeClass,
       statusLabels,
       activityLabel,
       type ActivityType,
     } from '../../lib/dashboard-db';
-    import { firebaseErrorMessage as authErrorMessage, requireDashboardAuth } from '../../lib/dashboard-auth';
+    import { firebaseErrorMessage, requireDashboardAuth } from '../../lib/dashboard-auth';
     import { badge, clearNode, el, formatDashboardDate, setText, showMessage } from '../../lib/dashboard-dom';
 
     const errorNode = document.querySelector<HTMLElement>('[data-page-error]');
@@ -192,7 +191,7 @@ import Icon from '../../components/Icon.astro';
           }
         });
       },
-      (error) => message('error', authErrorMessage(error)),
+      (error) => message('error', firebaseErrorMessage(error)),
     );
   </script>
 </DashboardLayout>

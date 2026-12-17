@@ -1,0 +1,167 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import Icon from '../../components/Icon.astro';
+---
+
+<DashboardLayout
+  title="Mes rapports"
+  description="Retrouvez vos déclarations, votre journal de points et les rapports de votre équipe."
+  section="Suivi"
+>
+  <p class="text-sm leading-relaxed text-muted">
+    Vos déclarations et les points validés sont conservés exactement comme dans l'application.
+  </p>
+
+  <p class="mt-5 hidden rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" data-page-error role="alert"></p>
+
+  <section class="card mt-6 p-6">
+    <div class="flex items-center gap-2">
+      <span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/5 text-primary">
+        <Icon name="document" size={16} />
+      </span>
+      <h2 class="font-display text-lg font-semibold">Mes déclarations</h2>
+    </div>
+    <ul class="mt-4 space-y-3" data-own-list></ul>
+    <p class="mt-4 text-sm text-muted" data-own-empty hidden>Vous n'avez pas encore déclaré d'activité.</p>
+  </section>
+
+  <section class="card mt-6 p-6">
+    <div class="flex items-center gap-2">
+      <span class="flex h-8 w-8 items-center justify-center rounded-full bg-accent/20 text-primary">
+        <Icon name="trophy" size={16} />
+      </span>
+      <h2 class="font-display text-lg font-semibold">Journal des points</h2>
+    </div>
+    <ul class="mt-4 space-y-3" data-ledger-list></ul>
+    <p class="mt-4 text-sm text-muted" data-ledger-empty hidden>Aucun point validé pour le moment.</p>
+  </section>
+
+  <section class="card mt-6 p-6" data-group-section hidden>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="font-display text-lg font-semibold">Rapports de l'équipe</h2>
+      <span class="text-xs text-muted" data-group-name></span>
+    </div>
+    <ul class="mt-4 space-y-3" data-group-list></ul>
+    <p class="mt-4 text-sm text-muted" data-group-empty hidden>Aucun rapport dans ce groupe pour le moment.</p>
+  </section>
+
+  <script>
+    import { isAdmin } from '@engagement/shared';
+
+    import { firebaseErrorMessage, requireDashboardAuth } from '../../lib/dashboard-auth';
+    import {
+      activityLabel,
+      fetchAllSubmissions,
+      fetchGroup,
+      fetchGroupSubmissions,
+      fetchOwnLedger,
+      fetchOwnSubmissions,
+      formatPoints,
+      statusBadgeClass,
+      statusLabels,
+      type LedgerEntry,
+      type Submission,
+    } from '../../lib/dashboard-db';
+    import { badge, clearNode, el, formatDashboardDate, setText, showMessage } from '../../lib/dashboard-dom';
+
+    const errorNode = document.querySelector<HTMLElement>('[data-page-error]');
+    const ownList = document.querySelector<HTMLElement>('[data-own-list]');
+    const ownEmpty = document.querySelector<HTMLElement>('[data-own-empty]');
+    const ledgerList = document.querySelector<HTMLElement>('[data-ledger-list]');
+    const ledgerEmpty = document.querySelector<HTMLElement>('[data-ledger-empty]');
+    const groupSection = document.querySelector<HTMLElement>('[data-group-section]');
+    const groupList = document.querySelector<HTMLElement>('[data-group-list]');
+    const groupEmpty = document.querySelector<HTMLElement>('[data-group-empty]');
+
+    function line(
+      list: HTMLElement | null,
+      title: string,
+      meta: string,
+      status?: { label: string; className: string },
+      points?: number,
+    ): void {
+      const row = el('li', 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-background px-4 py-3');
+      const left = el('div');
+      left.append(el('p', 'text-sm font-medium text-ink', title), el('p', 'mt-1 text-xs text-muted', meta));
+      const right = el('div', 'flex items-center gap-3');
+      if (points && points > 0) right.append(el('span', 'text-xs font-semibold text-primary', `+${formatPoints(points)} pts`));
+      if (status) right.append(badge(status.label, status.className));
+      row.append(left, right);
+      list?.append(row);
+    }
+
+    function renderOwn(items: Submission[]): void {
+      clearNode(ownList);
+      if (ownEmpty) ownEmpty.hidden = items.length > 0;
+      items.forEach((item) =>
+        line(
+          ownList,
+          activityLabel(item.typeId),
+          formatDashboardDate(item.createdAt),
+          {
+            label: statusLabels[item.statut] ?? item.statut,
+            className: statusBadgeClass(item.statut),
+          },
+          item.pointsAttribues,
+        ),
+      );
+    }
+
+    function renderLedger(items: LedgerEntry[]): void {
+      clearNode(ledgerList);
+      if (ledgerEmpty) ledgerEmpty.hidden = items.length > 0;
+      items.forEach((item) =>
+        line(ledgerList, item.motif, formatDashboardDate(item.createdAt), undefined, item.points),
+      );
+    }
+
+    function renderGroup(items: Submission[]): void {
+      clearNode(groupList);
+      if (groupEmpty) groupEmpty.hidden = items.length > 0;
+      items.forEach((item) =>
+        line(
+          groupList,
+          `${item.auteurNom} · ${activityLabel(item.typeId)}`,
+          formatDashboardDate(item.createdAt),
+          {
+            label: statusLabels[item.statut] ?? item.statut,
+            className: statusBadgeClass(item.statut),
+          },
+          item.pointsAttribues,
+        ),
+      );
+    }
+
+    requireDashboardAuth(
+      'dashboard-rapports',
+      (profile) => {
+        void Promise.all([fetchOwnSubmissions(profile.id), fetchOwnLedger(profile.id)])
+          .then(([submissions, ledger]) => {
+            renderOwn(submissions);
+            renderLedger(ledger);
+          })
+          .catch((error: unknown) => showMessage(errorNode, errorNode, 'error', firebaseErrorMessage(error)));
+
+        const canSeeGroup = isAdmin(profile.role) || profile.role === 'leader';
+        if (!canSeeGroup) return;
+
+        void (async () => {
+          const [group, items] = await Promise.all([
+            fetchGroup(profile.groupId),
+            isAdmin(profile.role)
+              ? fetchAllSubmissions()
+              : profile.groupId
+                ? fetchGroupSubmissions(profile.groupId)
+                : Promise.resolve([]),
+          ]);
+          setText('[data-group-name]', isAdmin(profile.role) ? 'Tous les groupes' : (group?.nom ?? 'Mon groupe'));
+          if (groupSection) groupSection.hidden = false;
+          renderGroup(items);
+        })().catch((error: unknown) =>
+          showMessage(errorNode, errorNode, 'error', firebaseErrorMessage(error)),
+        );
+      },
+      (message) => showMessage(errorNode, errorNode, 'error', message),
+    );
+  </script>
+</DashboardLayout>
