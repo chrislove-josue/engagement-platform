@@ -689,6 +689,24 @@ import Icon from '../../components/Icon.astro';
       }
     });
 
+    async function loadResponsableData(active: UserProfile): Promise<void> {
+      const leaders = await fetchLeadersForResponsable(active.id);
+      clearNode(responsableLeadersList);
+      if (responsableLeadersEmpty) responsableLeadersEmpty.hidden = leaders.length > 0;
+      leaders.forEach((leader) => {
+        const row = el('li', 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-background px-4 py-3');
+        const left = el('div');
+        left.append(
+          el('p', 'text-sm font-medium text-ink', leader.nom),
+          el('p', 'mt-1 text-xs text-muted', leader.email + (leader.groupId ? ' ? groupe affect?' : ' ? sans groupe')),
+        );
+        const link = el('a', 'btn-outline px-4 py-2 text-xs', 'Voir les validations');
+        link.href = '/tableau-de-bord/validation';
+        row.append(left, link);
+        responsableLeadersList?.append(row);
+      });
+    }
+
     /* ------------------------------------------------------------ Guard --- */
 
     requireDashboardAuth(
@@ -696,8 +714,9 @@ import Icon from '../../components/Icon.astro';
       (active) => {
         const admin = active.role === 'admin';
         const leader = active.role === 'leader';
+        const responsable = active.role === 'responsable';
 
-        if (!canManageMembers(active.role)) {
+        if (!canManageMembers(active.role) && !responsable) {
           if (denied) denied.hidden = false;
           return;
         }
@@ -705,12 +724,20 @@ import Icon from '../../components/Icon.astro';
         setText(
           '[data-intro]',
           admin
-            ? 'Administrateur : barèmes, groupes, comptes et rôles de tous les membres.'
-            : 'Leader : créez votre équipe, ajoutez des membres et gérez votre groupe.',
+            ? 'Administrateur : bar?mes, groupes, comptes et r?les de tous les membres.'
+            : responsable
+              ? "Coordonnateur : consultez les leaders rattach?s ? votre compte. La validation se fait depuis l'onglet Validation."
+              : "Leader : cr?ez votre ?quipe, ajoutez des membres et g?rez votre groupe.",
         );
 
         if (adminPanel) adminPanel.hidden = !admin;
         if (leaderPanel) leaderPanel.hidden = !leader;
+        if (responsablePanel) responsablePanel.hidden = !responsable;
+
+        if (responsable) {
+          void loadResponsableData(active).catch((error: unknown) => message('error', firebaseErrorMessage(error)));
+          return;
+        }
 
         if (admin) {
           const deny = (selector: string) => {
@@ -720,7 +747,7 @@ import Icon from '../../components/Icon.astro';
           if (!canManageActivityTypes(active.role)) deny('[data-admin-types]');
           if (!canManageAllGroups(active.role)) deny('[data-admin-groups]');
           if (!canCreateLeader(active.role)) {
-            const option = accountRole?.querySelector<HTMLOptionElement>('option[value="leader"]');
+            const option = accountRole?.querySelector<HTMLOptionElement>("option[value='leader']");
             if (option) option.remove();
           }
           if (!canChangeRole(active.role)) deny('[data-admin-members]');
