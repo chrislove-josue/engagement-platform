@@ -5,6 +5,7 @@ import type { UserProfile } from './auth-context';
 import { firebaseErrorMessage } from './auth-context';
 import {
   subscribeActivityTypes,
+  subscribeGroupSubmissions,
   subscribeLeaderboard,
   subscribeOwnLedger,
   subscribeOwnSubmissions,
@@ -107,5 +108,15 @@ export function useValidationQueue(profile: UserProfile | null) {
       return subscribeValidationQueue(profile, onChange, onError);
     },
     [profile?.id, profile?.role, profile?.groupId],
+  );
+}
+
+export function useGroupSubmissions(groupId: string | null | undefined) {
+  return useSubscribed<Submission>(
+    (onChange, onError) => {
+      if (!groupId) return () => undefined;
+      return subscribeGroupSubmissions(groupId, onChange, onError);
+    },
+    [groupId],
   );
 }

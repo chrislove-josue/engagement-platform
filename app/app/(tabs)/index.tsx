@@ -13,6 +13,7 @@ import {
   nextLevel,
   pointsToNextLevel,
 } from '@engagement/shared';
+import { canValidate, needsGroupForValidation } from '@engagement/shared';
 
 import { useAuth } from '../../src/auth-context';
 import {
@@ -76,8 +77,8 @@ export default function HomeScreen() {
   const news = usePublishedNews();
   const leaderboard = useLeaderboard();
   const types = useActivityTypes();
-  const canValidate = profile?.role === 'validateur' || profile?.role === 'admin';
-  const queue = useValidationQueue(canValidate ? profile : null);
+  const canDoValidation = canValidate(profile?.role) && !(needsGroupForValidation(profile?.role) && !profile?.groupId);
+  const queue = useValidationQueue(canDoValidation ? profile : null);
 
   if (!profile) return <LoadingScreen />;
 
@@ -108,7 +109,7 @@ export default function HomeScreen() {
         </View>
         <Badge
           icon="shield-checkmark-outline"
-          label={profile.role === 'membre' ? 'Membre' : profile.role === 'admin' ? 'Admin' : 'Responsable'}
+          label={profile.role === 'membre' ? 'Membre' : profile.role === 'admin' ? 'Admin' : profile.role === 'leader' ? 'Leader' : 'Responsable'}
           tone="primary"
         />
       </View>
@@ -165,8 +166,8 @@ export default function HomeScreen() {
         <Stat color={colors.danger} label="Rejetées" value={rejected.length} />
       </View>
 
-      {canValidate && queue.items.length > 0 ? (
-        <Pressable onPress={() => router.push('/validation')} accessibilityRole="button">
+      {canDoValidation && queue.items.length > 0 ? (
+        <Pressable onPress={() => router.push('/(tabs)/validation')} accessibilityRole="button">
           <Card
             style={{
               flexDirection: 'row',
@@ -408,7 +409,7 @@ export default function HomeScreen() {
                           {mine ? ' (vous)' : ''}
                         </AppText>
                         <AppText variant="caption" tone="muted">
-                          {member.role === 'membre' ? 'Membre' : member.role === 'admin' ? 'Administrateur' : 'Responsable'}
+                          {member.role === 'membre' ? 'Membre' : member.role === 'admin' ? 'Administrateur' : member.role === 'leader' ? "Leader d'equipe" : 'Responsable'}
                         </AppText>
                       </View>
                       <AppText variant="subtitle" tone="primary">

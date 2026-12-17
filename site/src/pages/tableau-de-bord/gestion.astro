@@ -1,0 +1,680 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import Icon from '../../components/Icon.astro';
+---
+
+<DashboardLayout
+  title="Gestion"
+  description="Administration des barèmes, groupes et comptes ; les leaders gèrent leur équipe."
+  section="Administration"
+>
+  <p class="text-sm leading-relaxed text-muted" data-intro>Chargement de vos droits…</p>
+
+  <section class="mt-5 hidden rounded-xl border border-pending/30 bg-pending/10 px-4 py-4 text-sm text-pending" data-denied role="alert">
+    L'accès à cette section est réservé aux administrateurs et aux leaders. Un leader ne peut pas créer d'autre leader.
+  </section>
+
+  <p class="mt-5 hidden rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" data-page-error role="alert"></p>
+  <p class="mt-5 hidden rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success" data-page-success role="status"></p>
+
+  <!-- ---------------------------------------------------------------- Admin -->
+  <div data-admin-panel hidden>
+    <section class="card mt-6 p-6" data-admin-types>
+      <h2 class="font-display text-lg font-semibold">Barèmes d'activité</h2>
+      <ul class="mt-4 space-y-3" data-types-list></ul>
+      <p class="mt-3 text-sm text-muted" data-types-empty hidden>Aucun barème enregistré.</p>
+
+      <form class="mt-6 grid gap-4 border-t border-line pt-6 sm:grid-cols-2" data-type-form novalidate>
+        <input type="hidden" data-type-id />
+        <div>
+          <label for="type-libelle" class="mb-2 block text-sm font-medium text-ink">Libellé</label>
+          <input id="type-libelle" type="text" maxlength="80" required class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-type-libelle />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="type-points" class="mb-2 block text-sm font-medium text-ink">Points</label>
+            <input id="type-points" type="number" min="1" max="1000" required class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-type-points />
+          </div>
+          <div>
+            <label for="type-ordre" class="mb-2 block text-sm font-medium text-ink">Ordre</label>
+            <input id="type-ordre" type="number" min="0" max="999" value="99" required class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-type-ordre />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-ink sm:col-span-2">
+          <input type="checkbox" checked data-type-actif class="h-4 w-4 accent-primary" />
+          Type actif
+        </label>
+        <div class="flex flex-wrap gap-3 sm:col-span-2">
+          <button type="submit" class="btn-primary px-5 py-2.5 text-xs" data-type-submit>
+            <Icon name="check" size={14} />
+            <span data-type-submit-label>Enregistrer le barème</span>
+          </button>
+          <button type="button" class="btn-outline px-5 py-2.5 text-xs" data-type-cancel hidden>Annuler</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card mt-6 p-6" data-admin-groups>
+      <h2 class="font-display text-lg font-semibold">Groupes</h2>
+      <ul class="mt-4 space-y-3" data-groups-list></ul>
+      <p class="mt-3 text-sm text-muted" data-groups-empty hidden>Aucun groupe créé.</p>
+
+      <form class="mt-6 grid gap-4 border-t border-line pt-6 sm:grid-cols-2" data-group-form novalidate>
+        <div>
+          <label for="group-nom" class="mb-2 block text-sm font-medium text-ink">Nom du groupe</label>
+          <input id="group-nom" type="text" minlength="2" maxlength="80" required class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-group-nom />
+        </div>
+        <div>
+          <label for="group-owner" class="mb-2 block text-sm font-medium text-ink">Responsable (UID, facultatif)</label>
+          <input id="group-owner" type="text" maxlength="128" class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-group-owner />
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="btn-primary px-5 py-2.5 text-xs">Créer le groupe</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card mt-6 p-6" data-admin-accounts>
+      <h2 class="font-display text-lg font-semibold">Créer un compte</h2>
+      <p class="mt-2 text-xs text-muted">
+        Seul un administrateur peut créer un leader. Un leader créé sans groupe pourra créer son équipe à sa première connexion.
+      </p>
+      <form class="mt-5 grid gap-4 sm:grid-cols-2" data-account-form novalidate>
+        <div>
+          <label for="account-nom" class="mb-2 block text-sm font-medium text-ink">Nom</label>
+          <input id="account-nom" type="text" minlength="2" maxlength="80" required class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-account-nom />
+        </div>
+        <div>
+          <label for="account-email" class="mb-2 block text-sm font-medium text-ink">E-mail</label>
+          <input id="account-email" type="email" required maxlength="120" class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-account-email />
+        </div>
+        <div>
+          <label for="account-password" class="mb-2 block text-sm font-medium text-ink">Mot de passe</label>
+          <input id="account-password" type="password" minlength="6" required class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-account-password />
+        </div>
+        <div>
+          <label for="account-role" class="mb-2 block text-sm font-medium text-ink">Rôle</label>
+          <select id="account-role" class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-account-role>
+            <option value="membre">Membre</option>
+            <option value="leader">Leader</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label for="account-group" class="mb-2 block text-sm font-medium text-ink">Groupe (pour un membre)</label>
+          <select id="account-group" class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-account-group>
+            <option value="">Aucun groupe</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="btn-primary px-5 py-2.5 text-xs">Créer le compte</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card mt-6 p-6" data-admin-members>
+      <h2 class="font-display text-lg font-semibold">Membres, rôles et groupes</h2>
+      <ul class="mt-4 space-y-3" data-members-list></ul>
+      <p class="mt-3 text-sm text-muted" data-members-empty hidden>Aucun membre enregistré.</p>
+    </section>
+  </div>
+
+  <!-- --------------------------------------------------------------- Leader -->
+  <div data-leader-panel hidden>
+    <section class="card mt-6 p-6" data-team-create hidden>
+      <h2 class="font-display text-lg font-semibold">Créer mon équipe</h2>
+      <p class="mt-2 text-sm text-muted">
+        Vous n'avez pas encore de groupe. Créez votre équipe : vous serez automatiquement affecté comme responsable.
+      </p>
+      <form class="mt-5 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end" data-team-form novalidate>
+        <div>
+          <label for="team-nom" class="mb-2 block text-sm font-medium text-ink">Nom de l'équipe</label>
+          <input id="team-nom" type="text" minlength="2" maxlength="80" required class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-team-nom />
+        </div>
+        <button type="submit" class="btn-primary px-5 py-3 text-xs">Créer mon équipe</button>
+      </form>
+    </section>
+
+    <div data-team-manage hidden>
+      <section class="card mt-6 p-6">
+        <h2 class="font-display text-lg font-semibold">Mon équipe</h2>
+        <p class="mt-2 text-sm text-muted" data-leader-group-name></p>
+        <form class="mt-5 flex flex-wrap items-end gap-3" data-rename-form novalidate>
+          <div class="min-w-56 flex-1">
+            <label for="rename-nom" class="mb-2 block text-sm font-medium text-ink">Renommer l'équipe</label>
+            <input id="rename-nom" type="text" minlength="2" maxlength="80" required class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-rename-nom />
+          </div>
+          <button type="submit" class="btn-outline px-5 py-3 text-xs">Enregistrer</button>
+        </form>
+      </section>
+
+      <section class="card mt-6 p-6">
+        <h2 class="font-display text-lg font-semibold">Ajouter un membre</h2>
+        <p class="mt-2 text-xs text-muted">Le compte créé est un membre, affecté directement à votre groupe.</p>
+        <form class="mt-5 grid gap-4 sm:grid-cols-3" data-leader-create-form novalidate>
+          <div>
+            <label for="leader-member-nom" class="mb-2 block text-sm font-medium text-ink">Nom</label>
+            <input id="leader-member-nom" type="text" minlength="2" maxlength="80" required class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-leader-member-nom />
+          </div>
+          <div>
+            <label for="leader-member-email" class="mb-2 block text-sm font-medium text-ink">E-mail</label>
+            <input id="leader-member-email" type="email" required maxlength="120" class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-leader-member-email />
+          </div>
+          <div>
+            <label for="leader-member-password" class="mb-2 block text-sm font-medium text-ink">Mot de passe</label>
+            <input id="leader-member-password" type="password" minlength="6" required class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-leader-member-password />
+          </div>
+          <div class="sm:col-span-3">
+            <button type="submit" class="btn-primary px-5 py-2.5 text-xs">Créer et ajouter au groupe</button>
+          </div>
+        </form>
+
+        <form class="mt-6 grid gap-4 border-t border-line pt-6 sm:grid-cols-[1fr_auto] sm:items-end" data-leader-add-form novalidate>
+          <div>
+            <label for="leader-add-member" class="mb-2 block text-sm font-medium text-ink">Ajouter un membre existant</label>
+            <select id="leader-add-member" class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-leader-add-select disabled>
+              <option value="">Aucun membre disponible</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-outline px-5 py-3 text-xs">Ajouter à l'équipe</button>
+        </form>
+      </section>
+
+      <section class="card mt-6 p-6">
+        <h2 class="font-display text-lg font-semibold">Membres de l'équipe</h2>
+        <ul class="mt-4 space-y-3" data-leader-members-list></ul>
+        <p class="mt-3 text-sm text-muted" data-leader-members-empty hidden>Aucun membre dans votre équipe.</p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import {
+      ROLES,
+      canChangeRole,
+      canCreateLeader,
+      canCreateOwnGroup,
+      canManageActivityTypes,
+      canManageAllGroups,
+      canManageMembers,
+      type Role,
+    } from '@engagement/shared';
+
+    import { firebaseErrorMessage, requireDashboardAuth, roleLabels, type UserProfile } from '../../lib/dashboard-auth';
+    import {
+      createGroup,
+      createLeaderGroup,
+      createUserAccount,
+      fetchActivityTypes,
+      fetchGroup,
+      fetchGroupMembers,
+      fetchGroups,
+      fetchMembers,
+      fetchProfile,
+      renameGroup,
+      saveActivityType,
+      setMemberGroup,
+      setMemberRole,
+      type ActivityType,
+      type GroupItem,
+      type MemberItem,
+    } from '../../lib/dashboard-db';
+    import { clearNode, el, setText, showMessage } from '../../lib/dashboard-dom';
+
+    const errorNode = document.querySelector<HTMLElement>('[data-page-error]');
+    const successNode = document.querySelector<HTMLElement>('[data-page-success]');
+    const denied = document.querySelector<HTMLElement>('[data-denied]');
+    const adminPanel = document.querySelector<HTMLElement>('[data-admin-panel]');
+    const leaderPanel = document.querySelector<HTMLElement>('[data-leader-panel]');
+
+    function message(kind: 'error' | 'success', text: string): void {
+      showMessage(errorNode, successNode, kind, text);
+    }
+
+    /* ------------------------------------------------------------ Admin ---- */
+
+    const typeList = document.querySelector<HTMLElement>('[data-types-list]');
+    const typeEmpty = document.querySelector<HTMLElement>('[data-types-empty]');
+    const typeForm = document.querySelector<HTMLFormElement>('[data-type-form]');
+    const typeId = document.querySelector<HTMLInputElement>('[data-type-id]');
+    const typeLibelle = document.querySelector<HTMLInputElement>('[data-type-libelle]');
+    const typePoints = document.querySelector<HTMLInputElement>('[data-type-points]');
+    const typeOrdre = document.querySelector<HTMLInputElement>('[data-type-ordre]');
+    const typeActif = document.querySelector<HTMLInputElement>('[data-type-actif]');
+    const typeCancel = document.querySelector<HTMLButtonElement>('[data-type-cancel]');
+
+    const groupsList = document.querySelector<HTMLElement>('[data-groups-list]');
+    const groupsEmpty = document.querySelector<HTMLElement>('[data-groups-empty]');
+    const groupForm = document.querySelector<HTMLFormElement>('[data-group-form]');
+    const groupNom = document.querySelector<HTMLInputElement>('[data-group-nom]');
+    const groupOwner = document.querySelector<HTMLInputElement>('[data-group-owner]');
+
+    const accountForm = document.querySelector<HTMLFormElement>('[data-account-form]');
+    const accountNom = document.querySelector<HTMLInputElement>('[data-account-nom]');
+    const accountEmail = document.querySelector<HTMLInputElement>('[data-account-email]');
+    const accountPassword = document.querySelector<HTMLInputElement>('[data-account-password]');
+    const accountRole = document.querySelector<HTMLSelectElement>('[data-account-role]');
+    const accountGroup = document.querySelector<HTMLSelectElement>('[data-account-group]');
+
+    const membersList = document.querySelector<HTMLElement>('[data-members-list]');
+    const membersEmpty = document.querySelector<HTMLElement>('[data-members-empty]');
+
+    function resetTypeForm(): void {
+      if (typeId) typeId.value = '';
+      typeForm?.reset();
+      if (typeOrdre) typeOrdre.value = '99';
+      if (typeActif) typeActif.checked = true;
+      setText('[data-type-submit-label]', 'Enregistrer le barème');
+      if (typeCancel) typeCancel.hidden = true;
+    }
+
+    function renderTypes(types: ActivityType[]): void {
+      clearNode(typeList);
+      if (typeEmpty) typeEmpty.hidden = types.length > 0;
+      types.forEach((item) => {
+        const row = el('li', 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-background px-4 py-3');
+        const left = el('div');
+        left.append(
+          el('p', 'text-sm font-medium text-ink', item.libelle),
+          el('p', 'mt-1 text-xs text-muted', `${item.points} pts · ${item.actif ? 'actif' : 'inactif'} · ordre ${item.ordre ?? 0}`),
+        );
+        const edit = el('button', 'btn-outline px-4 py-2 text-xs', 'Modifier');
+        edit.type = 'button';
+        edit.addEventListener('click', () => {
+          if (typeId) typeId.value = item.id;
+          if (typeLibelle) typeLibelle.value = item.libelle;
+          if (typePoints) typePoints.value = `${item.points}`;
+          if (typeOrdre) typeOrdre.value = `${item.ordre ?? 0}`;
+          if (typeActif) typeActif.checked = item.actif;
+          setText('[data-type-submit-label]', 'Mettre à jour');
+          if (typeCancel) typeCancel.hidden = false;
+          typeForm?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        row.append(left, edit);
+        typeList?.append(row);
+      });
+    }
+
+    function renderGroups(groups: GroupItem[], members: MemberItem[]): void {
+      clearNode(groupsList);
+      if (groupsEmpty) groupsEmpty.hidden = groups.length > 0;
+      groups.forEach((group) => {
+        const owner = members.find((item) => item.id === group.responsableUid);
+        const row = el('li', 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-background px-4 py-3');
+        row.append(
+          el('p', 'text-sm font-medium text-ink', group.nom),
+          el('p', 'text-xs text-muted', owner ? `Responsable : ${owner.nom}` : 'Aucun responsable'),
+        );
+        groupsList?.append(row);
+      });
+
+      if (accountGroup) {
+        const current = accountGroup.value;
+        accountGroup.replaceChildren(el('option', '', 'Aucun groupe'));
+        const first = accountGroup.querySelector('option');
+        if (first) first.value = '';
+        groups.forEach((group) => {
+          const option = el('option', '', group.nom);
+          option.value = group.id;
+          accountGroup.append(option);
+        });
+        accountGroup.value = current;
+      }
+    }
+
+    function renderMembers(members: MemberItem[], groups: GroupItem[]): void {
+      clearNode(membersList);
+      if (membersEmpty) membersEmpty.hidden = members.length > 0;
+      members.forEach((member) => {
+        const row = el('li', 'rounded-xl border border-line bg-background p-4');
+        const head = el('div', 'flex flex-wrap items-center justify-between gap-2');
+        head.append(
+          el('p', 'text-sm font-semibold text-ink', member.nom),
+          el('p', 'text-xs text-muted', member.email),
+        );
+
+        const controls = el('div', 'mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end');
+
+        const roleWrap = el('div');
+        roleWrap.append(el('label', 'mb-1 block text-[11px] font-semibold uppercase tracking-widest text-muted', 'Rôle'));
+        const roleSelect = el('select', 'w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink');
+        ROLES.forEach((role) => {
+          const option = el('option', '', roleLabels[role]);
+          option.value = role;
+          roleSelect.append(option);
+        });
+        roleSelect.value = member.role;
+        roleWrap.append(roleSelect);
+
+        const groupWrap = el('div');
+        groupWrap.append(el('label', 'mb-1 block text-[11px] font-semibold uppercase tracking-widest text-muted', 'Groupe'));
+        const groupSelect = el('select', 'w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink');
+        const none = el('option', '', 'Aucun groupe');
+        none.value = '';
+        groupSelect.append(none);
+        groups.forEach((group) => {
+          const option = el('option', '', group.nom);
+          option.value = group.id;
+          groupSelect.append(option);
+        });
+        groupSelect.value = member.groupId ?? '';
+        groupWrap.append(groupSelect);
+
+        const save = el('button', 'btn-outline px-4 py-2 text-xs', 'Enregistrer');
+        save.type = 'button';
+        save.addEventListener('click', async () => {
+          const role = roleSelect.value as Role;
+          const groupId = groupSelect.value || null;
+          save.disabled = true;
+          try {
+            if (member.role !== role) await setMemberRole(member.id, role);
+            if ((member.groupId ?? '') !== (groupId ?? '')) await setMemberGroup(member.id, groupId);
+            member.role = role;
+            member.groupId = groupId;
+            message('success', `Profil de ${member.nom} mis à jour.`);
+          } catch (error) {
+            message('error', firebaseErrorMessage(error));
+          } finally {
+            save.disabled = false;
+          }
+        });
+
+        controls.append(roleWrap, groupWrap, save);
+        row.append(head, controls);
+        membersList?.append(row);
+      });
+    }
+
+    async function loadAdminData(): Promise<void> {
+      const [types, groups, members] = await Promise.all([
+        fetchActivityTypes(),
+        fetchGroups(),
+        fetchMembers(),
+      ]);
+      renderTypes(types);
+      renderGroups(groups, members);
+      renderMembers(members, groups);
+    }
+
+    typeCancel?.addEventListener('click', () => {
+      resetTypeForm();
+      message('success', 'Modification annulée.');
+    });
+
+    typeForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const libelle = typeLibelle?.value.trim() ?? '';
+      const points = Number(typePoints?.value);
+      const ordre = Number(typeOrdre?.value);
+      if (libelle.length < 2 || !Number.isFinite(points) || points < 1 || !Number.isFinite(ordre) || ordre < 0) {
+        message('error', 'Renseignez un libellé, des points positifs et un ordre valide.');
+        return;
+      }
+      try {
+        await saveActivityType({
+          id: typeId?.value || undefined,
+          libelle,
+          points,
+          actif: Boolean(typeActif?.checked),
+          ordre,
+        });
+        message('success', 'Barème enregistré.');
+        resetTypeForm();
+        await loadAdminData();
+      } catch (error) {
+        message('error', firebaseErrorMessage(error));
+      }
+    });
+
+    groupForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const nom = groupNom?.value.trim() ?? '';
+      if (nom.length < 2) {
+        message('error', 'Le nom du groupe doit contenir au moins 2 caractères.');
+        return;
+      }
+      try {
+        await createGroup(nom, groupOwner?.value.trim() || null);
+        message('success', `Groupe « ${nom} » créé.`);
+        groupForm.reset();
+        await loadAdminData();
+      } catch (error) {
+        message('error', firebaseErrorMessage(error));
+      }
+    });
+
+    accountRole?.addEventListener('change', () => {
+      const isLeader = accountRole.value === 'leader';
+      if (accountGroup) {
+        accountGroup.disabled = isLeader;
+        if (isLeader) accountGroup.value = '';
+      }
+    });
+
+    accountForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const nom = accountNom?.value.trim() ?? '';
+      const email = accountEmail?.value.trim() ?? '';
+      const password = accountPassword?.value ?? '';
+      const role = accountRole?.value === 'leader' ? 'leader' : 'membre';
+      const groupId = role === 'leader' ? null : (accountGroup?.value || null);
+
+      if (nom.length < 2 || !email || password.length < 6) {
+        message('error', 'Renseignez un nom, un e-mail valide et un mot de passe d’au moins 6 caractères.');
+        return;
+      }
+
+      try {
+        const uid = await createUserAccount({ nom, email, password });
+        if (role === 'leader') await setMemberRole(uid, 'leader');
+        if (groupId) await setMemberGroup(uid, groupId);
+        message(
+          'success',
+          role === 'leader'
+            ? 'Compte leader créé : il pourra créer son équipe lors de sa connexion.'
+            : `Compte membre créé pour ${email}.`,
+        );
+        accountForm.reset();
+        if (accountGroup) accountGroup.disabled = false;
+        await loadAdminData();
+      } catch (error) {
+        message('error', firebaseErrorMessage(error));
+      }
+    });
+
+    /* ----------------------------------------------------------- Leader --- */
+
+    const teamCreate = document.querySelector<HTMLElement>('[data-team-create]');
+    const teamManage = document.querySelector<HTMLElement>('[data-team-manage]');
+    const teamForm = document.querySelector<HTMLFormElement>('[data-team-form]');
+    const teamNom = document.querySelector<HTMLInputElement>('[data-team-nom]');
+    const renameForm = document.querySelector<HTMLFormElement>('[data-rename-form]');
+    const renameNom = document.querySelector<HTMLInputElement>('[data-rename-nom]');
+    const leaderCreateForm = document.querySelector<HTMLFormElement>('[data-leader-create-form]');
+    const leaderAddForm = document.querySelector<HTMLFormElement>('[data-leader-add-form]');
+    const leaderAddSelect = document.querySelector<HTMLSelectElement>('[data-leader-add-select]');
+    const leaderMembersList = document.querySelector<HTMLElement>('[data-leader-members-list]');
+    const leaderMembersEmpty = document.querySelector<HTMLElement>('[data-leader-members-empty]');
+
+    function renderLeaderMembers(members: MemberItem[]): void {
+      clearNode(leaderMembersList);
+      if (leaderMembersEmpty) leaderMembersEmpty.hidden = members.length > 0;
+      members
+        .filter((item) => item.role === 'membre' && item.groupId)
+        .forEach((member) => {
+          const row = el('li', 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-background px-4 py-3');
+          const left = el('div');
+          left.append(el('p', 'text-sm font-medium text-ink', member.nom), el('p', 'mt-1 text-xs text-muted', member.email));
+          const remove = el('button', 'btn-outline px-4 py-2 text-xs border-danger/30 text-danger', 'Retirer du groupe');
+          remove.type = 'button';
+          remove.addEventListener('click', async () => {
+            if (!window.confirm(`Retirer ${member.nom} de votre équipe ?`)) return;
+            remove.disabled = true;
+            try {
+              await setMemberGroup(member.id, null);
+              message('success', `${member.nom} a été retiré de l'équipe.`);
+              await loadLeaderData(memberProfile);
+            } catch (error) {
+              message('error', firebaseErrorMessage(error));
+              remove.disabled = false;
+            }
+          });
+          row.append(left, remove);
+          leaderMembersList?.append(row);
+        });
+    }
+
+    let memberProfile: UserProfile | null = null;
+
+    async function loadLeaderData(active: UserProfile): Promise<void> {
+      memberProfile = active;
+      if (canCreateOwnGroup(active.role, active.groupId)) {
+        if (teamCreate) teamCreate.hidden = false;
+        if (teamManage) teamManage.hidden = true;
+        return;
+      }
+
+      if (teamCreate) teamCreate.hidden = true;
+      if (teamManage) teamManage.hidden = false;
+      const [group, groupMembers, allMembers] = await Promise.all([
+        fetchGroup(active.groupId),
+        active.groupId ? fetchGroupMembers(active.groupId) : Promise.resolve([]),
+        fetchMembers(),
+      ]);
+      setText('[data-leader-group-name]', group ? `Équipe « ${group.nom} »` : 'Votre équipe');
+      if (renameNom && group) renameNom.value = group.nom;
+      renderLeaderMembers(groupMembers);
+
+      const available = allMembers.filter((item) => item.role === 'membre' && !item.groupId);
+      if (leaderAddSelect) {
+        const current = leaderAddSelect.value;
+        leaderAddSelect.replaceChildren(el('option', '', 'Choisir un membre'));
+        const first = leaderAddSelect.querySelector('option');
+        if (first) first.value = '';
+        available.forEach((item) => {
+          const option = el('option', '', `${item.nom} · ${item.email}`);
+          option.value = item.id;
+          leaderAddSelect.append(option);
+        });
+        leaderAddSelect.value = current;
+        leaderAddSelect.disabled = available.length === 0;
+      }
+    }
+
+    teamForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!memberProfile) return;
+      const nom = teamNom?.value.trim() ?? '';
+      if (nom.length < 2) {
+        message('error', 'Le nom de l'équipe doit contenir au moins 2 caractères.');
+        return;
+      }
+      try {
+        await createLeaderGroup(memberProfile, nom);
+        message('success', `Équipe « ${nom} » créée. Vous en êtes le responsable.`);
+        teamForm.reset();
+        const updated = await fetchProfile(memberProfile.id);
+        if (updated) await loadLeaderData(updated);
+      } catch (error) {
+        message('error', firebaseErrorMessage(error));
+      }
+    });
+
+    renameForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!memberProfile?.groupId) return;
+      const nom = renameNom?.value.trim() ?? '';
+      if (nom.length < 2) {
+        message('error', 'Le nom de l'équipe doit contenir au moins 2 caractères.');
+        return;
+      }
+      try {
+        await renameGroup(memberProfile.groupId, nom);
+        message('success', 'Nom de l’équipe mis à jour.');
+        await loadLeaderData(memberProfile);
+      } catch (error) {
+        message('error', firebaseErrorMessage(error));
+      }
+    });
+
+    leaderCreateForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!memberProfile?.groupId) return;
+      const nom = document.querySelector<HTMLInputElement>('[data-leader-member-nom]')?.value.trim() ?? '';
+      const email = document.querySelector<HTMLInputElement>('[data-leader-member-email]')?.value.trim() ?? '';
+      const password = document.querySelector<HTMLInputElement>('[data-leader-member-password]')?.value ?? '';
+      if (nom.length < 2 || !email || password.length < 6) {
+        message('error', 'Renseignez un nom, un e-mail valide et un mot de passe d’au moins 6 caractères.');
+        return;
+      }
+      try {
+        const uid = await createUserAccount({ nom, email, password });
+        await setMemberGroup(uid, memberProfile.groupId);
+        message('success', `Compte créé et ajouté à votre équipe : ${email}`);
+        leaderCreateForm.reset();
+        await loadLeaderData(memberProfile);
+      } catch (error) {
+        message('error', firebaseErrorMessage(error));
+      }
+    });
+
+    leaderAddForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!memberProfile?.groupId || !leaderAddSelect?.value) {
+        message('error', 'Choisissez un membre à ajouter.');
+        return;
+      }
+      try {
+        await setMemberGroup(leaderAddSelect.value, memberProfile.groupId);
+        message('success', 'Membre ajouté à votre équipe.');
+        await loadLeaderData(memberProfile);
+      } catch (error) {
+        message('error', firebaseErrorMessage(error));
+      }
+    });
+
+    /* ------------------------------------------------------------ Guard --- */
+
+    requireDashboardAuth(
+      'dashboard-gestion',
+      (active) => {
+        const admin = active.role === 'admin';
+        const leader = active.role === 'leader';
+
+        if (!canManageMembers(active.role)) {
+          if (denied) denied.hidden = false;
+          return;
+        }
+
+        setText(
+          '[data-intro]',
+          admin
+            ? 'Administrateur : barèmes, groupes, comptes et rôles de tous les membres.'
+            : 'Leader : créez votre équipe, ajoutez des membres et gérez votre groupe.',
+        );
+
+        if (adminPanel) adminPanel.hidden = !admin;
+        if (leaderPanel) leaderPanel.hidden = !leader;
+
+        if (admin) {
+          const deny = (selector: string) => {
+            const node = document.querySelector<HTMLElement>(selector);
+            if (node) node.hidden = true;
+          };
+          if (!canManageActivityTypes(active.role)) deny('[data-admin-types]');
+          if (!canManageAllGroups(active.role)) deny('[data-admin-groups]');
+          if (!canCreateLeader(active.role)) {
+            const option = accountRole?.querySelector<HTMLOptionElement>('option[value="leader"]');
+            if (option) option.remove();
+          }
+          if (!canChangeRole(active.role)) deny('[data-admin-members]');
+
+          void loadAdminData().catch((error: unknown) => message('error', firebaseErrorMessage(error)));
+          return;
+        }
+
+        void loadLeaderData(active).catch((error: unknown) => message('error', firebaseErrorMessage(error)));
+      },
+      (error) => message('error', firebaseErrorMessage(error)),
+    );
+  </script>
+</DashboardLayout>
