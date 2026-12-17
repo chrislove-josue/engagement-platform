@@ -3,6 +3,7 @@ import { Linking, Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { asDate, colors } from '@engagement/shared';
+import { canManageEvents, needsGroupForValidation } from '@engagement/shared';
 
 import { firebaseErrorMessage, useAuth } from '../../src/auth-context';
 import { confirmAction } from '../../src/confirm';
@@ -172,9 +173,9 @@ function EventCard({
 export default function AgendaScreen() {
   const { profile } = useAuth();
   const events = useUpcomingEvents();
-  const canCreate = profile?.role === 'validateur' || profile?.role === 'admin';
-  const canManage = profile?.role === 'admin';
-  const lacksGroup = profile?.role === 'validateur' && !profile?.groupId;
+  const canCreate = canManageEvents(profile?.role);
+  const canManage = canManageEvents(profile?.role);
+  const lacksGroup = needsGroupForValidation(profile?.role) && !profile?.groupId;
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -342,7 +343,7 @@ export default function AgendaScreen() {
       {canCreate && lacksGroup ? (
         <Banner
           icon="information-circle-outline"
-          text="Votre compte responsable n’est rattaché à aucun groupe. Demandez à un administrateur de vous affecter un groupe pour publier des rencontres."
+          text="Votre compte n'est rattache a aucun groupe. Creez votre equipe ou contactez un administrateur pour publier des rencontres."
           tone="warning"
         />
       ) : null}

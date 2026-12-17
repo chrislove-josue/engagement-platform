@@ -1,0 +1,173 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import Icon from '../../components/Icon.astro';
+---
+
+<DashboardLayout
+  title="Validation"
+  description="Validez ou rejetez les déclarations de votre groupe avec le même barème que l'application."
+  section="Responsabilité"
+>
+  <p class="text-sm leading-relaxed text-muted" data-scope>Chargement de votre périmètre…</p>
+
+  <section class="mt-5 hidden rounded-xl border border-pending/30 bg-pending/10 px-4 py-4 text-sm text-pending" data-denied role="alert">
+    Cette section est réservée aux responsables, leaders et administrateurs. Un responsable ou un leader doit appartenir à un groupe pour valider des déclarations.
+  </section>
+
+  <p class="mt-5 hidden rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" data-page-error role="alert"></p>
+  <p class="mt-5 hidden rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success" data-page-success role="status"></p>
+
+  <section class="card mt-6 p-6">
+    <div class="flex items-center gap-2">
+      <span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/5 text-primary">
+        <Icon name="check" size={16} />
+      </span>
+      <h2 class="font-display text-lg font-semibold">Déclarations en attente</h2>
+    </div>
+    <ul class="mt-4 space-y-3" data-queue-list></ul>
+    <p class="mt-4 text-sm text-muted" data-queue-empty hidden>Aucune déclaration en attente de validation.</p>
+  </section>
+
+  <section class="card mt-6 p-6">
+    <h2 class="font-display text-lg font-semibold">Barème en vigueur</h2>
+    <ul class="mt-4 grid gap-3 sm:grid-cols-2" data-bareme-list></ul>
+    <p class="mt-4 text-sm text-muted" data-bareme-empty hidden>Aucun barème actif disponible.</p>
+  </section>
+
+  <script>
+    import { canValidate, isAdmin, needsGroupForValidation } from '@engagement/shared';
+
+    import { firebaseErrorMessage, requireDashboardAuth, type UserProfile } from '../../lib/dashboard-auth';
+    import {
+      activityLabel,
+      approveSubmission,
+      fetchActivityTypes,
+      fetchGroup,
+      fetchValidationQueue,
+      rejectSubmission,
+      type ActivityType,
+      type Submission,
+    } from '../../lib/dashboard-db';
+    import { clearNode, el, formatDashboardDate, setText, showMessage } from '../../lib/dashboard-dom';
+
+    const errorNode = document.querySelector<HTMLElement>('[data-page-error]');
+    const successNode = document.querySelector<HTMLElement>('[data-page-success]');
+    const denied = document.querySelector<HTMLElement>('[data-denied]');
+    const queueList = document.querySelector<HTMLElement>('[data-queue-list]');
+    const queueEmpty = document.querySelector<HTMLElement>('[data-queue-empty]');
+    const baremeList = document.querySelector<HTMLElement>('[data-bareme-list]');
+    const baremeEmpty = document.querySelector<HTMLElement>('[data-bareme-empty]');
+
+    let bareme: ActivityType[] = [];
+
+    function message(kind: 'error' | 'success', text: string): void {
+      showMessage(errorNode, successNode, kind, text);
+    }
+
+    function pointsFor(typeId: string): number {
+      return bareme.find((item) => item.id === typeId)?.points ?? 0;
+    }
+
+    function renderBareme(): void {
+      clearNode(baremeList);
+      const actifs = bareme.filter((item) => item.actif);
+      if (baremeEmpty) baremeEmpty.hidden = actifs.length > 0;
+      actifs.forEach((item) => {
+        const row = el('li', 'flex items-center justify-between gap-3 rounded-xl bg-background px-4 py-3');
+        row.append(
+          el('span', 'text-sm text-ink', item.libelle),
+          el('span', 'text-xs font-semibold text-primary', `${item.points} pts`),
+        );
+        baremeList?.append(row);
+      });
+    }
+
+    function renderQueue(items: Submission[]): void {
+      clearNode(queueList);
+      if (queueEmpty) queueEmpty.hidden = items.length > 0;
+
+      items.forEach((item) => {
+        const points = pointsFor(item.typeId);
+        const row = el('li', 'rounded-xl border border-line bg-background p-4');
+        const title = el('p', 'text-sm font-semibold text-ink', `${item.auteurNom} · ${activityLabel(item.typeId)}`);
+        const meta = el('p', 'mt-1 text-xs text-muted', formatDashboardDate(item.createdAt));
+        const content = el(
+          'p',
+          'mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink',
+          item.contenu.length > 320 ? `${item.contenu.slice(0, 320)}…` : item.contenu,
+        );
+        const actions = el('div', 'mt-4 flex flex-wrap gap-2');
+
+        const approve = el('button', 'btn-primary px-4 py-2 text-xs', `Valider${points > 0 ? ` · +${points} pts` : ''}`);
+        approve.type = 'button';
+        approve.addEventListener('click', async () => {
+          if (!window.confirm(`Valider la déclaration de ${item.auteurNom} ?${points > 0 ? ` ${points} points seront attribués.` : ''}`)) return;
+          approve.disabled = true;
+          try {
+            const awarded = await approveSubmission(profile, item);
+            message('success', `Déclaration validée : ${awarded} points attribués.`);
+            await loadQueue(profile);
+          } catch (error) {
+            message('error', firebaseErrorMessage(error));
+            approve.disabled = false;
+          }
+        });
+
+        const reject = el('button', 'btn-outline px-4 py-2 text-xs border-danger/30 text-danger', 'Rejeter');
+        reject.type = 'button';
+        reject.addEventListener('click', async () => {
+          if (!window.confirm(`Rejeter la déclaration de ${item.auteurNom} ?`)) return;
+          reject.disabled = true;
+          try {
+            await rejectSubmission(profile, item);
+            message('success', 'Déclaration rejetée.');
+            await loadQueue(profile);
+          } catch (error) {
+            message('error', firebaseErrorMessage(error));
+            reject.disabled = false;
+          }
+        });
+
+        actions.append(approve, reject);
+        row.append(title, meta, content, actions);
+        queueList?.append(row);
+      });
+    }
+
+    // Profil courant, mis à jour par le guard avant tout rendu de la file.
+    let profile: import('../../lib/dashboard-auth').UserProfile | null = null;
+
+    async function loadQueue(active: NonNullable<typeof profile>): Promise<void> {
+      const items = await fetchValidationQueue(active);
+      renderQueue(items);
+    }
+
+    requireDashboardAuth(
+      'dashboard-validation',
+      (active) => {
+        profile = active;
+        if (!canValidate(active.role) || (needsGroupForValidation(active.role) && !active.groupId)) {
+          if (denied) denied.hidden = false;
+          return;
+        }
+
+        void (async () => {
+          const [types, group] = await Promise.all([
+            fetchActivityTypes(),
+            fetchGroup(active.groupId),
+          ]);
+          bareme = types;
+          renderBareme();
+          setText(
+            '[data-scope]',
+            isAdmin(active.role)
+              ? 'Administrateur : vous voyez les déclarations en attente de tous les groupes.'
+              : `Vous validez les déclarations du groupe « ${group?.nom ?? active.groupId} ».`,
+          );
+          await loadQueue(active);
+        })().catch((error: unknown) => message('error', firebaseErrorMessage(error)));
+      },
+      (error) => message('error', firebaseErrorMessage(error)),
+    );
+  </script>
+</DashboardLayout>
