@@ -213,6 +213,7 @@ function isCurrent(href: string): boolean {
             }
           </div>
         </nav>
+        </div>
       </main>
     </div>
 
@@ -225,6 +226,7 @@ function isCurrent(href: string): boolean {
 
     <script>
       import { formatPoints } from '@engagement/shared';
+      import { sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth';
 
       import {
         canAccessDashboardSection,
@@ -233,15 +235,37 @@ function isCurrent(href: string): boolean {
         roleLabels,
         signOut,
       } from '../lib/dashboard-auth';
-      import { setText, showMessage } from '../lib/dashboard-dom';
+      import { showMessage, setText } from '../lib/dashboard-dom';
+      import { getFirebaseAuth } from '../lib/firebase';
 
-      const message = document.querySelector<HTMLElement>('[data-layout-message]');
+      const gate = document.querySelector<HTMLElement>('[data-login-gate]');
+      const content = document.querySelector<HTMLElement>('[data-dashboard-content]');
       const links = document.querySelectorAll<HTMLElement>('[data-dashboard-link]');
       const signoutButtons = document.querySelectorAll<HTMLButtonElement>('[data-dashboard-signout]');
+      const loginForm = document.querySelector<HTMLFormElement>('[data-login-form]');
+      const loginError = document.querySelector<HTMLElement>('[data-login-error]');
+      const loginInfo = document.querySelector<HTMLElement>('[data-login-info]');
+      const loginSubmit = document.querySelector<HTMLButtonElement>('[data-login-submit]');
+      const loginSubmitLabel = document.querySelector<HTMLElement>('[data-login-submit-label]');
+      const forgotButton = document.querySelector<HTMLButtonElement>('[data-forgot-password]');
+
+      function loginMessage(kind: 'error' | 'info', text: string): void {
+        showMessage(loginError, loginInfo, kind, text);
+      }
+
+      function showGate(): void {
+        if (gate) gate.hidden = false;
+        if (content) content.hidden = true;
+        links.forEach((link) => {
+          link.hidden = true;
+        });
+      }
 
       requireDashboardAuth(
         'layout',
         (profile) => {
+          if (gate) gate.hidden = true;
+          if (content) content.hidden = false;
           setText('[data-dashboard-name]', profile.nom);
           setText('[data-dashboard-meta]', `${roleLabels[profile.role]} · ${formatPoints(profile.totalPoints)} pts`);
           links.forEach((link) => {
@@ -249,8 +273,58 @@ function isCurrent(href: string): boolean {
           });
           document.body.dataset.dashboardReady = 'true';
         },
-        (error) => showMessage(message, message, 'error', error),
+        (error) => loginMessage('error', error),
+        () => {
+          showGate();
+          if (getFirebaseAuth()?.currentUser) {
+            loginMessage('error', 'Votre profil est introuvable. Contactez un administrateur.');
+          }
+        },
       );
+
+      loginForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = loginForm.querySelector<HTMLInputElement>('[name="email"]')?.value.trim() ?? '';
+        const password = loginForm.querySelector<HTMLInputElement>('[name="password"]')?.value ?? '';
+        if (!email || !password) {
+          loginMessage('error', 'Renseignez une adresse e-mail valide et votre mot de passe.');
+          return;
+        }
+        const auth = getFirebaseAuth();
+        if (!auth) {
+          loginMessage('error', 'La connexion n’est pas configurée sur cet environnement.');
+          return;
+        }
+        if (loginSubmit) loginSubmit.disabled = true;
+        if (loginSubmitLabel) loginSubmitLabel.textContent = 'Connexion…';
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+          // watchAuth bascule automatiquement sur le tableau de bord.
+        } catch (error) {
+          loginMessage('error', firebaseErrorMessage(error));
+          if (loginSubmit) loginSubmit.disabled = false;
+          if (loginSubmitLabel) loginSubmitLabel.textContent = 'Se connecter';
+        }
+      });
+
+      forgotButton?.addEventListener('click', async () => {
+        const email = loginForm?.querySelector<HTMLInputElement>('[name="email"]')?.value.trim() ?? '';
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          loginMessage('error', 'Saisissez votre adresse e-mail avant de demander une réinitialisation.');
+          return;
+        }
+        const auth = getFirebaseAuth();
+        if (!auth) {
+          loginMessage('error', 'La connexion n’est pas configurée sur cet environnement.');
+          return;
+        }
+        try {
+          await sendPasswordResetEmail(auth, email);
+          loginMessage('info', 'Un lien de réinitialisation a été envoyé à cette adresse.');
+        } catch (error) {
+          loginMessage('error', firebaseErrorMessage(error));
+        }
+      });
 
       signoutButtons.forEach((button) => {
         button.addEventListener('click', async () => {
@@ -258,7 +332,7 @@ function isCurrent(href: string): boolean {
           try {
             await signOut();
           } catch (error) {
-            showMessage(message, message, 'error', firebaseErrorMessage(error));
+            loginMessage('error', firebaseErrorMessage(error));
             button.disabled = false;
           }
         });
