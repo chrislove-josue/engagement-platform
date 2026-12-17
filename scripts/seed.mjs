@@ -13,6 +13,7 @@
  *   --group "Nom du groupe"   Crée (ou met à jour) un groupe avec un identifiant déterministe.
  *   --admin email@exemple.fr  Promeut le compte en administrateur (crée son profil si besoin).
  *   --validator email@...     Promeut le compte en responsable et le rattache au groupe indiqué.
+ *   --leader email@...        Promeut le compte en leader ; avec --group, l'y rattache.
  *   --dry-run                 Affiche les opérations sans rien écrire.
  */
 import { readFileSync } from 'node:fs';
@@ -34,7 +35,7 @@ const DEFAULT_GROUP_ID = 'groupe_pilote';
 const DEFAULT_GROUP_NAME = 'Groupe pilote';
 
 function parseArgs(argv) {
-  const options = { groups: [], admins: [], validators: [], dryRun: false, help: false };
+  const options = { groups: [], admins: [], validators: [], leaders: [], dryRun: false, help: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--dry-run') options.dryRun = true;
@@ -42,6 +43,7 @@ function parseArgs(argv) {
     else if (arg === '--group') options.groups.push(argv[(index += 1)] ?? '');
     else if (arg === '--admin') options.admins.push(argv[(index += 1)] ?? '');
     else if (arg === '--validator') options.validators.push(argv[(index += 1)] ?? '');
+    else if (arg === '--leader') options.leaders.push(argv[(index += 1)] ?? '');
     else throw new Error(`Option inconnue : ${arg}`);
   }
   return options;
