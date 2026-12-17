@@ -88,10 +88,25 @@ service cloud.firestore {
         && get(userPath(uid)).data.responsableUid == authUid();
     }
 
+    // Variante pour les écritures : le profil du leader est dans le même batch.
+    function supervisedLeaderAfter(uid) {
+      return isResponsable()
+        && uid != authUid()
+        && existsAfter(userPath(uid))
+        && getAfter(userPath(uid)).data.role == 'leader'
+        && getAfter(userPath(uid)).data.responsableUid == authUid();
+    }
+
     function canReviewSubmission(uid, groupId) {
       return isAdmin()
         || (isGroupValidator() && sameGroup(groupId))
         || supervisedLeader(uid);
+    }
+
+    function canReviewSubmissionAfter(uid, groupId) {
+      return isAdmin()
+        || (isGroupValidator() && sameGroup(groupId))
+        || supervisedLeaderAfter(uid);
     }
 
     function exactKeys(keys) {
@@ -159,7 +174,11 @@ service cloud.firestore {
           && userId != authUid()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalPoints'])
           && request.resource.data.totalPoints > resource.data.totalPoints
-          && (isAdmin() || isGroupValidator() || supervisedLeader(userId)));
+          && (isAdmin()
+            || isGroupValidator()
+            || (isResponsable()
+              && resource.data.role == 'leader'
+              && resource.data.responsableUid == authUid())));
 
       allow delete: if isAdmin();
     }
@@ -257,7 +276,7 @@ service cloud.firestore {
             && request.resource.data.pointsAttribues
               == get(activityTypePath(resource.data.typeId)).data.points
             && request.resource.data.pointsAttribues > 0
-            && canReviewSubmission(resource.data.uid, resource.data.groupId)
+            && canReviewSubmissionAfter(resource.data.uid, resource.data.groupId)
             // Journal des points créé dans le même batch
             && existsAfter(/databases/$(database)/documents/pointsLedger/$(submissionId))
             && getAfter(/databases/$(database)/documents/pointsLedger/$(submissionId)).data.uid
@@ -279,7 +298,7 @@ service cloud.firestore {
               .hasOnly(['statut', 'validePar', 'valideLe'])
             && request.resource.data.validePar == authUid()
             && request.resource.data.valideLe == request.time
-            && canReviewSubmission(resource.data.uid, resource.data.groupId))
+            && canReviewSubmissionAfter(resource.data.uid, resource.data.groupId))
         );
 
       // Le membre peut corriger le texte de son rapport avant validation.
@@ -322,7 +341,7 @@ service cloud.firestore {
           )).data.points
         && (isAdmin()
           || sameGroup(getAfter(/databases/$(database)/documents/submissions/$(entryId)).data.groupId)
-          || supervisedLeader(getAfter(/databases/$(database)/documents/submissions/$(entryId)).data.uid))
+          || supervisedLeaderAfter(getAfter(/databases/$(database)/documents/submissions/$(entryId)).data.uid))
         // Le cumul doit être exactement incrémenté du montant du journal
         && getAfter(userPath(request.resource.data.uid)).data.totalPoints
           == get(userPath(request.resource.data.uid)).data.totalPoints
