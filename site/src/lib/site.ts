@@ -23,7 +23,7 @@ export const NAV = [
   { href: '/actualites', label: 'Actualités' },
   { href: '/contact', label: 'Contact' },
   { href: '/connexion', label: 'Connexion' },
-  { href: '/tableau-de-bord/', label: 'Mon espace' },
+  { href: '/tableau-de-bord', label: 'Mon espace' },
 ] as const;
 
 export function isActive(pathname: string, href: string): boolean {

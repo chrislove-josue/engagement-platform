@@ -126,7 +126,7 @@ const configured = isFirebaseConfigured();
         </ul>
 
         <a
-          href="/tableau-de-bord/"
+          href="/tableau-de-bord"
           class="btn-primary mt-7 w-full sm:w-auto"
           data-dashboard-link
           hidden
@@ -290,7 +290,7 @@ const configured = isFirebaseConfigured();
               );
               return;
             }
-            window.location.assign('/tableau-de-bord/');
+            window.location.assign('/tableau-de-bord');
           })
           .catch((error: unknown) => {
             if (auth.currentUser?.uid !== user.uid) return;
