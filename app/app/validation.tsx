@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -143,12 +143,12 @@ export default function ValidationScreen() {
             <Ionicons name="shield-checkmark-outline" size={18} color={colors.success} />
           </View>
           <View>
-            <AppText variant="caption" tone="muted">
-              {profile.role === 'admin' ? 'Portee' : 'Groupe'}
-            </AppText>
-            <AppText variant="label" numberOfLines={1} style={{ maxWidth: 110 }}>
-              {profile.role === 'admin' ? 'Tous les groupes' : 'Mon groupe'}
-            </AppText>
+                          <AppText variant="caption" tone="muted">
+                {profile.role === 'admin' ? 'Portée' : isResponsable(profile.role) ? 'Périmètre' : 'Groupe'}
+              </AppText>
+              <AppText variant="label" numberOfLines={1} style={{ maxWidth: 110 }}>
+                {scopeLabel}
+              </AppText>
           </View>
         </Card>
       </View>

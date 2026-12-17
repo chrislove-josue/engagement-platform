@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -14,6 +14,7 @@ import {
   fetchGroups,
   saveActivityType,
   setMemberGroup,
+  setMemberResponsable,
   setMemberRole,
   subscribeMembers,
   updateGroupName,
@@ -38,7 +39,7 @@ import {
   typefaces,
 } from '../ui';
 
-const ROLES: Role[] = ['membre', 'validateur', 'leader', 'admin'];
+const ROLES: Role[] = ['membre', 'validateur', 'leader', 'responsable', 'admin'];
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export default function GestionScreen() {
