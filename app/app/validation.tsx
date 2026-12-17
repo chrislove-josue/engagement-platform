@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { asDate, colors, formatPoints, formatShortDate } from '@engagement/shared';
-import { canValidate, needsGroupForValidation } from '@engagement/shared';
+import { canValidate, isResponsable, needsGroupForValidation } from '@engagement/shared';
 
 import { firebaseErrorMessage, useAuth } from '../src/auth-context';
 import { confirmAction } from '../src/confirm';
@@ -53,6 +53,11 @@ export default function ValidationScreen() {
   }
 
   const lacksGroup = needsGroupForValidation(profile.role) && !profile.groupId;
+  const scopeLabel = isResponsable(profile.role)
+    ? 'Mes leaders'
+    : profile.role === 'admin'
+      ? 'Tous les groupes'
+      : 'Mon groupe';
   const typeById = new Map(types.items.map((item) => [item.id, item]));
 
   const runAction = async (submission: Submission, action: 'approve' | 'reject') => {

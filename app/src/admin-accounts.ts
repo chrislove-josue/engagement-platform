@@ -48,6 +48,7 @@ export async function createMemberAccount(input: {
       nom: cleanName,
       email: credential.user.email ?? cleanEmail,
       groupId: null,
+      responsableUid: null,
       role: 'membre',
       totalPoints: 0,
       createdAt: serverTimestamp(),

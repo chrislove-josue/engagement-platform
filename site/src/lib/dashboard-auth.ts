@@ -19,23 +19,35 @@ export type UserProfile = UserDoc & { id: string };
 
 export const roleLabels: Record<Role, string> = {
   membre: 'Membre',
-  validateur: 'Responsable',
+  validateur: 'Validateur',
   leader: 'Leader',
+  responsable: 'Responsable',
   admin: 'Administrateur',
 };
 
-export type DashboardSectionRule = 'all' | 'validation' | 'gestion';
+export type DashboardSectionRule = 'all' | 'declaration' | 'events' | 'validation' | 'gestion';
 
 /** Applique les mêmes règles que le mobile pour afficher ou masquer une section. */
 export function canAccessDashboardSection(
   profile: UserProfile,
   rule: DashboardSectionRule | string | undefined,
 ): boolean {
+  if (rule === 'declaration') {
+    // Le responsable ne déclare pas d'activité.
+    return profile.role !== 'responsable';
+  }
+  if (rule === 'events') {
+    // Le responsable ne gère/consulte pas l'agenda opérationnel.
+    return profile.role !== 'responsable';
+  }
   if (rule === 'validation') {
     const noGroup = needsGroupForValidation(profile.role) && !profile.groupId;
     return canValidate(profile.role) && !noGroup;
   }
-  if (rule === 'gestion') return canManageMembers(profile.role);
+  if (rule === 'gestion') {
+    // Admin/leader gèrent leur équipe ; le responsable a une vue validation de ses leaders.
+    return canManageMembers(profile.role) || profile.role === 'responsable';
+  }
   return true;
 }
 

@@ -125,9 +125,10 @@ Le script :
 Options utiles :
 
 ```powershell
-npm run seed -- --validator responsable@exemple.fr --group "Groupe pilote"
-npm run seed -- --leader leader@exemple.fr --group "Groupe pilote"
-npm run seed -- --leader leader@exemple.fr      # sans groupe : il créera son équipe
+npm run seed -- --validator validateur@exemple.fr --group "Groupe pilote"
+npm run seed -- --responsable timao@exemple.fr
+npm run seed -- --leader nestor@exemple.fr --supervisor timao@exemple.fr
+npm run seed -- --leader nestor@exemple.fr      # sans groupe : il créera son équipe
 npm run seed -- --dry-run
 ```
 
@@ -142,12 +143,25 @@ barèmes, groupes, leaders et rôles sans redéploiement.
 | `membre` | Déclare ses activités, consulte ses points et son agenda. |
 | `validateur` | Valide/rejette les déclarations de son groupe et gère son agenda. |
 | `leader` | Crée son équipe, y ajoute/retire des membres, valide et gère les événements de son groupe. |
-| `admin` | Crée des leaders, gère tous les groupes, rôles, barèmes et contenus. |
+| `responsable` | Pilote les leaders qui lui sont rattachés et valide leurs déclarations. |
+| `admin` | Crée des leaders et des responsables, gère tous les groupes, rôles, barèmes et contenus. |
 
-Un compte est toujours créé sans groupe. L’administrateur crée les comptes leaders ;
-chaque leader crée ensuite son équipe depuis l’onglet **Gestion** ou le tableau de
-bord web, puis ajoute ses membres. Les règles Firestore garantissent qu’un leader
-ne peut agir que sur son propre groupe.
+Un compte est toujours créé sans groupe. L’administrateur crée les comptes leaders
+et responsables ; il rattache chaque leader à un responsable (champ
+`responsableUid`). Le responsable général (par exemple Timao) valide les
+déclarations des leaders qu’il pilote ; chaque leader valide ensuite celles des
+membres de son équipe. Les leaders créent leur équipe depuis l’onglet **Gestion**
+ou le tableau de bord web, puis ajoutent leurs membres. Les règles Firestore
+garantissent qu’un leader ne peut agir que sur son propre groupe et qu’un
+responsable ne voit que les leaders rattachés à lui.
+
+Après l’ajout de ce niveau hiérarchique, exécuter une fois la migration des
+anciens documents :
+
+```powershell
+npm run migrate:responsable -- --dry-run
+npm run migrate:responsable -- --supervisor timao@exemple.fr
+```
 
 ## 7. Site vitrine
 

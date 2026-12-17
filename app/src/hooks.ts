@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Unsubscribe } from 'firebase/firestore';
 
+import { needsGroupForValidation } from '@engagement/shared';
+
 import type { UserProfile } from './auth-context';
 import { firebaseErrorMessage } from './auth-context';
 import {
@@ -102,7 +104,10 @@ export function useValidationQueue(profile: UserProfile | null) {
   return useSubscribed<Submission>(
     (onChange, onError) => {
       if (!profile) return () => undefined;
-      if ((profile.role === 'validateur' || profile.role === 'leader') && !profile.groupId) {
+      if (needsGroupForValidation(profile.role) && !profile.groupId) {
+        return () => undefined;
+      }
+      if (profile.role === 'responsable' && !profile.id) {
         return () => undefined;
       }
       return subscribeValidationQueue(profile, onChange, onError);

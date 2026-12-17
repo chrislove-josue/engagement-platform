@@ -97,6 +97,7 @@ export async function declareActivity(input: {
       uid: input.profile.id,
       auteurNom: input.profile.nom,
       groupId: input.profile.groupId,
+      responsableUid: input.profile.role === 'leader' ? (input.profile.responsableUid ?? null) : null,
       typeId: input.type.id,
       contenu: input.contenu.trim(),
       statut: 'en_attente',
@@ -172,11 +173,17 @@ export function subscribeValidationQueue(
   const constraints =
     profile.role === 'admin'
       ? [where('statut', '==', 'en_attente'), limit(100)]
-      : [
-          where('groupId', '==', profile.groupId),
-          where('statut', '==', 'en_attente'),
-          limit(100),
-        ];
+      : profile.role === 'responsable'
+        ? [
+            where('responsableUid', '==', profile.id),
+            where('statut', '==', 'en_attente'),
+            limit(100),
+          ]
+        : [
+            where('groupId', '==', profile.groupId),
+            where('statut', '==', 'en_attente'),
+            limit(100),
+          ];
 
   return onSnapshot(
     query(base, ...constraints),

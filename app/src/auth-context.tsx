@@ -134,6 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         nom: cleanName,
         email: credential.user.email ?? email.trim(),
         groupId: null,
+        responsableUid: null,
         role: 'membre',
         totalPoints: 0,
         createdAt: serverTimestamp(),

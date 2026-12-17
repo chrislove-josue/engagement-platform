@@ -12,8 +12,10 @@
  * Options :
  *   --group "Nom du groupe"   Crée (ou met à jour) un groupe avec un identifiant déterministe.
  *   --admin email@exemple.fr  Promeut le compte en administrateur (crée son profil si besoin).
- *   --validator email@...     Promeut le compte en responsable et le rattache au groupe indiqué.
+ *   --validator email@...     Promeut le compte en validateur et le rattache au groupe indiqué.
+ *   --responsable email@...   Promeut le compte en responsable général (sans groupe).
  *   --leader email@...        Promeut le compte en leader ; avec --group, l'y rattache.
+ *   --supervisor email@...    Responsable général rattaché aux leaders créés dans la même commande.
  *   --dry-run                 Affiche les opérations sans rien écrire.
  */
 import { readFileSync } from 'node:fs';
@@ -35,7 +37,16 @@ const DEFAULT_GROUP_ID = 'groupe_pilote';
 const DEFAULT_GROUP_NAME = 'Groupe pilote';
 
 function parseArgs(argv) {
-  const options = { groups: [], admins: [], validators: [], leaders: [], dryRun: false, help: false };
+  const options = {
+    groups: [],
+    admins: [],
+    validators: [],
+    responsables: [],
+    leaders: [],
+    supervisor: '',
+    dryRun: false,
+    help: false,
+  };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--dry-run') options.dryRun = true;
@@ -43,7 +54,9 @@ function parseArgs(argv) {
     else if (arg === '--group') options.groups.push(argv[(index += 1)] ?? '');
     else if (arg === '--admin') options.admins.push(argv[(index += 1)] ?? '');
     else if (arg === '--validator') options.validators.push(argv[(index += 1)] ?? '');
+    else if (arg === '--responsable') options.responsables.push(argv[(index += 1)] ?? '');
     else if (arg === '--leader') options.leaders.push(argv[(index += 1)] ?? '');
+    else if (arg === '--supervisor') options.supervisor = argv[(index += 1)] ?? '';
     else throw new Error(`Option inconnue : ${arg}`);
   }
   return options;
@@ -109,6 +122,7 @@ async function ensureUserProfile(db, auth, email, options) {
         nom,
         email: user.email ?? email,
         groupId: options.groupId ?? null,
+        responsableUid: options.responsableUid ?? null,
         role: options.role,
         totalPoints: 0,
         createdAt: FieldValue.serverTimestamp(),
@@ -117,7 +131,8 @@ async function ensureUserProfile(db, auth, email, options) {
   } else if (!options.dryRun) {
     await ref.update({
       role: options.role,
-      ...(options.groupId ? { groupId: options.groupId } : {}),
+      ...('groupId' in options ? { groupId: options.groupId ?? null } : {}),
+      ...('responsableUid' in options ? { responsableUid: options.responsableUid ?? null } : {}),
     });
     console.log(`  ↻ profil mis à jour pour ${email} (rôle ${options.role})`);
   }
@@ -134,8 +149,10 @@ async function main() {
         '',
         '  --group "Nom"        Crée le groupe (identifiant déterministe).',
         '  --admin email        Promeut le compte en administrateur.',
-        '  --validator email    Promeut le compte en responsable (avec --group).',
+        '  --validator email    Promeut le compte en validateur (avec --group).',
+        '  --responsable email  Promeut le compte en responsable général (sans groupe).',
         '  --leader email       Promeut le compte en leader (avec --group si fourni).',
+        '  --supervisor email   Responsable général des leaders de cette commande.',
         '  --dry-run            Simule sans écrire.',
         '',
         'Variables : GOOGLE_APPLICATION_CREDENTIALS, FIREBASE_PROJECT_ID.',
@@ -219,12 +236,33 @@ async function main() {
     }
   }
 
+  if (options.responsables.length > 0) {
+    console.log('\nResponsables généraux :');
+    for (const email of options.responsables) {
+      await ensureUserProfile(db, auth, email.trim(), {
+        role: 'responsable',
+        groupId: null,
+        responsableUid: null,
+      });
+    }
+  }
+
+  let supervisorUid = null;
+  if (options.supervisor.trim()) {
+    try {
+      supervisorUid = (await auth.getUserByEmail(options.supervisor.trim())).uid;
+    } catch {
+      throw new Error(`Responsable introuvable : ${options.supervisor}`);
+    }
+  }
+
   if (options.leaders.length > 0) {
     console.log('\nLeaders :');
     for (const email of options.leaders) {
       await ensureUserProfile(db, auth, email.trim(), {
         role: 'leader',
         groupId: groupIds[0] ?? null,
+        responsableUid: supervisorUid,
       });
     }
   }
