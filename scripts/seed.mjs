@@ -135,6 +135,7 @@ async function main() {
         '  --group "Nom"        Crée le groupe (identifiant déterministe).',
         '  --admin email        Promeut le compte en administrateur.',
         '  --validator email    Promeut le compte en responsable (avec --group).',
+        '  --leader email       Promeut le compte en leader (avec --group si fourni).',
         '  --dry-run            Simule sans écrire.',
         '',
         'Variables : GOOGLE_APPLICATION_CREDENTIALS, FIREBASE_PROJECT_ID.',
@@ -214,6 +215,16 @@ async function main() {
       await ensureUserProfile(db, auth, email.trim(), {
         role: 'validateur',
         groupId: groupIds[0] ?? DEFAULT_GROUP_ID,
+      });
+    }
+  }
+
+  if (options.leaders.length > 0) {
+    console.log('\nLeaders :');
+    for (const email of options.leaders) {
+      await ensureUserProfile(db, auth, email.trim(), {
+        role: 'leader',
+        groupId: groupIds[0] ?? null,
       });
     }
   }
