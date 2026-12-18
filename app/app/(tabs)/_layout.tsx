@@ -64,7 +64,7 @@ export default function TabsLayout() {
   }
 
   const showValidation = canValidate(profile.role) && !(needsGroupForValidation(profile.role) && !profile.groupId);
-  const showGestion = canManageMembers(profile.role);
+  const showGestion = canManageMembers(profile.role) || isResponsable(profile.role);
   const showDeclarer = !isResponsable(profile.role);
   const showAgenda = !isResponsable(profile.role);
 
