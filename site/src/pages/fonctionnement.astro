@@ -55,7 +55,7 @@ const flow = [
 const guarantees = [
   {
     title: 'Validation humaine obligatoire',
-    text: "Aucun point n'est attribué automatiquement. Un responsable valide chaque déclaration, ce qui limite les erreurs et les abus.",
+    text: "Aucun point n'est attribué automatiquement. Un leader valide les déclarations de ses membres, et un coordonnateur valide celles des leaders.",
     icon: 'shield' as const,
   },
   {
@@ -79,7 +79,7 @@ const faq = [
   {
     question: 'Comment mes points sont-ils attribués ?',
     answer:
-      "Vous déclarez une activité depuis l'application. Un validateur de votre groupe vérifie la déclaration. Une fois validée, les points prévus par le barème sont ajoutés à votre cumul et inscrits dans votre historique.",
+      "Vous déclarez une activité depuis l'application. Le leader de votre équipe vérifie la déclaration. Une fois validée, les points prévus par le barème sont ajoutés à votre cumul et inscrits dans votre historique.",
   },
   {
     question: 'Puis-je déclarer plusieurs fois la même activité le même jour ?',
@@ -89,7 +89,7 @@ const faq = [
   {
     question: 'Que se passe-t-il si mon rapport est rejeté ?',
     answer:
-      "Aucun point n'est attribué. Le rejet est visible dans votre historique. Si le rapport était incomplet, vous pourrez le corriger et le soumettre à nouveau le jour suivant, ou contacter votre responsable.",
+      "Aucun point n'est attribué. Le rejet est visible dans votre historique. Si le rapport était incomplet, vous pourrez le corriger et le soumettre à nouveau le jour suivant, ou contacter votre leader.",
   },
   {
     question: 'Mes points peuvent-ils être perdus ?',
@@ -126,11 +126,11 @@ const faq = [
       <h2 class="mt-3 text-3xl sm:text-4xl">Chacun a un rôle clair</h2>
       <p class="mt-4 text-base leading-relaxed text-muted">
         La plateforme sépare les responsabilités pour garantir la confiance : le membre déclare,
-        le responsable valide, l'administrateur organise.
+        le leader valide, le coordonnateur supervise, l'administrateur organise.
       </p>
     </div>
 
-    <div class="mt-10 grid gap-5 md:grid-cols-3">
+    <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
       {actors.map((actor) => (
         <article class="card flex flex-col p-7">
           <span class="flex h-11 w-11 items-center justify-center rounded-full bg-primary/5 text-primary">
