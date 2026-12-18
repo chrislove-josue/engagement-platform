@@ -141,6 +141,19 @@ import Icon from '../../components/Icon.astro';
     const nextEventEmpty = document.querySelector<HTMLElement>('[data-next-event-empty]');
     const progress = document.querySelector<HTMLProgressElement>('[data-level-progress]');
     const sectionLinks = document.querySelectorAll<HTMLElement>('[data-section-rule]');
+    const nextAction = document.querySelector<HTMLElement>('[data-next-action]');
+    const nextActionLink = document.querySelector<HTMLAnchorElement>('[data-next-action-link]');
+    const shortcuts = new Map(
+      Array.from(document.querySelectorAll<HTMLElement>('[data-shortcut]')).map((node) => [
+        node.dataset.shortcut ?? '',
+        node,
+      ]),
+    );
+
+    function setShortcutLabel(key: string, label: string): void {
+      const target = shortcuts.get(key)?.querySelector<HTMLElement>('[data-shortcut-label]');
+      if (target) target.textContent = label;
+    }
 
     function showCounters(items: { label: string; value: string }[]): void {
       clearNode(countersNode);
@@ -179,6 +192,17 @@ import Icon from '../../components/Icon.astro';
           link.hidden = !canAccessDashboardSection(profile, link.dataset.sectionRule);
         });
 
+        if (profile.role === 'responsable') {
+          setShortcutLabel('gestion', 'Mes leaders');
+          setShortcutLabel('validation', 'Valider mes leaders');
+        } else if (profile.role === 'leader') {
+          setShortcutLabel('gestion', 'Mon équipe');
+          setShortcutLabel('validation', 'Valider mon équipe');
+        } else if (profile.role === 'admin') {
+          setShortcutLabel('gestion', 'Administration');
+          setShortcutLabel('validation', 'Toutes les validations');
+        }
+
         const canValidate = canAccessDashboardSection(profile, 'validation');
         const canManage = canAccessDashboardSection(profile, 'gestion');
 
@@ -207,6 +231,59 @@ import Icon from '../../components/Icon.astro';
               counters.push({ label: 'Membres du groupe', value: `${groupMembers.length}` });
             }
             showCounters(counters);
+
+            let actionTitle = 'Prêt à continuer ?';
+            let actionText = 'Choisissez l’action qui correspond à votre rôle.';
+            let actionHref = '/tableau-de-bord/profil';
+
+            if (profile.role === 'responsable') {
+              actionTitle = queue.length > 0
+                ? `${queue.length} déclaration${queue.length > 1 ? 's' : ''} de leaders à valider`
+                : 'Aucune déclaration de leader en attente';
+              actionText = queue.length > 0
+                ? 'Vous validez uniquement les leaders rattachés à votre compte.'
+                : 'Consultez les leaders rattachés ou revenez plus tard.';
+              actionHref = '/tableau-de-bord/validation';
+            } else if (profile.role === 'admin') {
+              actionTitle = queue.length > 0
+                ? `${queue.length} déclaration${queue.length > 1 ? 's' : ''} à valider`
+                : 'Aucune déclaration en attente';
+              actionText = queue.length > 0
+                ? 'Vous voyez les rapports de tous les groupes.'
+                : 'Profitez-en pour vérifier les comptes et les barèmes.';
+              actionHref = queue.length > 0 ? '/tableau-de-bord/validation' : '/tableau-de-bord/gestion';
+            } else if (profile.role === 'leader') {
+              if (!profile.groupId) {
+                actionTitle = 'Créez votre équipe';
+                actionText = 'Sans équipe, vos membres ne peuvent pas vous rejoindre.';
+                actionHref = '/tableau-de-bord/gestion';
+              } else if (queue.length > 0) {
+                actionTitle = `${queue.length} déclaration${queue.length > 1 ? 's' : ''} de membres à valider`;
+                actionText = 'Une validation attribue les points et alimente le journal.';
+                actionHref = '/tableau-de-bord/validation';
+              } else {
+                actionTitle = 'Aucune déclaration en attente';
+                actionText = 'Vous pouvez préparer un événement ou ajouter un membre.';
+                actionHref = '/tableau-de-bord/gestion';
+              }
+            } else if (profile.role === 'validateur' && !profile.groupId) {
+              actionTitle = 'Vous n’êtes pas encore dans un groupe';
+              actionText = 'Contactez un administrateur pour être affecté à une équipe.';
+              actionHref = '/tableau-de-bord/profil';
+            } else if (pending > 0) {
+              actionTitle = `${pending} déclaration${pending > 1 ? 's' : ''} en attente de validation`;
+              actionText = 'Vos points seront attribués après vérification humaine.';
+              actionHref = '/tableau-de-bord/rapports';
+            } else {
+              actionTitle = 'Déclarez votre prochaine activité';
+              actionText = 'Un rapport clair facilite la validation et le suivi des points.';
+              actionHref = '/tableau-de-bord/declarer';
+            }
+
+            setText('[data-next-action-title]', actionTitle);
+            setText('[data-next-action-text]', actionText);
+            if (nextActionLink) nextActionLink.href = actionHref;
+            if (nextAction) nextAction.hidden = false;
 
             const event = events[0];
             if (event) {

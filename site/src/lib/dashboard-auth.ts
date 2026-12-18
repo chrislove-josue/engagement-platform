@@ -78,7 +78,7 @@ export function firebaseErrorMessage(error: unknown): string {
     case 'auth/unauthorized-domain':
       return 'Ce domaine n’est pas autorisé. Contactez un administrateur.';
     case 'permission-denied':
-      return 'Cette action n’est pas autorisée.';
+      return 'Vous n’avez pas les droits pour cette action avec votre rôle actuel. Contactez un administrateur si vous pensez qu’il s’agit d’une erreur.';
     case 'unavailable':
       return 'Service momentanément indisponible. Réessayez plus tard.';
     default:
