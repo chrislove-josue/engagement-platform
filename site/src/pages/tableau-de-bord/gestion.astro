@@ -11,7 +11,7 @@ import Icon from '../../components/Icon.astro';
   <p class="text-sm leading-relaxed text-muted" data-intro>Chargement de vos droits…</p>
 
   <section class="mt-5 hidden rounded-xl border border-pending/30 bg-pending/10 px-4 py-4 text-sm text-pending" data-denied role="alert">
-    L'accès à cette section est réservé aux administrateurs et aux leaders.
+    L'accès à cette section est réservé aux coordonnateurs, leaders et administrateurs.
   </section>
 
   <p class="mt-5 hidden rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" data-page-error role="alert"></p>
@@ -129,10 +129,10 @@ import Icon from '../../components/Icon.astro';
   <!-- --------------------------------------------------------- Responsable -->
   <div data-responsable-panel hidden>
     <section class="card mt-6 p-6">
-      <h2 class="font-display text-lg font-semibold">Leaders rattach?s</h2>
-      <p class="mt-2 text-sm text-muted">Vous validez uniquement les d?clarations des leaders rattach?s ? votre compte.</p>
+      <h2 class="font-display text-lg font-semibold">Leaders rattachés</h2>
+      <p class="mt-2 text-sm text-muted">Vous validez uniquement les déclarations des leaders rattachés à votre compte.</p>
       <ul class="mt-4 space-y-3" data-responsable-leaders-list></ul>
-      <p class="mt-3 text-sm text-muted" data-responsable-leaders-empty hidden>Aucun leader ne vous est rattach? pour le moment.</p>
+      <p class="mt-3 text-sm text-muted" data-responsable-leaders-empty hidden>Aucun leader ne vous est rattaché pour le moment.</p>
     </section>
   </div>
 
@@ -226,10 +226,13 @@ import Icon from '../../components/Icon.astro';
       fetchGroup,
       fetchGroupMembers,
       fetchGroups,
+      fetchLeadersForResponsable,
       fetchMembers,
       fetchProfile,
+      fetchResponsableAccounts,
       renameGroup,
       saveActivityType,
+      setLeaderResponsable,
       setMemberGroup,
       setMemberRole,
       type ActivityType,
@@ -243,6 +246,9 @@ import Icon from '../../components/Icon.astro';
     const denied = document.querySelector<HTMLElement>('[data-denied]');
     const adminPanel = document.querySelector<HTMLElement>('[data-admin-panel]');
     const leaderPanel = document.querySelector<HTMLElement>('[data-leader-panel]');
+    const responsablePanel = document.querySelector<HTMLElement>('[data-responsable-panel]');
+    const responsableLeadersList = document.querySelector<HTMLElement>('[data-responsable-leaders-list]');
+    const responsableLeadersEmpty = document.querySelector<HTMLElement>('[data-responsable-leaders-empty]');
 
     function message(kind: 'error' | 'success', text: string): void {
       showMessage(errorNode, successNode, kind, text);
@@ -272,9 +278,22 @@ import Icon from '../../components/Icon.astro';
     const accountPassword = document.querySelector<HTMLInputElement>('[data-account-password]');
     const accountRole = document.querySelector<HTMLSelectElement>('[data-account-role]');
     const accountGroup = document.querySelector<HTMLSelectElement>('[data-account-group]');
+    const accountGroupWrap = document.querySelector<HTMLElement>('[data-account-group-wrap]');
+    const accountResponsable = document.querySelector<HTMLSelectElement>('[data-account-responsable]');
+    const accountResponsableWrap = document.querySelector<HTMLElement>('[data-account-responsable-wrap]');
 
     const membersList = document.querySelector<HTMLElement>('[data-members-list]');
     const membersEmpty = document.querySelector<HTMLElement>('[data-members-empty]');
+
+    let responsableOptionsCache: MemberItem[] = [];
+
+    function syncAccountForm(): void {
+      const role = accountRole?.value ?? 'membre';
+      if (accountGroupWrap) accountGroupWrap.hidden = role !== 'membre';
+      if (accountResponsableWrap) accountResponsableWrap.hidden = role !== 'leader';
+      if (role !== 'membre' && accountGroup) accountGroup.value = '';
+      if (role !== 'leader' && accountResponsable) accountResponsable.value = '';
+    }
 
     function resetTypeForm(): void {
       if (typeId) typeId.value = '';
@@ -339,12 +358,15 @@ import Icon from '../../components/Icon.astro';
       }
     }
 
-    function renderMembers(members: MemberItem[], groups: GroupItem[]): void {
+    function renderMembers(
+      members: MemberItem[],
+      groups: GroupItem[],
+      responsables: MemberItem[],
+    ): void {
       clearNode(membersList);
       if (membersEmpty) membersEmpty.hidden = members.length > 0;
-      const responsableOptions = members
-        .filter((item) => item.role === 'responsable')
-        .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+      responsableOptionsCache = responsables;
+      const responsableOptions = responsables;
 
       members.forEach((member) => {
         const row = el('li', 'rounded-xl border border-line bg-background p-4');
@@ -431,14 +453,29 @@ import Icon from '../../components/Icon.astro';
     }
 
     async function loadAdminData(): Promise<void> {
-      const [types, groups, members] = await Promise.all([
+      const [types, groups, members, responsables] = await Promise.all([
         fetchActivityTypes(),
         fetchGroups(),
         fetchMembers(),
+        fetchResponsableAccounts(),
       ]);
       renderTypes(types);
       renderGroups(groups, members);
-      renderMembers(members, groups);
+      renderMembers(members, groups, responsables);
+
+      if (accountResponsable) {
+        const current = accountResponsable.value;
+        accountResponsable.replaceChildren(el('option', '', 'Aucun coordonnateur'));
+        const first = accountResponsable.querySelector('option');
+        if (first) first.value = '';
+        responsables.forEach((item) => {
+          const option = el('option', '', item.nom);
+          option.value = item.id;
+          accountResponsable.append(option);
+        });
+        accountResponsable.value = current;
+      }
+      syncAccountForm();
     }
 
     typeCancel?.addEventListener('click', () => {
