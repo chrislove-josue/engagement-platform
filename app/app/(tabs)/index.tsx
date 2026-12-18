@@ -13,7 +13,7 @@ import {
   nextLevel,
   pointsToNextLevel,
 } from '@engagement/shared';
-import { canValidate, needsGroupForValidation } from '@engagement/shared';
+import { canValidate, isAdmin, isResponsable, needsGroupForValidation } from '@engagement/shared';
 
 import { useAuth } from '../../src/auth-context';
 import {
@@ -24,7 +24,7 @@ import {
   useUpcomingEvents,
   useValidationQueue,
 } from '../../src/hooks';
-import { EVENT_META, STATUS_META } from '../../src/labels';
+import { EVENT_META, ROLE_LABELS, STATUS_META } from '../../src/labels';
 import {
   AppText,
   Avatar,
@@ -82,6 +82,8 @@ export default function HomeScreen() {
 
   if (!profile) return <LoadingScreen />;
 
+  const isCoordonnateur = isResponsable(profile.role);
+  const isAdminRole = isAdmin(profile.role);
   const total = profile.totalPoints ?? 0;
   const level = levelForPoints(total);
   const upcoming = nextLevel(total);
@@ -107,11 +109,7 @@ export default function HomeScreen() {
             Bonjour, {profile.nom.split(' ')[0]}
           </AppText>
         </View>
-        <Badge
-          icon="shield-checkmark-outline"
-          label={profile.role === 'membre' ? 'Membre' : profile.role === 'admin' ? 'Admin' : profile.role === 'leader' ? 'Leader' : profile.role === 'responsable' ? 'Coordonnateur' : 'Validateur'}
-          tone="primary"
-        />
+        <Badge icon="shield-checkmark-outline" label={ROLE_LABELS[profile.role]} tone="primary" />
       </View>
 
       <Card tone="primary" style={{ gap: 16 }}>
@@ -152,12 +150,21 @@ export default function HomeScreen() {
           </AppText>
         </View>
 
-        <Button
-          icon="add"
-          onPress={() => router.push('/declarer')}
-          title="Déclarer une activité"
-          variant="gold"
-        />
+        {isCoordonnateur || isAdminRole ? (
+          <Button
+            icon="shield-checkmark-outline"
+            onPress={() => router.push('/(tabs)/validation')}
+            title={isCoordonnateur ? 'Voir mes validations' : 'Valider les déclarations'}
+            variant="gold"
+          />
+        ) : (
+          <Button
+            icon="add"
+            onPress={() => router.push('/declarer')}
+            title="Déclarer une activité"
+            variant="gold"
+          />
+        )}
       </Card>
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -194,7 +201,11 @@ export default function HomeScreen() {
                 {queue.items.length} déclaration{queue.items.length > 1 ? 's' : ''} à valider
               </AppText>
               <AppText variant="caption" tone="muted">
-                Votre groupe attend votre vérification.
+                {isCoordonnateur
+                  ? 'Les leaders rattachés attendent votre vérification.'
+                  : isAdminRole
+                    ? 'Les déclarations de tous les groupes attendent votre vérification.'
+                    : 'Votre équipe attend votre vérification.'}
               </AppText>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -202,6 +213,7 @@ export default function HomeScreen() {
         </Pressable>
       ) : null}
 
+      {isCoordonnateur ? null : (
       <View style={{ gap: 10 }}>
         <SectionHeader
           title="Prochaine rencontre"
@@ -258,11 +270,12 @@ export default function HomeScreen() {
             <EmptyState
               icon="calendar-outline"
               title="Aucune rencontre à venir"
-              text="Les réunions et programmes publiés par votre responsable apparaîtront ici."
+              text="Les réunions et programmes publiés par votre leader ou l’administration apparaîtront ici."
             />
           </Card>
         )}
       </View>
+      )}
 
       {news.items.length > 0 ? (
         <View style={{ gap: 10 }}>
@@ -296,15 +309,17 @@ export default function HomeScreen() {
             <EmptyState
               icon="document-text-outline"
               title="Aucune déclaration"
-              text="Déclarez votre première activité pour commencer à cumuler des points."
-              action={
+              text={isCoordonnateur
+                ? 'Les coordonnateurs ne déclarent pas d’activité : votre rôle est de valider celles des leaders rattachés.'
+                : 'Déclarez votre première activité pour commencer à cumuler des points.'}
+              action={isCoordonnateur ? undefined : (
                 <Button
                   onPress={() => router.push('/declarer')}
                   size="sm"
                   title="Déclarer maintenant"
                   variant="outline"
                 />
-              }
+              )}
             />
           </Card>
         ) : (
@@ -409,7 +424,7 @@ export default function HomeScreen() {
                           {mine ? ' (vous)' : ''}
                         </AppText>
                         <AppText variant="caption" tone="muted">
-                          {member.role === 'membre' ? 'Membre' : member.role === 'admin' ? 'Administrateur' : member.role === 'leader' ? "Leader d'équipe" : member.role === 'responsable' ? 'Coordonnateur' : 'Validateur'}
+                          {ROLE_LABELS[member.role]}
                         </AppText>
                       </View>
                       <AppText variant="subtitle" tone="primary">
