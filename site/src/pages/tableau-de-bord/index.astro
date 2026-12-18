@@ -18,6 +18,24 @@ import Icon from '../../components/Icon.astro';
     role="alert"
   ></p>
 
+  <section
+    class="mt-6 hidden flex-col gap-4 rounded-xl border border-primary/20 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between"
+    data-next-action
+  >
+    <div class="flex items-start gap-3">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <Icon name="check" size={18} />
+      </span>
+      <div>
+        <p class="text-sm font-semibold text-ink" data-next-action-title></p>
+        <p class="mt-1 text-xs leading-relaxed text-muted" data-next-action-text></p>
+      </div>
+    </div>
+    <a class="btn-primary shrink-0 px-5 py-2.5 text-xs" data-next-action-link href="/tableau-de-bord">
+      Ouvrir
+    </a>
+  </section>
+
   <section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Votre profil">
     <article class="card p-5">
       <p class="text-[11px] font-semibold uppercase tracking-widest text-muted">Points</p>
@@ -68,24 +86,24 @@ import Icon from '../../components/Icon.astro';
   <section class="card mt-6 p-6">
     <h2 class="font-display text-lg font-semibold">Actions rapides</h2>
     <div class="mt-4 flex flex-wrap gap-3">
-      <a href="/tableau-de-bord/declarer" class="btn-primary px-5 py-2.5 text-xs" data-section-rule="declaration">
+      <a href="/tableau-de-bord/declarer" class="btn-primary px-5 py-2.5 text-xs" data-section-rule="declaration" data-shortcut="declarer">
         <Icon name="document" size={14} />
-        Déclarer une activité
+        <span data-shortcut-label>Déclarer une activité</span>
       </a>
-      <a href="/tableau-de-bord/rapports" class="btn-outline px-5 py-2.5 text-xs" data-section-rule="all">
-        Voir mes rapports
+      <a href="/tableau-de-bord/rapports" class="btn-outline px-5 py-2.5 text-xs" data-section-rule="all" data-shortcut="rapports">
+        <span data-shortcut-label>Voir mes rapports</span>
       </a>
-      <a href="/tableau-de-bord/agenda" class="btn-outline px-5 py-2.5 text-xs" data-section-rule="events">
-        Agenda
+      <a href="/tableau-de-bord/agenda" class="btn-outline px-5 py-2.5 text-xs" data-section-rule="events" data-shortcut="agenda">
+        <span data-shortcut-label>Agenda</span>
       </a>
-      <a href="/tableau-de-bord/validation" class="btn-outline px-5 py-2.5 text-xs" data-section-rule="validation">
-        Valider des rapports
+      <a href="/tableau-de-bord/validation" class="btn-outline px-5 py-2.5 text-xs" data-section-rule="validation" data-shortcut="validation">
+        <span data-shortcut-label>Valider des rapports</span>
       </a>
-      <a href="/tableau-de-bord/gestion" class="btn-outline px-5 py-2.5 text-xs" data-section-rule="gestion">
-        Gérer l'équipe
+      <a href="/tableau-de-bord/gestion" class="btn-outline px-5 py-2.5 text-xs" data-section-rule="gestion" data-shortcut="gestion">
+        <span data-shortcut-label>Gérer l'équipe</span>
       </a>
-      <a href="/tableau-de-bord/profil" class="btn-outline px-5 py-2.5 text-xs">
-        Mon profil
+      <a href="/tableau-de-bord/profil" class="btn-outline px-5 py-2.5 text-xs" data-shortcut="profil">
+        <span data-shortcut-label>Mon profil</span>
       </a>
     </div>
   </section>
