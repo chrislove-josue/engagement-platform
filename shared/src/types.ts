@@ -60,6 +60,8 @@ export interface SubmissionDoc {
   /** Nom de l'auteur au moment du dépôt (dénormalisé pour la file de validation). */
   auteurNom: string;
   groupId: string | null;
+  /** Coordonnateur du leader auteur, ou null pour les autres rôles. */
+  responsableUid: string | null;
   typeId: string;
   contenu: string;
   statut: SubmissionStatus;
