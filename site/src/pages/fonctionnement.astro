@@ -14,16 +14,22 @@ const actors = [
     points: ['Déclare une activité', 'Consulte ses points', 'Progresse de niveau'],
   },
   {
-    title: 'Validateur / responsable',
+    title: "Leader d'équipe",
     icon: 'shield' as const,
-    text: "Vérifie les déclarations de son groupe. Il valide ou rejette chaque rapport, ce qui déclenche l'attribution des points.",
-    points: ['Voit son groupe uniquement', 'Valide ou rejette', 'Peut créer des événements'],
+    text: "Crée son équipe, ajoute ses membres et valide leurs déclarations. Ses propres déclarations sont vérifiées par le coordonnateur.",
+    points: ['Gère son équipe', 'Valide les membres', 'Crée des événements'],
+  },
+  {
+    title: 'Coordonnateur',
+    icon: 'lock' as const,
+    text: "Supervise les leaders qui lui sont rattachés et valide leurs déclarations. Il ne gère pas les membres directement.",
+    points: ['Voit ses leaders', 'Valide les leaders', 'Suit les rapports'],
   },
   {
     title: 'Administrateur',
     icon: 'lock' as const,
-    text: "Configure les types d'activité, les barèmes, les groupes et les rôles. Il garde une vue d'ensemble de la plateforme.",
-    points: ['Gère les barèmes', 'Attribue les rôles', 'Supervise les groupes'],
+    text: "Configure les barèmes, crée les comptes leaders et coordonnateurs, et garde une vue d'ensemble de la plateforme.",
+    points: ['Gère les barèmes', 'Crée les comptes', 'Supervise tout'],
   },
 ];
 
@@ -33,12 +39,12 @@ const flow = [
     text: "Je choisis le type d'activité et je rédige un rapport clair. La déclaration part en attente, avec 0 point.",
   },
   {
-    title: 'Mon responsable vérifie',
-    text: "Le validateur de mon groupe consulte la déclaration et vérifie sa cohérence avec le terrain.",
+    title: 'Mon leader vérifie',
+    text: "Le leader de mon équipe consulte la déclaration et vérifie sa cohérence avec le terrain.",
   },
   {
     title: 'Les points sont attribués',
-    text: "La validation crée une ligne dans le journal des points et met à jour mon cumul, dans une seule opération atomique.",
+    text: "La validation crée une ligne dans le journal des points et met à jour mon cumul, dans une seule opération atomique. Les déclarations des leaders sont validées par le coordonnateur.",
   },
   {
     title: 'Je progresse',

@@ -45,8 +45,8 @@ export function canAccessDashboardSection(
     return canValidate(profile.role) && !noGroup;
   }
   if (rule === 'gestion') {
-    // Navigation/accès gestion : admin et leader uniquement (le coordonnateur n'a pas de gestion d'équipe).
-    return canManageMembers(profile.role);
+    // Admin, leader et coordonnateur : ce dernier consulte ses leaders rattachés.
+    return canManageMembers(profile.role) || profile.role === 'responsable';
   }
   return true;
 }

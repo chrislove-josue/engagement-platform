@@ -23,7 +23,7 @@ export const ACTIVITIES: ActivityPresentation[] = [
     tone: 'blue',
     resume: "Racontez ce que vous avez accompli. Chaque rapport validé rapporte 1 point.",
     details:
-      "Le rapport est le geste de base de la plateforme : il garde la mémoire de votre implication et permet aux responsables de suivre l'avancement du terrain.",
+      "Le rapport est le geste de base de la plateforme : il garde la mémoire de votre implication et permet aux leaders de suivre l'avancement du terrain.",
     exemples: [
       'Une action menée dans votre quartier',
       'Une visite ou un accompagnement',
@@ -53,7 +53,7 @@ export const ACTIVITIES: ActivityPresentation[] = [
     tone: 'indigo',
     resume: 'Rejoignez les réunions en ligne et consignez votre participation en quelques secondes.',
     details:
-      "Le lien de la réunion est publié dans l'application. Après l'échange, votre participation est enregistrée puis validée par votre responsable.",
+      "Le lien de la réunion est publié dans l'application. Après l'échange, votre participation est enregistrée puis validée par votre leader.",
     exemples: [
       'Une réunion de coordination',
       'Une rencontre de prière',
@@ -83,7 +83,7 @@ export const ACTIVITIES: ActivityPresentation[] = [
     tone: 'gold',
     resume: "Les sorties sur le terrain sont au cœur de la mission et particulièrement valorisées.",
     details:
-      "Déclarez votre sortie, son lieu et ce qui a été vécu. La validation par un responsable confirme les points attribués.",
+      "Déclarez votre sortie, son lieu et ce qui a été vécu. La validation par votre leader confirme les points attribués.",
     exemples: [
       'Une sortie de proximité',
       'Une action dans un quartier',
