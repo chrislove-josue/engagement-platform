@@ -65,7 +65,7 @@ import Icon from '../../components/Icon.astro';
           <input id="group-nom" type="text" minlength="2" maxlength="80" required class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-group-nom />
         </div>
         <div>
-          <label for="group-owner" class="mb-2 block text-sm font-medium text-ink">Responsable (UID, facultatif)</label>
+          <label for="group-owner" class="mb-2 block text-sm font-medium text-ink">Leader responsable (UID, facultatif)</label>
           <input id="group-owner" type="text" maxlength="128" class="w-full rounded-xl border border-line bg-background px-4 py-3 text-sm" data-group-owner />
         </div>
         <div class="sm:col-span-2">
@@ -285,8 +285,6 @@ import Icon from '../../components/Icon.astro';
     const membersList = document.querySelector<HTMLElement>('[data-members-list]');
     const membersEmpty = document.querySelector<HTMLElement>('[data-members-empty]');
 
-    let responsableOptionsCache: MemberItem[] = [];
-
     function syncAccountForm(): void {
       const role = accountRole?.value ?? 'membre';
       if (accountGroupWrap) accountGroupWrap.hidden = role !== 'membre';
@@ -339,7 +337,7 @@ import Icon from '../../components/Icon.astro';
         const row = el('li', 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-background px-4 py-3');
         row.append(
           el('p', 'text-sm font-medium text-ink', group.nom),
-          el('p', 'text-xs text-muted', owner ? `Responsable : ${owner.nom}` : 'Aucun responsable'),
+          el('p', 'text-xs text-muted', owner ? `Leader : ${owner.nom}` : 'Aucun leader'),
         );
         groupsList?.append(row);
       });
@@ -365,7 +363,6 @@ import Icon from '../../components/Icon.astro';
     ): void {
       clearNode(membersList);
       if (membersEmpty) membersEmpty.hidden = members.length > 0;
-      responsableOptionsCache = responsables;
       const responsableOptions = responsables;
 
       members.forEach((member) => {
@@ -379,7 +376,7 @@ import Icon from '../../components/Icon.astro';
         const controls = el('div', 'mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_auto] sm:items-end');
 
         const roleWrap = el('div');
-        roleWrap.append(el('label', 'mb-1 block text-[11px] font-semibold uppercase tracking-widest text-muted', 'R?le'));
+        roleWrap.append(el('label', 'mb-1 block text-[11px] font-semibold uppercase tracking-widest text-muted', 'Rôle'));
         const roleSelect = el('select', 'w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink');
         ROLES.forEach((role) => {
           const option = el('option', '', roleLabels[role]);
@@ -438,7 +435,7 @@ import Icon from '../../components/Icon.astro';
             member.role = role;
             member.groupId = groupId;
             member.responsableUid = responsableUid;
-            message('success', `Profil de ${member.nom} mis ? jour.`);
+            message('success', `Profil de ${member.nom} mis à jour.`);
           } catch (error) {
             message('error', firebaseErrorMessage(error));
           } finally {
@@ -525,13 +522,7 @@ import Icon from '../../components/Icon.astro';
       }
     });
 
-    accountRole?.addEventListener('change', () => {
-      const isLeader = accountRole.value === 'leader';
-      if (accountGroup) {
-        accountGroup.disabled = isLeader;
-        if (isLeader) accountGroup.value = '';
-      }
-    });
+    accountRole?.addEventListener('change', syncAccountForm);
 
     accountForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -544,7 +535,7 @@ import Icon from '../../components/Icon.astro';
       const responsableUid = role === 'leader' ? (accountResponsable?.value || null) : null;
 
       if (nom.length < 2 || !email || password.length < 6) {
-        message('error', "Renseignez un nom, un e-mail valide et un mot de passe d'au moins 6 caract?res.");
+        message('error', "Renseignez un nom, un e-mail valide et un mot de passe d'au moins 6 caractères.");
         return;
       }
 
@@ -561,10 +552,10 @@ import Icon from '../../components/Icon.astro';
         message(
           'success',
           role === 'leader'
-            ? "Compte leader cr??. Rattachez-lui un coordonnateur si ce n'est pas d?j? fait."
+            ? "Compte leader créé. Rattachez-lui un coordonnateur si ce n'est pas déjà fait."
             : role === 'responsable'
-              ? `Compte coordonnateur cr?? pour ${email}.`
-              : `Compte membre cr?? pour ${email}.`,
+              ? `Compte coordonnateur créé pour ${email}.`
+              : `Compte membre créé pour ${email}.`,
         );
         accountForm.reset();
         syncAccountForm();
@@ -735,7 +726,7 @@ import Icon from '../../components/Icon.astro';
         const left = el('div');
         left.append(
           el('p', 'text-sm font-medium text-ink', leader.nom),
-          el('p', 'mt-1 text-xs text-muted', leader.email + (leader.groupId ? ' ? groupe affect?' : ' ? sans groupe')),
+          el('p', 'mt-1 text-xs text-muted', leader.email + (leader.groupId ? ' · groupe affecté' : ' · sans groupe')),
         );
         const link = el('a', 'btn-outline px-4 py-2 text-xs', 'Voir les validations');
         link.href = '/tableau-de-bord/validation';
@@ -761,10 +752,10 @@ import Icon from '../../components/Icon.astro';
         setText(
           '[data-intro]',
           admin
-            ? 'Administrateur : bar?mes, groupes, comptes et r?les de tous les membres.'
+            ? 'Administrateur : barèmes, groupes, comptes et rôles de tous les membres.'
             : responsable
-              ? "Coordonnateur : consultez les leaders rattach?s ? votre compte. La validation se fait depuis l'onglet Validation."
-              : "Leader : cr?ez votre ?quipe, ajoutez des membres et g?rez votre groupe.",
+              ? "Coordonnateur : consultez les leaders rattachés à votre compte. La validation se fait depuis l'onglet Validation."
+              : "Leader : créez votre équipe, ajoutez des membres et gérez votre groupe.",
         );
 
         if (adminPanel) adminPanel.hidden = !admin;
