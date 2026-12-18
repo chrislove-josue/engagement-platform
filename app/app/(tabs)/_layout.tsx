@@ -66,6 +66,7 @@ export default function TabsLayout() {
   const showValidation = canValidate(profile.role) && !(needsGroupForValidation(profile.role) && !profile.groupId);
   const showGestion = canManageMembers(profile.role);
   const showDeclarer = !isResponsable(profile.role);
+  const showAgenda = !isResponsable(profile.role);
 
   return (
     <Tabs
@@ -126,6 +127,7 @@ export default function TabsLayout() {
         name="agenda"
         options={{
           title: 'Agenda',
+          href: showAgenda ? undefined : null,
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'calendar' : 'calendar-outline'} size={22} color={color as string} />
           ),

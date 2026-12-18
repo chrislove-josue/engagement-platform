@@ -67,6 +67,7 @@ export default function GestionScreen() {
 
   const isAdminRole = isAdmin(profile?.role);
   const isLeaderRole = profile?.role === 'leader';
+  const isResponsableRole = profile?.role === 'responsable';
 
   const refreshGroups = useCallback(async () => {
     try {
@@ -82,7 +83,7 @@ export default function GestionScreen() {
   }, [refreshGroups]);
 
   useEffect(() => {
-    if (!profile || (!isAdminRole && !isLeaderRole)) return;
+    if (!profile || (!isAdminRole && !isLeaderRole && !isResponsableRole)) return;
     const unsubscribe = subscribeMembers(
       (items) => {
         setMembers(items);
@@ -91,18 +92,18 @@ export default function GestionScreen() {
       (nextError) => setMembersError(firebaseErrorMessage(nextError)),
     );
     return unsubscribe;
-  }, [profile, isAdminRole, isLeaderRole]);
+  }, [profile, isAdminRole, isLeaderRole, isResponsableRole]);
 
   if (!profile) return <LoadingScreen />;
 
-  if (!isAdminRole && !isLeaderRole) {
+  if (!isAdminRole && !isLeaderRole && !isResponsableRole) {
     return (
       <Screen safeTop={false}>
         <Card>
           <EmptyState
             icon="lock-closed-outline"
-            title="Acces reserve"
-            text="Cet espace est reserve aux leaders et aux administrateurs."
+            title="Accès réservé"
+            text="Cet espace est réservé aux coordonnateurs, leaders et administrateurs."
           />
         </Card>
       </Screen>
@@ -187,23 +188,22 @@ export default function GestionScreen() {
     );
   };
 
-  const createAccount = (opts: { role: 'membre' | 'leader'; groupId: string | null; onSuccess?: () => void }) => {
   const createAccount = (opts: {
-    role: ''membre'' | ''leader'' | ''responsable'';
+    role: 'membre' | 'leader' | 'responsable';
     groupId: string | null;
     responsableUid?: string | null;
     onSuccess?: () => void;
   }) => {
     if (newAccountName.trim().length < 2) {
-      setError(''Indiquez le nom complet (2 caract�res minimum).'');
+      setError('Indiquez le nom complet (2 caractères minimum).');
       return;
     }
     if (!EMAIL_RE.test(newAccountEmail.trim())) {
-      setError("L''adresse e-mail n''est pas valide.");
+      setError('L’adresse e-mail n’est pas valide.');
       return;
     }
     if (newAccountPassword.length < 6) {
-      setError(''Le mot de passe provisoire doit contenir au moins 6 caract�res.'');
+      setError('Le mot de passe provisoire doit contenir au moins 6 caractères.');
       return;
     }
 
@@ -211,35 +211,34 @@ export default function GestionScreen() {
     const email = newAccountEmail.trim();
     const password = newAccountPassword;
     void run(
-      ''new-account'',
+      'new-account',
       async () => {
-        // Les r�gles imposent role:''membre'' et responsableUid:null � la cr�ation du profil.
-        // Un leader/coordonnateur est promu ensuite avec la session de l''administrateur connect�.
+        // Les règles imposent role:'membre' et responsableUid:null à la création.
+        // Le leader/coordonnateur est promu ensuite avec la session admin connectée.
         const uid = await createMemberAccount({ nom, email, password });
-        if (opts.role === ''leader'') {
-          await setMemberRole(uid, ''leader'');
-        } else if (opts.role === ''responsable'') {
-          await setMemberRole(uid, ''responsable'');
+        if (opts.role === 'leader' || opts.role === 'responsable') {
+          await setMemberRole(uid, opts.role);
         }
         if (opts.groupId) {
           await setMemberGroup(uid, opts.groupId);
         }
-        if (opts.role === ''leader'' && opts.responsableUid) {
+        if (opts.role === 'leader' && opts.responsableUid) {
           await setMemberResponsable(uid, opts.responsableUid);
         }
-        setNewAccountName('''');
-        setNewAccountEmail('''');
-        setNewAccountPassword('''');
-        setNewAccountRole(''membre'');
+        setNewAccountName('');
+        setNewAccountEmail('');
+        setNewAccountPassword('');
+        setNewAccountRole('membre');
         setNewAccountGroupId(null);
         setNewAccountResponsableId(null);
+        await refreshGroups();
         opts.onSuccess?.();
       },
-      opts.role === ''leader''
-        ? `Compte leader cr�� pour ${email}. Il pourra cr�er son �quipe � sa connexion.`
-        : opts.role === ''responsable''
-          ? `Compte coordonnateur cr�� pour ${email}. Il pourra valider les d�clarations des leaders rattach�s.`
-          : `Compte membre cr�� pour ${email}. Transmettez-lui son mot de passe provisoire.`,
+      opts.role === 'leader'
+        ? `Compte leader créé pour ${email}. Il pourra créer son équipe à sa connexion.`
+        : opts.role === 'responsable'
+          ? `Compte coordonnateur créé pour ${email}. Il pourra valider les déclarations des leaders rattachés.`
+          : `Compte membre créé pour ${email}. Transmettez-lui son mot de passe provisoire.`,
     );
   };
 
@@ -316,6 +315,43 @@ export default function GestionScreen() {
       `${member.nom} a ete ajoute a votre équipe.`,
     );
   };
+
+  // --------------------------- Coordonnateur ------------------------------
+  if (isResponsableRole) {
+    const leaders = members.filter((item) => item.responsableUid === profile.id);
+    return (
+      <Screen safeTop={false}>
+        <View style={{ gap: 4 }}>
+          <AppText variant="title">Mes leaders</AppText>
+          <AppText variant="body" tone="muted">
+            Vous pilotez les leaders rattachés à votre compte. Validez leurs déclarations depuis l’onglet Validation.
+          </AppText>
+        </View>
+        {membersError ? <Banner icon="alert-circle-outline" text={membersError} tone="error" /> : null}
+        <Card style={{ gap: 12 }}>
+          <SectionHeader title="Leaders rattachés" subtitle={`${leaders.length} leader(s)`} />
+          {leaders.length === 0 ? (
+            <EmptyState
+              icon="people-outline"
+              title="Aucun leader rattaché"
+              text="Un administrateur peut rattacher des leaders à votre compte."
+            />
+          ) : (
+            leaders.map((leader) => (
+              <View key={leader.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Avatar name={leader.nom} size={36} />
+                <View style={{ flex: 1 }}>
+                  <AppText variant="label" numberOfLines={1}>{leader.nom}</AppText>
+                  <AppText variant="caption" tone="muted">{groupName(leader.groupId)}</AppText>
+                </View>
+                <Badge label={ROLE_LABELS[leader.role]} tone="primary" />
+              </View>
+            ))
+          )}
+        </Card>
+      </Screen>
+    );
+  }
 
   // ---------------------------- Leader view ------------------------------
   if (isLeaderRole) {
@@ -607,7 +643,7 @@ export default function GestionScreen() {
         <View style={{ gap: 8 }}>
           <AppText variant="label">Role du compte</AppText>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {(['membre', 'leader'] as const).map((role) => {
+            {(['membre', 'leader', 'responsable'] as const).map((role) => {
               const active = newAccountRole === role;
               return (
                 <Pressable
@@ -616,7 +652,8 @@ export default function GestionScreen() {
                   accessibilityState={{ selected: active }}
                   onPress={() => {
                     setNewAccountRole(role);
-                    if (role === 'leader') setNewAccountGroupId(null);
+                    if (role !== 'membre') setNewAccountGroupId(null);
+                    if (role !== 'leader') setNewAccountResponsableId(null);
                   }}
                   style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: active ? colors.primary : colors.border, backgroundColor: active ? colors.primary : colors.surface }}
                 >
@@ -630,7 +667,38 @@ export default function GestionScreen() {
           {newAccountRole === 'leader' ? (
             <AppText variant="caption" tone="muted">Le leader sera créé sans groupe : il créera son équipe lors de sa première connexion.</AppText>
           ) : null}
+          {newAccountRole === 'responsable' ? (
+            <AppText variant="caption" tone="muted">Le coordonnateur pilote les leaders qui lui seront rattachés.</AppText>
+          ) : null}
         </View>
+
+        {newAccountRole === 'leader' ? (
+          <View style={{ gap: 8 }}>
+            <AppText variant="label">Coordonnateur</AppText>
+            {responsables.length === 0 ? (
+              <AppText variant="caption" tone="muted">Créez d’abord un compte coordonnateur.</AppText>
+            ) : (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {[{ id: null as string | null, nom: 'Aucun' }, ...responsables].map((item) => {
+                  const active = newAccountResponsableId === item.id;
+                  return (
+                    <Pressable
+                      key={item.id ?? 'none'}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: active }}
+                      onPress={() => setNewAccountResponsableId(item.id)}
+                      style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: active ? colors.primary : colors.border, backgroundColor: active ? colors.primary : colors.surface }}
+                    >
+                      <AppText variant="caption" style={{ color: active ? '#FFFFFF' : colors.text, fontFamily: typefaces.medium }}>
+                        {item.nom}
+                      </AppText>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+          </View>
+        ) : null}
 
         {newAccountRole === 'membre' ? (
           <View style={{ gap: 8 }}>
@@ -659,9 +727,13 @@ export default function GestionScreen() {
         <Button
           icon="person-add-outline"
           loading={busyKey === 'new-account'}
-          onPress={() => createAccount({ role: newAccountRole, groupId: newAccountRole === 'leader' ? null : newAccountGroupId })}
+          onPress={() => createAccount({
+            role: newAccountRole,
+            groupId: newAccountRole === 'membre' ? newAccountGroupId : null,
+            responsableUid: newAccountRole === 'leader' ? newAccountResponsableId : null,
+          })}
           size="sm"
-          title={newAccountRole === 'leader' ? 'Creer le compte leader' : 'Creer le compte membre'}
+          title={newAccountRole === 'leader' ? 'Creer le compte leader' : newAccountRole === 'responsable' ? 'Creer le compte coordonnateur' : 'Creer le compte membre'}
           variant="outline"
         />
       </Card>
