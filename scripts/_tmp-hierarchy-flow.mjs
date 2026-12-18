@@ -1,6 +1,7 @@
 const API_KEY = 'AIzaSyBAVqk7BeWYVw0i_cNoJXqNwx1sOOoa_y0';
 const PROJECT = 'engagement-platform-ea7f7';
-const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+const DOC_BASE = `projects/${PROJECT}/databases/(default)/documents`;
+const BASE = `https://firestore.googleapis.com/v1/${DOC_BASE}`;
 const PASSWORD = 'Test12345!';
 
 const str = (value) => ({ stringValue: value });
@@ -53,7 +54,7 @@ async function createSubmission(session, profile, typeId, contenu, date) {
       writes: [
         {
           update: {
-            name: `${BASE}/submissions/${id}`,
+            name: `${DOC_BASE}/submissions/${id}`,
             fields: {
               uid: str(session.uid),
               auteurNom: str(profile.nom),
@@ -70,7 +71,7 @@ async function createSubmission(session, profile, typeId, contenu, date) {
         },
         {
           transform: {
-            document: `${BASE}/submissions/${id}`,
+            document: `${DOC_BASE}/submissions/${id}`,
             fieldTransforms: [nowTransform('createdAt')],
           },
         },
@@ -94,7 +95,7 @@ async function validateSubmission(validator, submissionId, memberUid, points, mo
       writes: [
         {
           update: {
-            name: `${BASE}/submissions/${submissionId}`,
+            name: `${DOC_BASE}/submissions/${submissionId}`,
             fields: {
               statut: str('valide'),
               validePar: str(validator.uid),
@@ -107,13 +108,13 @@ async function validateSubmission(validator, submissionId, memberUid, points, mo
         },
         {
           transform: {
-            document: `${BASE}/submissions/${submissionId}`,
+            document: `${DOC_BASE}/submissions/${submissionId}`,
             fieldTransforms: [nowTransform('valideLe')],
           },
         },
         {
           update: {
-            name: `${BASE}/pointsLedger/${submissionId}`,
+            name: `${DOC_BASE}/pointsLedger/${submissionId}`,
             fields: {
               uid: str(memberUid),
               submissionId: str(submissionId),
@@ -125,13 +126,13 @@ async function validateSubmission(validator, submissionId, memberUid, points, mo
         },
         {
           transform: {
-            document: `${BASE}/pointsLedger/${submissionId}`,
+            document: `${DOC_BASE}/pointsLedger/${submissionId}`,
             fieldTransforms: [nowTransform('createdAt')],
           },
         },
         {
           update: {
-            name: `${BASE}/users/${memberUid}`,
+            name: `${DOC_BASE}/users/${memberUid}`,
             fields: { totalPoints: int(total) },
           },
           updateMask: { fieldPaths: ['totalPoints'] },
