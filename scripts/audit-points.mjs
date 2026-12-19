@@ -9,7 +9,7 @@
  *   $env:GOOGLE_APPLICATION_CREDENTIALS="C:\chemin\service-account.json"
  *   npm run audit:points
  *
- * Code de sortie : 0 si tout est cohérent, 1 sinon.
+ * Code de sortie : 0 si tout est cohérent, 1 sinon. 
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
