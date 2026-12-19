@@ -37,18 +37,18 @@ function PreparingProfile({
         <>
           <Banner icon="alert-circle-outline" text={error} tone="error" />
           <AppText variant="caption" tone="muted" align="center">
-            Votre profil n'a pas pu etre charge. Deconnectez-vous puis reconnectez-vous.
+            Votre profil n’a pas pu être chargé. Déconnectez-vous, puis reconnectez-vous.
           </AppText>
         </>
       ) : (
         <>
-          <LoadingScreen label="Preparation de votre profil..." />
+          <LoadingScreen label="Préparation de votre profil…" />
           <AppText variant="caption" tone="muted" align="center">
-            Si cet ecran persiste, deconnectez-vous puis reconnectez-vous.
+            Si cet écran persiste, déconnectez-vous puis reconnectez-vous.
           </AppText>
         </>
       )}
-      <Button onPress={onSignOut} title="Se deconnecter" variant="outline" />
+      <Button onPress={onSignOut} title="Se déconnecter" variant="outline" />
     </View>
   );
 }

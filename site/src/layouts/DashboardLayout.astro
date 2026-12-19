@@ -131,7 +131,7 @@ function isCurrent(href: string): boolean {
         </div>
       </aside>
 
-      <main id="contenu" class="min-w-0 flex-1 py-8 lg:py-10">
+      <main id="contenu" class="min-w-0 flex-1 py-8 pb-28 lg:py-10 lg:pb-10">
         <section data-login-gate class="mx-auto max-w-xl">
           <div class="card p-6 sm:p-8">
             <div class="flex items-center gap-3">
@@ -195,7 +195,32 @@ function isCurrent(href: string): boolean {
       </main>
     </div>
 
-    <footer class="border-t border-line/70">
+    <nav
+      class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur lg:hidden"
+      aria-label="Navigation mobile de l'espace membre"
+    >
+      <div class="mx-auto flex w-full max-w-7xl gap-1 px-3 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1.5">
+        {
+          links.filter((link) => link.mobile).map((link) => (
+            <a
+              href={link.href}
+              data-dashboard-link
+              data-rule={link.rule}
+              class:list={[
+                'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-semibold transition-colors',
+                isCurrent(link.href) ? 'bg-primary/5 text-primary' : 'text-muted',
+              ]}
+              aria-current={isCurrent(link.href) ? 'page' : undefined}
+            >
+              <Icon name={link.icon} size={20} />
+              <span class="w-full truncate text-center">{link.label}</span>
+            </a>
+          ))
+        }
+      </div>
+    </nav>
+
+    <footer class="border-t border-line/70 pb-24 lg:pb-0">
       <div class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-muted sm:px-8">
         <p>Espace personnel · {site.name}</p>
         <a href="/" class="font-semibold text-primary hover:underline">Retour au site</a>
