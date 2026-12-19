@@ -115,6 +115,11 @@
   }
 }
 
+/* L'attribut hidden doit toujours gagner sur les classes display:flex/grid. */
+[hidden] {
+  display: none !important;
+}
+
 /* Menu mobile sans JavaScript : <details>/<summary>. */
 .nav-mobile summary::-webkit-details-marker {
   display: none;
