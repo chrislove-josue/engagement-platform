@@ -33,7 +33,7 @@ export default function RapportsScreen() {
       <View style={{ gap: 4 }}>
         <AppText variant="title">Rapports</AppText>
         <AppText variant="body" tone="muted">
-          Suivez vos declarations, vos points et l'activite de votre groupe.
+          Suivez vos déclarations, vos points et l’activité de votre groupe.
         </AppText>
       </View>
 
@@ -41,14 +41,14 @@ export default function RapportsScreen() {
       {ownLedger.error ? <Banner icon="alert-circle-outline" text={ownLedger.error} tone="error" /> : null}
 
       <View style={{ gap: 10 }}>
-        <SectionHeader title="Mes declarations" subtitle={`${ownSubmissions.items.length} au total`} />
+        <SectionHeader title="Mes déclarations" subtitle={`${ownSubmissions.items.length} au total`} />
         {ownSubmissions.loading ? <LoadingScreen label="Chargement..." /> : null}
         {!ownSubmissions.loading && ownSubmissions.items.length === 0 ? (
           <Card>
             <EmptyState
               icon="document-text-outline"
-              title="Aucune declaration"
-              text="Vos declarations apparaitront ici avec leur statut."
+              title="Aucune déclaration"
+              text="Vos déclarations apparaîtront ici avec leur statut."
             />
           </Card>
         ) : (
@@ -84,7 +84,7 @@ export default function RapportsScreen() {
             <EmptyState
               icon="receipt-outline"
               title="Aucun point"
-              text="Les points valides apparaitront ici."
+              text="Les points validés apparaîtront ici."
             />
           </Card>
         ) : (
@@ -127,7 +127,7 @@ export default function RapportsScreen() {
             <Card>
               <EmptyState
                 icon="checkmark-done-outline"
-                title="Aucune declaration en attente"
+                title="Aucune déclaration en attente"
                 text="Les déclarations en attente de votre groupe apparaîtront ici."
               />
             </Card>

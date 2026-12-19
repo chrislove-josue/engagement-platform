@@ -77,7 +77,7 @@ export default function InscriptionScreen() {
           Rejoindre la plateforme
         </AppText>
         <AppText variant="body" tone="muted" align="center">
-          Créez votre compte membre. Un responsable pourra ensuite vous rattacher à votre groupe.
+          Créez votre compte membre. Un leader ou un administrateur pourra ensuite vous ajouter à une équipe.
         </AppText>
       </View>
 

@@ -69,7 +69,7 @@ export default function ValidationScreen() {
     const verb = action === 'approve' ? 'Valider' : 'Rejeter';
 
     const confirmed = await confirmAction({
-      title: `${verb} cette declaration ?`,
+      title: `${verb} cette déclaration ?`,
       message:
         action === 'approve'
           ? `${points} point${points > 1 ? 's' : ''} seront attribues a ${submission.auteurNom}. L'operation est definitive.`
@@ -86,7 +86,7 @@ export default function ValidationScreen() {
         setNotice(`${formatPoints(awarded)} point${awarded > 1 ? 's' : ''} attribue${awarded > 1 ? 's' : ''} a ${submission.auteurNom}.`);
       } else {
         await rejectSubmission(profile, submission);
-        setNotice(`La declaration de ${submission.auteurNom} a ete rejetee.`);
+        setNotice(`La déclaration de ${submission.auteurNom} a été rejetée.`);
       }
     } catch (nextError) {
       setError(firebaseErrorMessage(nextError));
@@ -166,20 +166,20 @@ export default function ValidationScreen() {
       {queue.error ? <Banner icon="alert-circle-outline" text={queue.error} tone="error" /> : null}
       {types.error ? <Banner icon="alert-circle-outline" text={types.error} tone="error" /> : null}
 
-      {queue.loading ? <LoadingScreen label="Chargement des declarations..." /> : null}
+      {queue.loading ? <LoadingScreen label="Chargement des déclarations…" /> : null}
 
       {!queue.loading && queue.items.length === 0 ? (
         <Card>
           <EmptyState
             icon="checkmark-done-outline"
             title="Tout est à jour"
-            text="Aucune declaration n'attend de validation pour le moment."
+            text="Aucune déclaration n’attend de validation pour le moment."
           />
         </Card>
       ) : (
         <View style={{ gap: 12 }}>
           <SectionHeader
-            title={`${queue.items.length} declaration${queue.items.length > 1 ? 's' : ''}`}
+            title={`${queue.items.length} déclaration${queue.items.length > 1 ? 's' : ''}`}
             subtitle="Les plus recentes en premier"
           />
           {queue.items.map((submission) => {

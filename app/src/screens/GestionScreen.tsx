@@ -167,7 +167,7 @@ export default function GestionScreen() {
           actif: true,
           ordre: types.items.length + 1,
         }),
-      "Nouveau type d'activite créé.",
+      "Nouveau type d’activité créé.",
     );
   };
 
@@ -373,12 +373,12 @@ export default function GestionScreen() {
         {!profile.groupId ? (
           <Card style={{ gap: 14 }}>
             <SectionHeader
-              title="Creer mon equipe"
+              title="Créer mon équipe"
               subtitle="Donnez un nom a votre groupe pour commencer"
             />
             <Banner
               icon="information-circle-outline"
-              text="Vous pourrez ensuite ajouter des membres et valider leurs declarations."
+              text="Vous pourrez ensuite ajouter des membres et valider leurs déclarations."
               tone="info"
             />
             <Field
@@ -402,7 +402,7 @@ export default function GestionScreen() {
                 subtitle={`${leaderMembers.length} membre${leaderMembers.length > 1 ? 's' : ''}`}
               />
               <Field
-                label="Renommer l'equipe"
+                label="Renommer l’équipe"
                 onChangeText={setLeaderRename}
                 placeholder={ownGroup?.nom ?? "Nom de l'équipe"}
                 value={leaderRename}
@@ -457,7 +457,7 @@ export default function GestionScreen() {
             </Card>
 
             <Card style={{ gap: 12 }}>
-              <SectionHeader title="Membres de l'equipe" subtitle="Retirez un membre si besoin" />
+              <SectionHeader title="Membres de l’équipe" subtitle="Retirez un membre si besoin" />
               {leaderMembers.length === 0 ? (
                 <EmptyState
                   icon="people-outline"
@@ -594,7 +594,7 @@ export default function GestionScreen() {
         ))}
 
         <View style={{ gap: 10, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14 }}>
-          <AppText variant="label">Creer un type d'activite</AppText>
+          <AppText variant="label">Créer un type d’activité</AppText>
           <Field label="Libelle" maxLength={120} onChangeText={setNewTypeName} placeholder="Visite a domicile" value={newTypeName} />
           <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
             <View style={{ flex: 1 }}>
@@ -733,7 +733,7 @@ export default function GestionScreen() {
             responsableUid: newAccountRole === 'leader' ? newAccountResponsableId : null,
           })}
           size="sm"
-          title={newAccountRole === 'leader' ? 'Creer le compte leader' : newAccountRole === 'responsable' ? 'Creer le compte coordonnateur' : 'Creer le compte membre'}
+          title={newAccountRole === 'leader' ? 'Créer le compte leader' : newAccountRole === 'responsable' ? 'Créer le compte coordonnateur' : 'Créer le compte membre'}
           variant="outline"
         />
       </Card>
