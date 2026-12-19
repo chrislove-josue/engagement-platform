@@ -8,7 +8,7 @@ export const site = {
   description:
     "Plateforme de suivi et de valorisation de l'engagement : rapports d'activité, programmes, réunions, mobilisation et évangélisation. Chaque action validée rapporte des points.",
   url: (import.meta.env.PUBLIC_SITE_URL || 'https://engagement-platform.web.app').replace(/\/$/, ''),
-  appVersion: '1.0.0',
+  appVersion: '1.0.1',
   apkUrl:
     import.meta.env.PUBLIC_APK_URL ||
     'https://github.com/OWNER/REPO/releases/latest/download/app.apk',

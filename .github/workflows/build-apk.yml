@@ -9,7 +9,7 @@ on:
       version:
         description: 'Version (sans le préfixe v)'
         required: true
-        default: '1.0.0'
+        default: '1.0.1'
       tag:
         description: 'Tag de release (optionnel, par défaut v<version>)'
         required: false
