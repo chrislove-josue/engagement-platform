@@ -111,12 +111,12 @@ export default function RapportsScreen() {
         <View style={{ gap: 10 }}>
           <SectionHeader
             title="Declarations du groupe"
-            subtitle={groupId ? 'En attente de validation' : 'Aucun groupe rattache'}
+            subtitle={groupId ? 'En attente de validation' : 'Aucun groupe rattaché'}
           />
           {!groupId ? (
             <Banner
               icon="information-circle-outline"
-              text="Vous n'etes rattache a aucun groupe. Creez ou rejoignez une equipe pour voir les rapports de groupe."
+              text="Vous n’êtes rattaché à aucun groupe. Créez ou rejoignez une équipe pour voir les rapports du groupe."
               tone="warning"
             />
           ) : groupQueue.error ? (
@@ -128,7 +128,7 @@ export default function RapportsScreen() {
               <EmptyState
                 icon="checkmark-done-outline"
                 title="Aucune declaration en attente"
-                text="Les declarations en attente de votre groupe apparaitront ici."
+                text="Les déclarations en attente de votre groupe apparaîtront ici."
               />
             </Card>
           ) : (

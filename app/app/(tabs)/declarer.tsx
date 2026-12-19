@@ -168,7 +168,7 @@ export default function DeclarerScreen() {
       <View style={{ gap: 4 }}>
         <AppText variant="title">Déclarer une activité</AppText>
         <AppText variant="body" tone="muted">
-          Une déclaration par type et par jour. Votre responsable vérifie ensuite chaque rapport.
+          Une déclaration par type et par jour. Votre leader vérifie ensuite chaque rapport.
         </AppText>
       </View>
 

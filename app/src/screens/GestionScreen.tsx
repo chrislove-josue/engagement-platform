@@ -142,17 +142,17 @@ export default function GestionScreen() {
           actif: patch.actif ?? type.actif,
           ordre: type.ordre ?? 99,
         }),
-      'Barème mis a jour.',
+      'Barème mis à jour.',
     );
 
   const addType = () => {
     const points = Number.parseInt(newTypePoints.replace(/\D/g, ''), 10);
     if (newTypeName.trim().length < 2) {
-      setError('Le libelle doit contenir au moins 2 caractères.');
+      setError('Le libellé doit contenir au moins 2 caractères.');
       return;
     }
     if (!Number.isFinite(points) || points < 1 || points > 100) {
-      setError('Les points doivent etre un nombre entre 1 et 100.');
+      setError('Les points doivent être un nombre entre 1 et 100.');
       return;
     }
     const name = newTypeName;
@@ -250,7 +250,7 @@ export default function GestionScreen() {
 
   const handleCreateOwnGroup = () => {
     if (leaderGroupName.trim().length < 2) {
-      setError("Le nom de l'equipe doit contenir au moins 2 caracteres.");
+      setError("Le nom de l’équipe doit contenir au moins 2 caractères.");
       return;
     }
     const name = leaderGroupName.trim();
@@ -279,7 +279,7 @@ export default function GestionScreen() {
         setLeaderRename('');
         await refreshGroups();
       },
-      'Nom de l\'équipe mis a jour.',
+      'Nom de l’équipe mis à jour.',
     );
   };
 
@@ -303,7 +303,7 @@ export default function GestionScreen() {
     void run(
       `remove-${member.id}`,
       () => setMemberGroup(member.id, null),
-      `${member.nom} a ete retiré de votre équipe.`,
+      `${member.nom} a été retiré de votre équipe.`,
     );
   };
 
@@ -312,7 +312,7 @@ export default function GestionScreen() {
     void run(
       `add-${member.id}`,
       () => setMemberGroup(member.id, profile.groupId as string),
-      `${member.nom} a ete ajoute a votre équipe.`,
+      `${member.nom} a été ajouté à votre équipe.`,
     );
   };
 
@@ -398,7 +398,7 @@ export default function GestionScreen() {
           <>
             <Card style={{ gap: 14 }}>
               <SectionHeader
-                title={ownGroup?.nom ?? 'Mon equipe'}
+                title={ownGroup?.nom ?? 'Mon équipe'}
                 subtitle={`${leaderMembers.length} membre${leaderMembers.length > 1 ? 's' : ''}`}
               />
               <Field
@@ -418,7 +418,7 @@ export default function GestionScreen() {
             </Card>
 
             <Card style={{ gap: 14 }}>
-              <SectionHeader title="Créer un compte membre" subtitle="Le membre sera ajoute a votre équipe" />
+              <SectionHeader title="Créer un compte membre" subtitle="Le membre sera ajouté à votre équipe" />
               <Field
                 autoComplete="off"
                 label="Nom complet"
@@ -494,7 +494,7 @@ export default function GestionScreen() {
 
             {unassignedMembers.length > 0 ? (
               <Card style={{ gap: 12 }}>
-                <SectionHeader title="Membres sans groupe" subtitle="Ajoutez-les a votre equipe" />
+                <SectionHeader title="Membres sans groupe" subtitle="Ajoutez-les à votre équipe" />
                 {unassignedMembers.map((member) => (
                   <View
                     key={member.id}
@@ -776,7 +776,7 @@ export default function GestionScreen() {
                             accessibilityRole="radio"
                             accessibilityState={{ selected: active, disabled: self }}
                             disabled={self || busyKey === `role-${member.id}`}
-                            onPress={() => void run(`role-${member.id}`, () => setMemberRole(member.id, role), `Role de ${member.nom} mis a jour.`)}
+                            onPress={() => void run(`role-${member.id}`, () => setMemberRole(member.id, role), `Rôle de ${member.nom} mis à jour.`)}
                             style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: active ? colors.primary : colors.border, backgroundColor: active ? colors.primary : colors.surface, opacity: self ? 0.5 : 1 }}
                           >
                             <AppText variant="caption" style={{ color: active ? '#FFFFFF' : colors.text, fontFamily: typefaces.medium }}>

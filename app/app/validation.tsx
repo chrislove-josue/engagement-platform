@@ -172,7 +172,7 @@ export default function ValidationScreen() {
         <Card>
           <EmptyState
             icon="checkmark-done-outline"
-            title="Tout est a jour"
+            title="Tout est à jour"
             text="Aucune declaration n'attend de validation pour le moment."
           />
         </Card>

@@ -343,7 +343,7 @@ export default function AgendaScreen() {
       {canCreate && lacksGroup ? (
         <Banner
           icon="information-circle-outline"
-          text="Votre compte n'est rattache a aucun groupe. Creez votre equipe ou contactez un administrateur pour publier des rencontres."
+          text="Votre compte n’est rattaché à aucun groupe. Créez votre équipe ou contactez un administrateur pour publier des rencontres."
           tone="warning"
         />
       ) : null}

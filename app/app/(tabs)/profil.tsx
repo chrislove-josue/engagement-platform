@@ -252,7 +252,7 @@ export default function ProfilScreen() {
             <Button
               icon="settings-outline"
               onPress={() => router.push('/(tabs)/gestion')}
-              title={showAdmin ? 'Administration de la plateforme' : 'Gerer mon equipe'}
+              title={showAdmin ? 'Administration de la plateforme' : 'Gérer mon équipe'}
               variant="outline"
             />
           ) : null}
