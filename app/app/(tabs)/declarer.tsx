@@ -111,7 +111,7 @@ export default function DeclarerScreen() {
           </AppText>
           <AppText variant="body" tone="muted" align="center">
             Votre {success.type.libelle.toLowerCase()} est en attente de validation par un
-            responsable de votre groupe.
+            responsable habilit?.
           </AppText>
         </View>
 

@@ -67,7 +67,7 @@ export default function RapportsScreen() {
                       <Badge label={meta.label} tone={meta.tone} />
                     </View>
                     {item.statut === 'valide' ? (
-                      <AppText variant="caption" tone="success">+{formatPoints(item.pointsAttribues)} pts attribues</AppText>
+                      <AppText variant="caption" tone="success">+{formatPoints(item.pointsAttribues)} pts attribu?s</AppText>
                     ) : null}
                   </View>
                 );
@@ -78,7 +78,7 @@ export default function RapportsScreen() {
       </View>
 
       <View style={{ gap: 10 }}>
-        <SectionHeader title="Journal des points" subtitle="Dernieres entrees" />
+        <SectionHeader title="Journal des points" subtitle="Derni?res entr?es" />
         {ownLedger.items.length === 0 ? (
           <Card>
             <EmptyState
@@ -110,7 +110,7 @@ export default function RapportsScreen() {
       {canSeeGroup ? (
         <View style={{ gap: 10 }}>
           <SectionHeader
-            title="Declarations du groupe"
+            title="D?clarations ? valider"
             subtitle={groupId ? 'En attente de validation' : 'Aucun groupe rattaché'}
           />
           {!groupId ? (
