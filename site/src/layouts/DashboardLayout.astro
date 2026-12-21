@@ -441,6 +441,7 @@ function isCurrent(href: string): boolean {
           try {
             await signOut();
           } catch (error) {
+            rememberSession(profileReady);
             loginMessage('error', firebaseErrorMessage(error));
             button.disabled = false;
           }
