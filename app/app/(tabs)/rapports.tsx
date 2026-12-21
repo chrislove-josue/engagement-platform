@@ -33,7 +33,7 @@ export default function RapportsScreen() {
       <View style={{ gap: 4 }}>
         <AppText variant="title">Rapports</AppText>
         <AppText variant="body" tone="muted">
-          Suivez vos déclarations, vos points et l’activité de votre groupe.
+          Suivez vos d?clarations, vos points et, selon votre r?le, l?activit? de votre groupe.
         </AppText>
       </View>
 

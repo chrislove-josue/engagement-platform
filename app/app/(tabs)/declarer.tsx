@@ -308,7 +308,7 @@ export default function DeclarerScreen() {
         icon="send-outline"
         loading={busy}
         onPress={handleSubmit}
-        title={selected ? `Envoyer (+${formatPoints(selected.points)} pts prévus)` : 'Envoyer la déclaration'}
+        title={selected ? `Envoyer (+${formatPoints(selected.points)} pts pr?vus)` : 'Envoyer la déclaration'}
       />
 
       <View style={{ gap: 6 }}>

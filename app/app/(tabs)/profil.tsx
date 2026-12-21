@@ -14,7 +14,7 @@ import {
   nextLevel,
   pointsToNextLevel,
 } from '@engagement/shared';
-import { canManageMembers, canValidate, isAdmin } from '@engagement/shared';
+import { canManageMembers, canValidate, isAdmin, isResponsable } from '@engagement/shared';
 
 import { firebaseErrorMessage, useAuth } from '../../src/auth-context';
 import { confirmAction } from '../../src/confirm';
@@ -75,7 +75,7 @@ export default function ProfilScreen() {
   const group = groups.find((item) => item.id === profile.groupId);
   const joined = asDate(profile.createdAt);
   const showValidation = canValidate(profile.role);
-  const showGestion = canManageMembers(profile.role);
+  const showGestion = canManageMembers(profile.role) || isResponsable(profile.role);
   const showAdmin = isAdmin(profile.role);
   const validated = submissions.items.filter((item) => item.statut === 'valide').length;
   const rejected = submissions.items.filter((item) => item.statut === 'rejete').length;
