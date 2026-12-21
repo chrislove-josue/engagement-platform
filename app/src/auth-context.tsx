@@ -47,7 +47,7 @@ export function firebaseErrorMessage(error: unknown): string {
     case 'auth/network-request-failed':
       return 'Connexion impossible. Vérifiez votre accès à Internet.';
     case 'permission-denied':
-      return 'Votre rôle ne permet pas cette action. Contactez un administrateur si vous pensez qu’il s’agit d’une erreur.';
+      return 'Cette action n’est pas autorisée avec votre rôle ou votre groupe actuel. Vérifiez votre affectation ou contactez un administrateur.';
     case 'unavailable':
       return 'Service momentanément indisponible. Réessayez plus tard.';
     default:
