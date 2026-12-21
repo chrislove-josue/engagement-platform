@@ -41,14 +41,14 @@ export default function RapportsScreen() {
       {ownLedger.error ? <Banner icon="alert-circle-outline" text={ownLedger.error} tone="error" /> : null}
 
       <View style={{ gap: 10 }}>
-        <SectionHeader title="Mes déclarations" subtitle={`${ownSubmissions.items.length} au total`} />
+        <SectionHeader title="Mes d?clarations" subtitle={`${ownSubmissions.items.length} au total`} />
         {ownSubmissions.loading ? <LoadingScreen label="Chargement..." /> : null}
         {!ownSubmissions.loading && ownSubmissions.items.length === 0 ? (
           <Card>
             <EmptyState
               icon="document-text-outline"
-              title="Aucune déclaration"
-              text="Vos déclarations apparaîtront ici avec leur statut."
+              title="Aucune d?claration"
+              text="Vos d?clarations appara?tront ici avec leur statut."
             />
           </Card>
         ) : (
@@ -84,7 +84,7 @@ export default function RapportsScreen() {
             <EmptyState
               icon="receipt-outline"
               title="Aucun point"
-              text="Les points validés apparaîtront ici."
+              text="Les points valid?s appara?tront ici."
             />
           </Card>
         ) : (
@@ -111,7 +111,7 @@ export default function RapportsScreen() {
         <View style={{ gap: 10 }}>
           <SectionHeader
             title="D?clarations ? valider"
-            subtitle={groupId ? 'En attente de validation' : 'Aucun groupe rattaché'}
+            subtitle={groupId ? 'En attente de validation' : 'Aucun groupe rattach?'}
           />
           {!groupId ? (
             <Banner
@@ -127,8 +127,8 @@ export default function RapportsScreen() {
             <Card>
               <EmptyState
                 icon="checkmark-done-outline"
-                title="Aucune déclaration en attente"
-                text="Les déclarations en attente de votre groupe apparaîtront ici."
+                title="Aucune d?claration en attente"
+                text="Les d?clarations en attente appara?tront ici."
               />
             </Card>
           ) : (

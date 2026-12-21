@@ -63,7 +63,7 @@ export default function DeclarerScreen() {
       return;
     }
     if (length < 10) {
-      setError('Décrivez votre activité en quelques mots (10 caractères minimum).');
+      setError('D?crivez votre activit? en quelques mots (10 caract?res minimum).');
       return;
     }
 
@@ -107,7 +107,7 @@ export default function DeclarerScreen() {
             <Ionicons name="checkmark-circle" size={40} color={colors.success} />
           </View>
           <AppText variant="title" align="center">
-            Déclaration envoyée
+            D?claration envoy?e
           </AppText>
           <AppText variant="body" tone="muted" align="center">
             Votre {success.type.libelle.toLowerCase()} est en attente de validation par un
@@ -134,7 +134,7 @@ export default function DeclarerScreen() {
             }}
           >
             <AppText variant="caption" tone="muted">
-              Points prévus après validation
+              Points pr?vus après validation
             </AppText>
             <AppText variant="heading" tone="primary">
               +{formatPoints(success.type.points)} pts
@@ -144,7 +144,7 @@ export default function DeclarerScreen() {
 
         <Banner
           icon="information-circle-outline"
-          text="Les points ne sont pas encore crédités. Vous serez notifié dans votre historique dès la validation."
+          text="Les points ne sont pas encore cr?dit?s. Vous serez notifié dans votre historique d?s la validation."
           tone="info"
         />
 
@@ -166,9 +166,9 @@ export default function DeclarerScreen() {
   return (
     <Screen>
       <View style={{ gap: 4 }}>
-        <AppText variant="title">Déclarer une activité</AppText>
+        <AppText variant="title">D?clarer une activit?</AppText>
         <AppText variant="body" tone="muted">
-          Une déclaration par type et par jour. Votre leader vérifie ensuite chaque rapport.
+          Une d?claration par type et par jour. Un responsable habilit? v?rifie ensuite votre rapport.
         </AppText>
       </View>
 
@@ -182,7 +182,7 @@ export default function DeclarerScreen() {
             year: 'numeric',
           })}
         </AppText>
-        <Badge label="Aujourd’hui" tone="gold" />
+        <Badge label="Aujourd?hui" tone="gold" />
       </Card>
 
       {types.error ? (
@@ -202,7 +202,7 @@ export default function DeclarerScreen() {
           <AppText variant="heading" tone="primary">
             1. Choisissez l’activité
           </AppText>
-          {types.loading ? <LoadingScreen label="Chargement des barèmes…" /> : null}
+          {types.loading ? <LoadingScreen label="Chargement des bar?mes…" /> : null}
           {activeTypes.map((type) => {
             const isSelected = type.id === typeId;
             const done = alreadyToday.has(todayId(type.id));
@@ -250,7 +250,7 @@ export default function DeclarerScreen() {
                 <View style={{ flex: 1, gap: 2 }}>
                   <AppText variant="subtitle">{type.libelle}</AppText>
                   <AppText variant="caption" tone="muted">
-                    {done ? 'Déjà déclarée aujourd’hui' : 'Validation par un responsable'}
+                    {done ? 'D?j? d?clar?e aujourd?hui' : 'Validation par un responsable'}
                   </AppText>
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 4 }}>
