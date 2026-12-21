@@ -346,7 +346,10 @@ function isCurrent(href: string): boolean {
         hidePending();
         rememberSession(false);
         if (gate) gate.hidden = false;
-        if (content) content.hidden = true;
+        if (content) {
+          content.hidden = true;
+          delete content.dataset.sessionPending;
+        }
         if (mobileNav) mobileNav.hidden = true;
         links.forEach((link) => {
           link.hidden = true;
@@ -356,12 +359,13 @@ function isCurrent(href: string): boolean {
         });
         setText('[data-dashboard-name]', 'Mon espace');
         setText('[data-dashboard-meta]', 'Connectez-vous pour continuer');
+        delete document.body.dataset.dashboardReady;
       }
 
       // Firebase restaure la session de façon asynchrone : on ne doit pas
       // réafficher le formulaire de connexion entre deux pages du tableau de bord.
       if (hasRememberedSession()) {
-        revealDashboard();
+        revealDashboard(true);
         setText('[data-dashboard-meta]', 'Chargement de votre profil…');
       }
 
