@@ -327,10 +327,14 @@ function isCurrent(href: string): boolean {
         if (pending) pending.hidden = true;
       }
 
-      function revealDashboard(): void {
+      function revealDashboard(sessionPending = false): void {
         hidePending();
         if (gate) gate.hidden = true;
-        if (content) content.hidden = false;
+        if (content) {
+          content.hidden = false;
+          if (sessionPending) content.dataset.sessionPending = 'true';
+          else delete content.dataset.sessionPending;
+        }
         if (mobileNav) mobileNav.hidden = false;
         signoutButtons.forEach((button) => {
           button.hidden = false;
