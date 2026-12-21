@@ -9,6 +9,7 @@ import Icon from '../../components/Icon.astro';
   section="Engagement"
 >
   <p class="text-sm leading-relaxed text-muted" data-group-info>Chargement de votre groupe…</p>
+  <p class="mt-2 text-xs leading-relaxed text-muted">En trois étapes : choisissez un type, décrivez l’action, envoyez. Une seule déclaration par type et par jour.</p>
 
   <p class="mt-5 hidden rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" data-page-error role="alert"></p>
   <p class="mt-5 hidden rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success" data-page-success role="status"></p>
@@ -43,7 +44,8 @@ import Icon from '../../components/Icon.astro';
         <p class="mt-2 text-xs text-muted">Minimum 10 caractères. Une seule déclaration par type et par jour.</p>
       </div>
 
-      <div>
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-xs text-muted" data-selected-hint>Sélectionnez un type d’activité.</p>
         <button type="submit" class="btn-primary w-full sm:w-auto" data-submit>
           <Icon name="document" size={16} />
           <span data-submit-label>Envoyer ma déclaration</span>
@@ -121,6 +123,16 @@ import Icon from '../../components/Icon.astro';
       setText('[data-char-count]', `${contenu.value.length} / 5000`);
     });
 
+    select?.addEventListener('change', () => {
+      const chosen = availableTypes.find((item) => item.id === select.value);
+      setText(
+        '[data-selected-hint]',
+        chosen
+          ? `Type sélectionné : ${chosen.libelle} · ${chosen.points} pts après validation.`
+          : 'Sélectionnez un type d’activité.',
+      );
+    });
+
     requireDashboardAuth(
       'dashboard-declarer',
       (profile) => {
@@ -153,7 +165,14 @@ import Icon from '../../components/Icon.astro';
               option.value = item.id;
               select?.append(option);
             });
-            if (select) select.disabled = false;
+            if (select) {
+              select.disabled = false;
+              const first = availableTypes[0];
+              if (first) {
+                select.value = first.id;
+                setText('[data-selected-hint]', `Type sélectionné : ${first.libelle} · ${first.points} pts après validation.`);
+              }
+            }
           })
           .catch((error: unknown) => message('error', firebaseErrorMessage(error)));
 

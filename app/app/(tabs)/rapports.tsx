@@ -33,7 +33,7 @@ export default function RapportsScreen() {
       <View style={{ gap: 4 }}>
         <AppText variant="title">Rapports</AppText>
         <AppText variant="body" tone="muted">
-          Suivez vos d?clarations, vos points et, selon votre r?le, l?activit? de votre groupe.
+          Suivez vos déclarations, vos points et, selon votre rôle, l’activité de votre groupe.
         </AppText>
       </View>
 
@@ -41,14 +41,14 @@ export default function RapportsScreen() {
       {ownLedger.error ? <Banner icon="alert-circle-outline" text={ownLedger.error} tone="error" /> : null}
 
       <View style={{ gap: 10 }}>
-        <SectionHeader title="Mes d?clarations" subtitle={`${ownSubmissions.items.length} au total`} />
+        <SectionHeader title="Mes déclarations" subtitle={`${ownSubmissions.items.length} au total`} />
         {ownSubmissions.loading ? <LoadingScreen label="Chargement..." /> : null}
         {!ownSubmissions.loading && ownSubmissions.items.length === 0 ? (
           <Card>
             <EmptyState
               icon="document-text-outline"
-              title="Aucune d?claration"
-              text="Vos d?clarations appara?tront ici avec leur statut."
+              title="Aucune déclaration"
+              text="Vos déclarations apparaîtront ici avec leur statut."
             />
           </Card>
         ) : (
@@ -67,7 +67,7 @@ export default function RapportsScreen() {
                       <Badge label={meta.label} tone={meta.tone} />
                     </View>
                     {item.statut === 'valide' ? (
-                      <AppText variant="caption" tone="success">+{formatPoints(item.pointsAttribues)} pts attribu?s</AppText>
+                      <AppText variant="caption" tone="success">+{formatPoints(item.pointsAttribues)} pts attribués</AppText>
                     ) : null}
                   </View>
                 );
@@ -78,13 +78,13 @@ export default function RapportsScreen() {
       </View>
 
       <View style={{ gap: 10 }}>
-        <SectionHeader title="Journal des points" subtitle="Derni?res entr?es" />
+        <SectionHeader title="Journal des points" subtitle="Dernières entrées" />
         {ownLedger.items.length === 0 ? (
           <Card>
             <EmptyState
               icon="receipt-outline"
               title="Aucun point"
-              text="Les points valid?s appara?tront ici."
+              text="Les points validés apparaîtront ici."
             />
           </Card>
         ) : (
@@ -110,13 +110,17 @@ export default function RapportsScreen() {
       {canSeeGroup ? (
         <View style={{ gap: 10 }}>
           <SectionHeader
-            title="D?clarations ? valider"
-            subtitle={groupId ? 'En attente de validation' : 'Aucun groupe rattach?'}
+            title="Déclarations à valider"
+            subtitle={groupId ? 'En attente de validation' : 'Aucun groupe rattaché'}
           />
           {!groupId ? (
             <Banner
               icon="information-circle-outline"
-              text="Vous n’êtes rattaché à aucun groupe. Créez ou rejoignez une équipe pour voir les rapports du groupe."
+              text={
+                profile.role === 'responsable'
+                  ? 'Demandez à un administrateur de rattacher vos leaders à votre compte.'
+                  : 'Demandez à un administrateur de vous affecter à une équipe, ou créez la vôtre depuis l’onglet Gestion.'
+              }
               tone="warning"
             />
           ) : groupQueue.error ? (
@@ -127,8 +131,8 @@ export default function RapportsScreen() {
             <Card>
               <EmptyState
                 icon="checkmark-done-outline"
-                title="Aucune d?claration en attente"
-                text="Les d?clarations en attente appara?tront ici."
+                title="Aucune déclaration en attente"
+                text="Les déclarations en attente apparaîtront ici."
               />
             </Card>
           ) : (

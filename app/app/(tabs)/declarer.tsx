@@ -38,8 +38,9 @@ export default function DeclarerScreen() {
   const remaining = 5000 - contenu.length;
 
   useEffect(() => {
-    if (typeId && !activeTypes.some((item) => item.id === typeId)) {
-      setTypeId(null);
+    if (activeTypes.length === 0) return;
+    if (!typeId || !activeTypes.some((item) => item.id === typeId)) {
+      setTypeId(activeTypes[0].id);
     }
   }, [activeTypes, typeId]);
 
@@ -63,7 +64,7 @@ export default function DeclarerScreen() {
       return;
     }
     if (length < 10) {
-      setError('D?crivez votre activit? en quelques mots (10 caract?res minimum).');
+      setError('Décrivez votre activité en quelques mots (10 caractères minimum).');
       return;
     }
 
@@ -107,11 +108,11 @@ export default function DeclarerScreen() {
             <Ionicons name="checkmark-circle" size={40} color={colors.success} />
           </View>
           <AppText variant="title" align="center">
-            D?claration envoy?e
+            Déclaration envoyée
           </AppText>
           <AppText variant="body" tone="muted" align="center">
             Votre {success.type.libelle.toLowerCase()} est en attente de validation par un
-            responsable habilit?.
+            responsable habilité.
           </AppText>
         </View>
 
@@ -134,7 +135,7 @@ export default function DeclarerScreen() {
             }}
           >
             <AppText variant="caption" tone="muted">
-              Points pr?vus après validation
+              Points prévus après validation
             </AppText>
             <AppText variant="heading" tone="primary">
               +{formatPoints(success.type.points)} pts
@@ -144,7 +145,7 @@ export default function DeclarerScreen() {
 
         <Banner
           icon="information-circle-outline"
-          text="Les points ne sont pas encore cr?dit?s. Vous serez notifié dans votre historique d?s la validation."
+          text="Les points ne sont pas encore crédités. Retrouvez-les dans votre historique dès la validation."
           tone="info"
         />
 
@@ -166,9 +167,9 @@ export default function DeclarerScreen() {
   return (
     <Screen>
       <View style={{ gap: 4 }}>
-        <AppText variant="title">D?clarer une activit?</AppText>
+        <AppText variant="title">Déclarer une activité</AppText>
         <AppText variant="body" tone="muted">
-          Une d?claration par type et par jour. Un responsable habilit? v?rifie ensuite votre rapport.
+          Une déclaration par type et par jour. Un responsable habilité vérifie ensuite votre rapport.
         </AppText>
       </View>
 
@@ -182,7 +183,7 @@ export default function DeclarerScreen() {
             year: 'numeric',
           })}
         </AppText>
-        <Badge label="Aujourd?hui" tone="gold" />
+        <Badge label="Aujourd’hui" tone="gold" />
       </Card>
 
       {types.error ? (
@@ -202,7 +203,7 @@ export default function DeclarerScreen() {
           <AppText variant="heading" tone="primary">
             1. Choisissez l’activité
           </AppText>
-          {types.loading ? <LoadingScreen label="Chargement des bar?mes…" /> : null}
+          {types.loading ? <LoadingScreen label="Chargement des barèmes…" /> : null}
           {activeTypes.map((type) => {
             const isSelected = type.id === typeId;
             const done = alreadyToday.has(todayId(type.id));
@@ -250,7 +251,7 @@ export default function DeclarerScreen() {
                 <View style={{ flex: 1, gap: 2 }}>
                   <AppText variant="subtitle">{type.libelle}</AppText>
                   <AppText variant="caption" tone="muted">
-                    {done ? 'D?j? d?clar?e aujourd?hui' : 'Validation par un responsable'}
+                    {done ? 'Déjà déclarée aujourd’hui' : 'Validation par un responsable'}
                   </AppText>
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 4 }}>
@@ -308,7 +309,7 @@ export default function DeclarerScreen() {
         icon="send-outline"
         loading={busy}
         onPress={handleSubmit}
-        title={selected ? `Envoyer (+${formatPoints(selected.points)} pts pr?vus)` : 'Envoyer la déclaration'}
+        title={selected ? `Envoyer (+${formatPoints(selected.points)} pts prévus)` : 'Envoyer la déclaration'}
       />
 
       <View style={{ gap: 6 }}>

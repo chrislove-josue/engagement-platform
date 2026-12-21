@@ -72,8 +72,8 @@ export default function ValidationScreen() {
       title: `${verb} cette déclaration ?`,
       message:
         action === 'approve'
-          ? `${points} point${points > 1 ? 's' : ''} seront attribues a ${submission.auteurNom}. L'operation est definitive.`
-          : `Aucun point ne sera attribue a ${submission.auteurNom}.`,
+          ? `${points} point${points > 1 ? 's' : ''} seront attribués à ${submission.auteurNom}. L’opération est définitive.`
+          : `Aucun point ne sera attribué à ${submission.auteurNom}.`,
       confirmLabel: verb,
       destructive: action === 'reject',
     });
@@ -83,7 +83,7 @@ export default function ValidationScreen() {
     try {
       if (action === 'approve') {
         const awarded = await approveSubmission(profile, submission);
-        setNotice(`${formatPoints(awarded)} point${awarded > 1 ? 's' : ''} attribue${awarded > 1 ? 's' : ''} a ${submission.auteurNom}.`);
+        setNotice(`${formatPoints(awarded)} point${awarded > 1 ? 's' : ''} attribué${awarded > 1 ? 's' : ''} à ${submission.auteurNom}.`);
       } else {
         await rejectSubmission(profile, submission);
         setNotice(`La déclaration de ${submission.auteurNom} a été rejetée.`);

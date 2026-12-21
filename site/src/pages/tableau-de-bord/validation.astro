@@ -11,7 +11,7 @@ import Icon from '../../components/Icon.astro';
   <p class="text-sm leading-relaxed text-muted" data-scope>Chargement de votre périmètre…</p>
 
   <section class="mt-5 hidden rounded-xl border border-pending/30 bg-pending/10 px-4 py-4 text-sm text-pending" data-denied role="alert">
-    Cette section est réservée aux validateurs, leaders, coordonnateurs et administrateurs. Un validateur ou un leader doit appartenir à un groupe pour valider des déclarations. Le coordonnateur valide les déclarations des leaders qui lui sont rattachés.
+    Cette page est réservée aux rôles de validation. Un leader ou un validateur doit appartenir à un groupe ; le coordonnateur valide uniquement les leaders rattachés à son compte ; l’administrateur voit tous les groupes.
   </section>
 
   <p class="mt-5 hidden rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger" data-page-error role="alert"></p>
@@ -155,13 +155,13 @@ import Icon from '../../components/Icon.astro';
           bareme = types;
           renderBareme();
           if (isAdmin(active.role)) {
-            setText('[data-scope]', 'Administrateur : vous voyez les déclarations en attente de tous les groupes.');
+            setText('[data-scope]', 'Administrateur : vous voyez les déclarations en attente de tous les groupes. Lisez le contenu avant de valider ou rejeter.');
           } else if (isResponsable(active.role)) {
-            setText('[data-scope]', 'Coordonnateur : vous validez les déclarations des leaders qui vous sont rattachés.');
+            setText('[data-scope]', 'Coordonnateur : vous validez uniquement les déclarations des leaders rattachés à votre compte.');
           } else {
             setText(
               '[data-scope]',
-              `Vous validez les déclarations du groupe « ${group?.nom ?? active.groupId} ».`,
+              `Vous validez les déclarations du groupe « ${group?.nom ?? active.groupId} ». Vérifiez le contenu avant d’attribuer les points.`,
             );
           }
           await loadQueue(active);
