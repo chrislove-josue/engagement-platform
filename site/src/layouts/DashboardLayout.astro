@@ -275,6 +275,7 @@ function isCurrent(href: string): boolean {
       const gate = document.querySelector<HTMLElement>('[data-login-gate]');
       const content = document.querySelector<HTMLElement>('[data-dashboard-content]');
       const links = document.querySelectorAll<HTMLElement>('[data-dashboard-link]');
+      const mobileNav = document.querySelector<HTMLElement>('[data-dashboard-mobile-nav]');
       const signoutButtons = document.querySelectorAll<HTMLButtonElement>('[data-dashboard-signout]');
       const loginForm = document.querySelector<HTMLFormElement>('[data-login-form]');
       const loginError = document.querySelector<HTMLElement>('[data-login-error]');
@@ -290,14 +291,15 @@ function isCurrent(href: string): boolean {
       function showGate(): void {
         if (gate) gate.hidden = false;
         if (content) content.hidden = true;
+        if (mobileNav) mobileNav.hidden = true;
         links.forEach((link) => {
           link.hidden = true;
         });
         signoutButtons.forEach((button) => {
           button.hidden = true;
         });
-        setText('[data-dashboard-name]', '');
-        setText('[data-dashboard-meta]', '');
+        setText('[data-dashboard-name]', 'Mon espace');
+        setText('[data-dashboard-meta]', 'Connectez-vous pour continuer');
       }
 
       requireDashboardAuth(
@@ -305,6 +307,7 @@ function isCurrent(href: string): boolean {
         (profile) => {
           if (gate) gate.hidden = true;
           if (content) content.hidden = false;
+          if (mobileNav) mobileNav.hidden = false;
           signoutButtons.forEach((button) => {
             button.hidden = false;
           });
