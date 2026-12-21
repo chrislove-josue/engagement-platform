@@ -83,7 +83,7 @@ function isCurrent(href: string): boolean {
         <div class="flex shrink-0 items-center gap-3">
           <div class="min-w-0 text-right">
             <p class="truncate text-xs font-semibold text-ink" data-dashboard-name>Mon espace</p>
-            <p class="truncate text-[11px] text-muted" data-dashboard-meta>Connectez-vous pour continuer</p>
+            <p class="truncate text-[11px] text-muted" data-dashboard-meta>Vérification de votre session…</p>
           </div>
           <button type="button" class="btn-outline px-3 py-2 text-xs sm:px-4" data-dashboard-signout hidden>
             Déconnexion
@@ -132,7 +132,21 @@ function isCurrent(href: string): boolean {
       </aside>
 
       <main id="contenu" class="min-w-0 flex-1 py-8 pb-28 lg:py-10 lg:pb-10">
-        <section data-login-gate class="mx-auto max-w-xl">
+        <section data-auth-pending class="mx-auto max-w-xl">
+          <div class="card p-6 sm:p-8" role="status" aria-live="polite">
+            <div class="flex items-center gap-3">
+              <span class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/5 text-primary">
+                <span class="h-5 w-5 animate-spin rounded-full border-2 border-primary/20 border-t-primary" aria-hidden="true"></span>
+              </span>
+              <div>
+                <h2 class="font-display text-lg font-semibold">Vérification de votre session…</h2>
+                <p class="mt-1 text-xs leading-relaxed text-muted">Quelques secondes suffisent pour retrouver votre espace.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section data-login-gate class="mx-auto max-w-xl" hidden>
           <div class="card p-6 sm:p-8">
             <div class="flex items-center gap-3">
               <span class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/5 text-primary">
@@ -272,6 +286,7 @@ function isCurrent(href: string): boolean {
       import { showMessage, setText } from '../lib/dashboard-dom';
       import { getFirebaseAuth } from '../lib/firebase';
 
+      const pending = document.querySelector<HTMLElement>('[data-auth-pending]');
       const gate = document.querySelector<HTMLElement>('[data-login-gate]');
       const content = document.querySelector<HTMLElement>('[data-dashboard-content]');
       const links = document.querySelectorAll<HTMLElement>('[data-dashboard-link]');
