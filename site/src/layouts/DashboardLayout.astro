@@ -298,12 +298,49 @@ function isCurrent(href: string): boolean {
       const loginSubmit = document.querySelector<HTMLButtonElement>('[data-login-submit]');
       const loginSubmitLabel = document.querySelector<HTMLElement>('[data-login-submit-label]');
       const forgotButton = document.querySelector<HTMLButtonElement>('[data-forgot-password]');
+      const layoutNotice = document.querySelector<HTMLElement>('[data-layout-message]');
+      const sessionKey = 'engagement-dashboard-session';
+      let profileReady = false;
 
       function loginMessage(kind: 'error' | 'info', text: string): void {
         showMessage(loginError, loginInfo, kind, text);
       }
 
+      function rememberSession(active: boolean): void {
+        try {
+          if (active) sessionStorage.setItem(sessionKey, '1');
+          else sessionStorage.removeItem(sessionKey);
+        } catch {
+          // Stockage indisponible : Firebase restera la seule source de session.
+        }
+      }
+
+      function hasRememberedSession(): boolean {
+        try {
+          return sessionStorage.getItem(sessionKey) === '1';
+        } catch {
+          return false;
+        }
+      }
+
+      function hidePending(): void {
+        if (pending) pending.hidden = true;
+      }
+
+      function revealDashboard(): void {
+        hidePending();
+        if (gate) gate.hidden = true;
+        if (content) content.hidden = false;
+        if (mobileNav) mobileNav.hidden = false;
+        signoutButtons.forEach((button) => {
+          button.hidden = false;
+        });
+      }
+
       function showGate(): void {
+        profileReady = false;
+        hidePending();
+        rememberSession(false);
         if (gate) gate.hidden = false;
         if (content) content.hidden = true;
         if (mobileNav) mobileNav.hidden = true;
@@ -317,15 +354,19 @@ function isCurrent(href: string): boolean {
         setText('[data-dashboard-meta]', 'Connectez-vous pour continuer');
       }
 
+      // Firebase restaure la session de façon asynchrone : on ne doit pas
+      // réafficher le formulaire de connexion entre deux pages du tableau de bord.
+      if (hasRememberedSession()) {
+        revealDashboard();
+        setText('[data-dashboard-meta]', 'Chargement de votre profil…');
+      }
+
       requireDashboardAuth(
         'layout',
         (profile) => {
-          if (gate) gate.hidden = true;
-          if (content) content.hidden = false;
-          if (mobileNav) mobileNav.hidden = false;
-          signoutButtons.forEach((button) => {
-            button.hidden = false;
-          });
+          profileReady = true;
+          rememberSession(true);
+          revealDashboard();
           setText('[data-dashboard-name]', profile.nom);
           setText('[data-dashboard-meta]', `${roleLabels[profile.role]} · ${formatPoints(profile.totalPoints)} pts`);
           links.forEach((link) => {
@@ -333,7 +374,14 @@ function isCurrent(href: string): boolean {
           });
           document.body.dataset.dashboardReady = 'true';
         },
-        (error) => loginMessage('error', error),
+        (error) => {
+          if (profileReady) {
+            showMessage(layoutNotice, null, 'error', error);
+            return;
+          }
+          showGate();
+          loginMessage('error', error);
+        },
         () => {
           showGate();
           if (getFirebaseAuth()?.currentUser) {
@@ -389,6 +437,7 @@ function isCurrent(href: string): boolean {
       signoutButtons.forEach((button) => {
         button.addEventListener('click', async () => {
           button.disabled = true;
+          rememberSession(false);
           try {
             await signOut();
           } catch (error) {
