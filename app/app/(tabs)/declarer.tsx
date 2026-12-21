@@ -38,9 +38,10 @@ export default function DeclarerScreen() {
   const remaining = 5000 - contenu.length;
 
   useEffect(() => {
-    if (activeTypes.length === 0) return;
+    const first = activeTypes[0];
+    if (!first) return;
     if (!typeId || !activeTypes.some((item) => item.id === typeId)) {
-      setTypeId(activeTypes[0].id);
+      setTypeId(first.id);
     }
   }, [activeTypes, typeId]);
 
